@@ -196,8 +196,8 @@ legend { margin-bottom: 9px; font-weight: 700; }
 
 .focus-settings { margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--soft-border); min-width: 0; }
 .focus-settings label { display: block; margin: 12px 0 6px; font-size: 14px; }
-.focus-settings select, .focus-settings input { display: block; width: 100%; min-width: 0; min-height: 44px; padding: 10px; border: 1px solid var(--border); border-radius: 2px; background: var(--surface); color: var(--text); }
-.focus-settings select:focus-visible, .focus-settings input:focus-visible { outline: 2px solid var(--strong-border); outline-offset: 2px; }
+.focus-settings select, .focus-settings input, .focus-settings textarea { display: block; width: 100%; min-width: 0; min-height: 44px; padding: 10px; border: 1px solid var(--border); border-radius: 2px; background: var(--surface); color: var(--text); }
+.focus-settings select:focus-visible, .focus-settings input:focus-visible, .focus-settings textarea:focus-visible { outline: 2px solid var(--strong-border); outline-offset: 2px; }
 .focus-settings .primary-button { margin-top: 16px; }
 .focus-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; width: min(100%, 760px); margin: 0 auto; padding: 16px 22px 0; font-size: 13px; overflow-wrap: anywhere; }
 .focus-banner p { flex: 1 1 240px; min-width: 0; margin: 0; line-height: 1.5; }
@@ -244,3 +244,5 @@ legend { margin-bottom: 9px; font-weight: 700; }
 .question-outcome { flex: 0 0 auto; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--muted); background: var(--hover); }
 .question-outcome.is-correct { color: var(--correct-text); background: var(--correct-bg); }
 .question-outcome.is-incorrect { color: var(--wrong-text); background: var(--wrong-bg); }
+
+.focus-settings textarea { min-height: 110px; resize: vertical; }

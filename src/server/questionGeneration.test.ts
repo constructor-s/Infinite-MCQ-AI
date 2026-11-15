@@ -14,21 +14,22 @@ import { type ClinicalReview } from "./questionReview";
 import { answerQuestionFollowUp } from "./questionFollowUp";
 import lengthRegression from "../test/fixtures/long-capacity-answer.json";
 import distractorRegression from "../test/fixtures/obvious-communication-distractors.json";
+import { presetBlueprintTagsSchema } from "../lib/blueprint";
 import exemplars from "../../curriculum/exemplars.json";
 
 const { generateContent } = vi.hoisted(() => ({ generateContent: vi.fn() }));
 vi.mock("@google/genai", async () => ({ ...await vi.importActual("@google/genai"), GoogleGenAI: class { models = { generateContent }; } }));
 afterEach(() => { generateContent.mockReset(); vi.restoreAllMocks(); vi.useRealTimers(); vi.unstubAllEnvs(); });
 
-function request(): GenerateQuestionRequest {
+function request(): GenerateQuestionRequest & { blueprint: import("../lib/blueprint").PresetBlueprintTags } {
   const entry = eligibility.find((e) => e.objectiveId === "14" && e.physicianActivity === "management" && e.careDimension === "acute")!;
   return { topicId: "mcc.14", model: "gemini-3.5-flash-lite", avoidSignatures: [], enablingObjectiveId: entry.enablingObjectiveId,
     blueprint: { discipline: entry.discipline, physicianActivity: entry.physicianActivity, careDimension: entry.careDimension, cognitiveTask: entry.cognitiveTasks[0], mccObjectiveIds: ["14"] } };
 }
 
-function generated(): GeneratedQuestion {
+function generated(): GeneratedQuestion & { blueprint: import("../lib/blueprint").PresetBlueprintTags } {
   const { id: _id, topicId: _topicId, topicTitle: _topicTitle, category: _category, model: _model, generatedAt: _generatedAt, schemaVersion: _schemaVersion, ...question } = makeQuestion();
-  return question;
+  return { ...question, blueprint: presetBlueprintTagsSchema.parse(question.blueprint) };
 }
 
 type ReviewOptions = {
@@ -80,6 +81,28 @@ function reviewProvider(candidates: GeneratedQuestion[], options: ReviewOptions 
 }
 
 describe("question generation safeguards", () => {
+  it("generates custom questions with the saved objective verbatim and no preset task", async () => {
+    const customGoal = { discipline: "custom" as const, goalId: crypto.randomUUID(),
+      originalGoal: "Hyponatremia", objective: "Distinguish causes of hyponatremia and choose initial treatment." };
+    const input: GenerateQuestionRequest = { ...request(), topicId: `custom:${customGoal.goalId}`,
+      enablingObjectiveId: "", customGoal,
+      blueprint: { discipline: "custom", physicianActivity: "", careDimension: "", cognitiveTask: "", mccObjectiveIds: [] } };
+    reviewProvider([generated()]);
+    const result = await generateQuestion(input, "test-key");
+    expect(result).toMatchObject({ topicId: input.topicId, topicTitle: customGoal.originalGoal,
+      category: "custom", enablingObjectiveId: "", blueprint: input.blueprint });
+    for (const [arg] of generateContent.mock.calls) {
+      const prompt = JSON.parse(arg.contents);
+      const context = prompt.context ?? prompt;
+      expect(context.objective).toBe(customGoal.objective);
+      expect(context.taskInstruction).toBe("");
+      expect(context.careInstruction).toBe("");
+    }
+    expect(generateContent.mock.calls[1][0].config.systemInstruction).not.toContain("objective alignment");
+    await expect(generateQuestion({ ...input, customGoal: undefined }, "test-key")).rejects.toThrow(/eligible/);
+    await expect(generateQuestion({ ...input, topicId: "custom:another" }, "test-key")).rejects.toThrow(/eligible/);
+  });
+
   it.each(["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-4-hydrogen"] as const)("uses selected candidate model %s and Flash-Lite reviewers with LOW thinking", async (model) => {
     const input = { ...request(), model };
     reviewProvider([{ ...generated(), blueprint: input.blueprint, stem: "Which treatment is most appropriate?" }]);

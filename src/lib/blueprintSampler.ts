@@ -1,10 +1,10 @@
-import { blueprint, type BlueprintTags } from "./blueprint.js";
+import { blueprint, type BlueprintTags, type PresetBlueprintTags } from "./blueprint.js";
 import { eligibleCombinations, type Eligibility } from "../data/curriculum.js";
 
 export type CoverageRecord = { id: string; generatedAt: string; blueprint: BlueprintTags };
 export type ObjectiveStats = { attempts: number; errors: number; lastExposedAt?: string; recentCount: number };
 export type SamplingContext = { questions: CoverageRecord[]; objectiveStats: Record<string, ObjectiveStats> };
-export type BlueprintSelection = { topicId: string; blueprint: BlueprintTags; enablingObjectiveId: string };
+export type BlueprintSelection = { topicId: string; blueprint: PresetBlueprintTags; enablingObjectiveId: string };
 
 function pick<T>(items: T[], random: () => number): T {
   return items[Math.min(items.length - 1, Math.floor(random() * items.length))];

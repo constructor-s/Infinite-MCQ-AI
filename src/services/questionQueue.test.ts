@@ -22,6 +22,26 @@ function makeRepository(initial: ClinicalQuestion[] = []) {
 }
 
 describe("QuestionQueueService", () => {
+  it("fills a separate custom queue with its saved objective and empty constraints", async () => {
+    const focus = { discipline: "custom" as const, goalId: crypto.randomUUID(),
+      originalGoal: "Hyponatremia", objective: "Interpret hyponatremia and choose initial care." };
+    const other = { ...focus, goalId: crypto.randomUUID() };
+    const repository = makeRepository([makeQuestion(), makeQuestion({ generationFocus: other })]);
+    repository.getStudyFocus.mockResolvedValue(focus);
+    vi.stubGlobal("fetch", vi.fn(async (_url, init) => {
+      const input = JSON.parse(init.body);
+      expect(input.customGoal).toEqual(focus);
+      expect(input.blueprint).toEqual({ discipline: "custom", physicianActivity: "", careDimension: "", cognitiveTask: "", mccObjectiveIds: [] });
+      return new Response(JSON.stringify(makeQuestion({ topicId: input.topicId, topicTitle: focus.originalGoal,
+        category: "custom", blueprint: input.blueprint, enablingObjectiveId: "" })));
+    }));
+    await new QuestionQueueService(repository as unknown as LocalStudyRepository).fill();
+    expect(fetch).toHaveBeenCalledTimes(QUEUE_TARGET);
+    expect(await repository.getFreshCount(focus)).toBe(QUEUE_TARGET);
+    expect(await repository.getFreshCount(other)).toBe(1);
+    expect(await repository.getFreshCount(null)).toBe(1);
+  });
+
   beforeEach(() => vi.restoreAllMocks());
   afterEach(() => vi.unstubAllGlobals());
 
@@ -205,7 +225,7 @@ describe("QuestionQueueService", () => {
     const repository = makeRepository(Array.from({ length: QUEUE_TARGET - 1 }, () => makeQuestion()));
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(makeQuestion({
       topicId: "wrong-topic",
-      blueprint: { ...makeQuestion().blueprint, discipline: "surgery" }
+      blueprint: { ...makeQuestion().blueprint, discipline: "surgery", physicianActivity: "management", careDimension: "acute", cognitiveTask: "initial_stabilization" }
     })), { status: 200 })));
     const progress = vi.fn();
     await new QuestionQueueService(repository as unknown as LocalStudyRepository).fill(progress);

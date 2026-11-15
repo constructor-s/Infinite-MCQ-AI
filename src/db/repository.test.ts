@@ -16,6 +16,27 @@ describe("LocalStudyRepository", () => {
 
   afterEach(async () => database.delete());
 
+
+  it("restores custom focus and queue without adding custom questions to MCC statistics", async () => {
+    const focus = { discipline: "custom" as const, goalId: crypto.randomUUID(),
+      originalGoal: "Hyponatremia", objective: "Compare causes and initial treatment of hyponatremia." };
+    const question = makeQuestion({ topicId: `custom:${focus.goalId}`, topicTitle: focus.originalGoal,
+      category: "custom", enablingObjectiveId: "", generationFocus: focus,
+      blueprint: { discipline: "custom", physicianActivity: "", careDimension: "", cognitiveTask: "", mccObjectiveIds: [] } });
+    await repository.setStudyFocus(focus);
+    await repository.setSetting("lastCustomFocus", focus);
+    await repository.enqueue(question);
+    const restored = new LocalStudyRepository(database);
+    expect(await restored.getStudyFocus()).toEqual(focus);
+    expect(await restored.getSetting("lastCustomFocus", null)).toEqual(focus);
+    expect(await restored.getQuestionById(question.id)).toEqual(question);
+    expect(await restored.getFreshCount(focus)).toBe(1);
+    expect(await restored.getFreshCount(null)).toBe(0);
+    const encounter = await restored.beginEncounter(question, "fresh");
+    await restored.revealAnswer(encounter.id);
+    expect((await restored.getSamplingContext()).objectiveStats).toEqual({});
+  });
+
   it("loads stored version-two questions containing the legacy duplicate rationale", async () => {
     const question = makeQuestion();
     const legacy = { ...question, shortExplanation: question.options[0].explanation };

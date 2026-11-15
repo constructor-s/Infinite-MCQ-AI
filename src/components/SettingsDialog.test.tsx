@@ -7,7 +7,7 @@ import { studyRepository, type CorrectRates } from "../db/repository";
 import type { QuestionQualityWarning } from "../lib/contracts";
 
 vi.mock("../db/repository", () => ({ studyRepository: {
-  getCorrectRates: vi.fn(), getRecentQuestionTopics: vi.fn(), getLatestSuccessfulGenerationQcReport: vi.fn()
+  getSetting: vi.fn(async () => null), getCorrectRates: vi.fn(), getRecentQuestionTopics: vi.fn(), getLatestSuccessfulGenerationQcReport: vi.fn()
 } }));
 
 const props = {

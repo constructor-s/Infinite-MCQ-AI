@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { blueprintTagsSchema, type BlueprintTags } from "./blueprint.js";
-import { focusedStudySchema } from "./studyFocus.js";
+import { focusedStudySchema, customFocusSchema } from "./studyFocus.js";
 export type { BlueprintTags } from "./blueprint.js";
 
 export const optionIdSchema = z.enum(["A", "B", "C", "D", "E"]);
@@ -67,20 +67,30 @@ export const clinicalQuestionSchema = questionFieldsSchema.extend({
   curriculumVersion: z.string().min(1),
   crosswalkVersion: z.string().min(1),
   promptVersion: z.string().min(1),
-  enablingObjectiveId: z.string().min(1),
+  enablingObjectiveId: z.string(),
   // Local generation provenance; the generation HTTP response omits this field.
   generationFocus: focusedStudySchema.optional()
-}).superRefine(validateOptions);
+}).superRefine(validateOptions).superRefine((question, ctx) => {
+  if (question.blueprint.discipline === "custom" ? question.enablingObjectiveId !== "" : !question.enablingObjectiveId) {
+    ctx.addIssue({ code: "custom", path: ["enablingObjectiveId"], message: "Invalid enabling objective for assignment" });
+  }
+});
 export type ClinicalQuestion = z.infer<typeof clinicalQuestionSchema>;
 
 export const generateQuestionRequestSchema = z.object({
   topicId: z.string().min(3),
   blueprint: blueprintTagsSchema,
-  enablingObjectiveId: z.string().min(1),
+  enablingObjectiveId: z.string(),
   model: z.enum(["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-4-hydrogen"]),
+  customGoal: customFocusSchema.optional(),
   avoidSignatures: z.array(z.string().min(3).max(120)).max(5).default([])
 });
 
+export const expandGoalRequestSchema = z.object({
+  goal: z.string().trim().min(1).max(2000),
+  model: generateQuestionRequestSchema.shape.model
+});
+export const expandedGoalSchema = z.object({ objective: z.string().trim().min(1).max(8000) });
 export type GenerateQuestionRequest = z.infer<typeof generateQuestionRequestSchema>;
 
 export type QuestionGenerationDiagnostic = {

@@ -1,10 +1,57 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { studyRepository } from "../db/repository";
 import { StudyFocusSettings } from "./StudyFocusSettings";
 
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe("StudyFocusSettings", () => {
+  it("expands a new custom goal once and reuses it after switching disciplines", async () => {
+    vi.spyOn(studyRepository, "getSetting").mockImplementation(async (key, fallback) => key === "selectedModel" ? "gemini-3.8-flash" as typeof fallback : fallback);
+    vi.spyOn(studyRepository, "setSetting").mockResolvedValue();
+    const request = vi.fn(async (_url: string, _init: RequestInit) => new Response(JSON.stringify({ objective: "Compare hyponatremia causes." })));
+    vi.stubGlobal("fetch", request);
+    const onApply = vi.fn(async (_focus: import("../lib/studyFocus").StudyFocus) => undefined);
+    const { rerender } = render(<StudyFocusSettings focus={null} onApply={onApply} />);
+    fireEvent.change(screen.getByLabelText("Practice"), { target: { value: "focused" } });
+    fireEvent.change(screen.getByLabelText("Discipline"), { target: { value: "custom" } });
+    expect(screen.queryByLabelText("MCC topic")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Apply focus" })).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("Custom goal"), { target: { value: " Hyponatremia " } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply focus" }));
+    await waitFor(() => expect(onApply).toHaveBeenCalledOnce());
+    const focus = onApply.mock.calls[0][0];
+    expect(focus).toMatchObject({ discipline: "custom", originalGoal: "Hyponatremia", objective: "Compare hyponatremia causes." });
+    expect(JSON.parse(request.mock.calls[0][1].body as string)).toEqual({ goal: "Hyponatremia", model: "gemini-3.8-flash" });
+    rerender(<StudyFocusSettings focus={focus} onApply={onApply} />);
+    fireEvent.change(screen.getByLabelText("Discipline"), { target: { value: "medicine" } });
+    fireEvent.change(screen.getByLabelText("Discipline"), { target: { value: "custom" } });
+    expect(request).toHaveBeenCalledOnce();
+    fireEvent.change(screen.getByLabelText("Practice"), { target: { value: "mixed" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply focus" }));
+    await waitFor(() => expect(onApply).toHaveBeenLastCalledWith(null));
+    rerender(<StudyFocusSettings focus={null} onApply={onApply} />);
+    fireEvent.change(screen.getByLabelText("Practice"), { target: { value: "focused" } });
+    fireEvent.change(screen.getByLabelText("Discipline"), { target: { value: "custom" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply focus" }));
+    await waitFor(() => expect(onApply).toHaveBeenLastCalledWith(focus));
+    expect(request).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the existing focus active when custom expansion fails", async () => {
+    vi.spyOn(studyRepository, "getSetting").mockImplementation(async (_key, fallback) => fallback);
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 503 })));
+    const onApply = vi.fn();
+    render(<StudyFocusSettings focus={{ discipline: "medicine" }} onApply={onApply} />);
+    fireEvent.change(screen.getByLabelText("Discipline"), { target: { value: "custom" } });
+    fireEvent.change(screen.getByLabelText("Custom goal"), { target: { value: "ECG interpretation" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply focus" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Could not expand");
+    expect(onApply).not.toHaveBeenCalled();
+    expect(screen.getByLabelText("Custom goal")).toHaveValue("ECG interpretation");
+    expect(screen.getByRole("button", { name: "Apply focus" })).toBeEnabled();
+  });
+
   it("searches eligible topics, applies explicitly, and resets the topic on discipline changes", async () => {
     const onApply = vi.fn(async () => undefined);
     render(<StudyFocusSettings focus={null} onApply={onApply} />);

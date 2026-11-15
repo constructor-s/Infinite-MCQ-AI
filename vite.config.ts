@@ -3,6 +3,7 @@ import { loadEnv, type Plugin, type PreviewServer, type ViteDevServer } from "vi
 import react from "@vitejs/plugin-react";
 import basicSsl from "@vitejs/plugin-basic-ssl";
 import { VitePWA } from "vite-plugin-pwa";
+import { fetch as expandGoalHandler } from "./api/questions/expand-goal";
 import { fetch as generateHandler } from "./api/questions/generate";
 import { fetch as followUpHandler } from "./api/questions/follow-up";
 import { fetch as modelsHandler } from "./api/models";
@@ -11,7 +12,7 @@ function localApi(): Plugin {
   const attachApi = (server: ViteDevServer | PreviewServer) => {
     server.middlewares.use(async (request, response, next) => {
       const pathname = request.url?.split("?")[0];
-      const handler = pathname === "/api/questions/generate"
+      const handler = pathname === "/api/questions/expand-goal" ? expandGoalHandler : pathname === "/api/questions/generate"
         ? generateHandler
         : pathname === "/api/questions/follow-up"
           ? followUpHandler

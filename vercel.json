@@ -1,6 +1,7 @@
 {
   "framework": "vite",
   "functions": {
+    "api/questions/expand-goal.ts": { "maxDuration": 60 },
     "api/questions/generate.ts": { "maxDuration": 300 },
     "api/questions/follow-up.ts": { "maxDuration": 60 }
   },

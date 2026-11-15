@@ -98,7 +98,11 @@ export class QuestionQueueService {
       const context = await this.repository.getSamplingContext(focus);
       // A settings change may have happened while IndexedDB reads were pending.
       if (!sameStudyFocus(focus, await this.repository.getStudyFocus())) continue;
-      const selection = selectBlueprint(context, Math.random, Date.now(), focusCombinations(focus));
+      const selection = focus?.discipline === "custom"
+        ? { topicId: `custom:${focus.goalId}`, enablingObjectiveId: "",
+          blueprint: { discipline: "custom" as const, physicianActivity: "" as const, careDimension: "" as const,
+            cognitiveTask: "" as const, mccObjectiveIds: [] } }
+        : selectBlueprint(context, Math.random, Date.now(), focusCombinations(focus));
       const metadata = { blueprint: selection.blueprint, blueprintVersion: blueprint.version, curriculumVersion, crosswalkVersion, promptVersion: PROMPT_VERSION, enablingObjectiveId: selection.enablingObjectiveId,
         ...(focus ? { generationFocus: focus } : {}) };
       try {
@@ -107,6 +111,7 @@ export class QuestionQueueService {
           headers: { "Content-Type": "application/json", Accept: "application/json" },
           body: JSON.stringify({
             ...selection,
+            ...(focus?.discipline === "custom" ? { customGoal: focus } : {}),
             model,
             avoidSignatures: recentQuestions.map((question) => question.vignetteSignature).slice(0, 5)
           })

@@ -217,7 +217,7 @@ export function SettingsDialog({ open, selectedModel, theme, studyFocus, onApply
                     <dl>
                       {([["Discipline", question.blueprint.discipline], ["Physician activity", question.blueprint.physicianActivity],
                         ["Care dimension", question.blueprint.careDimension], ["Cognitive task", question.blueprint.cognitiveTask]] as const).map(([label, value]) => (
-                        <div key={label}><dt>{label}</dt><dd>{dimensionLabel(value)}</dd></div>
+                        <div key={label}><dt>{label}</dt><dd>{value ? dimensionLabel(value) : "—"}</dd></div>
                       ))}
                     </dl>
                   </li>

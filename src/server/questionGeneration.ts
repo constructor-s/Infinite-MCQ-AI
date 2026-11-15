@@ -23,6 +23,13 @@ export const GENERATION_THINKING_LEVELS = Object.freeze({
   refinement: ThinkingLevel.LOW
 });
 
+const CUSTOM_CLINICAL_INSTRUCTION = CLINICAL_REVIEW_INSTRUCTION.replace("objective alignment and ", "")
+  + " Do not evaluate adherence to the custom objective; activity, care dimension and task are unassigned.";
+const CUSTOM_REFINEMENT_INSTRUCTION = REFINEMENT_INSTRUCTION.replace(
+  "Preserve the assigned objective/task, one-paragraph format, Canadian context and SI units.",
+  "Use the supplied objective as guidance without checking goal adherence. No activity, care dimension or task is assigned. Preserve one-paragraph format, Canadian context and SI units."
+);
+
 const CLINICAL_AND_REFINEMENT_MODEL = "gemini-3.5-flash-lite";
 
 export const MODEL_OPTIONS: Omit<ModelOption, "available">[] = [
@@ -118,7 +125,7 @@ export async function generateQuestion(rawInput: unknown, apiKey = process.env.G
   if (!apiKey) throw new GenerationError("MISSING_API_KEY", "GEMINI_API_KEY is not configured", 503);
   const input = generateQuestionRequestSchema.parse(rawInput);
   if (!assignmentIsEligible(input)) throw new GenerationError("INELIGIBLE_BLUEPRINT", "The objective, enabling objective and blueprint task are not an eligible combination", 400);
-  const objective = sourceObjectivesById.get(input.blueprint.mccObjectiveIds[0])!;
+  const topicTitle = input.customGoal?.originalGoal ?? sourceObjectivesById.get(input.blueprint.mccObjectiveIds[0])!.title;
   const ai = new GoogleGenAI({ apiKey });
   const requestId = crypto.randomUUID();
   const deadline = new AbortController();
@@ -304,7 +311,7 @@ export async function generateQuestion(rawInput: unknown, apiKey = process.env.G
     let grounding: GroundingMetadata | undefined;
     const reviewFailures: string[] = [];
     try {
-      const result = await call("clinical", candidateCalls, JSON.stringify({ context, question: blindDraft }), clinicalReviewSchema, CLINICAL_REVIEW_INSTRUCTION, reviewSignal);
+      const result = await call("clinical", candidateCalls, JSON.stringify({ context, question: blindDraft }), clinicalReviewSchema, input.customGoal ? CUSTOM_CLINICAL_INSTRUCTION : CLINICAL_REVIEW_INSTRUCTION, reviewSignal);
       clinical = readClinicalReview(JSON.parse(result.text ?? ""), blindDraft.options);
       grounding = result.candidates?.[0]?.groundingMetadata;
       trace("clinical", candidateCalls, { review: clinical, blindQuestion: blindDraft, grounding });
@@ -329,7 +336,7 @@ export async function generateQuestion(rawInput: unknown, apiKey = process.env.G
     let final: RefinedQuestion;
     let changedFields: ReturnType<typeof changedQuestionFields>;
     try {
-      const response = await call("refinement", refinementRound, refinementPrompt(input, original, reviewFeedback), refinementSchema, REFINEMENT_INSTRUCTION);
+      const response = await call("refinement", refinementRound, refinementPrompt(input, original, reviewFeedback), refinementSchema, input.customGoal ? CUSTOM_REFINEMENT_INSTRUCTION : REFINEMENT_INSTRUCTION);
       final = readRefinedQuestion(JSON.parse(response.text ?? ""));
       reportQualityIssues("refinement", refinementRound, validateQuestionQuality(final, input.avoidSignatures, input.blueprint));
       changedFields = changedQuestionFields(original, final);
@@ -360,7 +367,7 @@ export async function generateQuestion(rawInput: unknown, apiKey = process.env.G
     console.info(`[question-generation] requestId=${requestId} delivered outcome=${outcome} reviewIncomplete=${reviewFailures.length > 0} advisories=${findings.advisories.length} initialCandidates=${candidateCalls} calls=${calls} durationMs=${Date.now() - startedAt}`);
     return {
       ...toGeneratedQuestion(final, input.blueprint), id: crypto.randomUUID(), topicId: input.topicId,
-      topicTitle: objective.title, category: input.blueprint.discipline, model: input.model,
+      topicTitle, category: input.blueprint.discipline, model: input.model,
       generatedAt: new Date().toISOString(), schemaVersion: 2, blueprintVersion: blueprint.version,
       curriculumVersion, crosswalkVersion, promptVersion: PROMPT_VERSION,
       enablingObjectiveId: input.enablingObjectiveId, optionOrderVersion: 1
