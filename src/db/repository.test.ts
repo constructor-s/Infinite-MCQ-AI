@@ -101,6 +101,44 @@ describe("LocalStudyRepository", () => {
     expect(await repository.takeStudyFocusResetNotice()).toBe(false);
   });
 
+  it("persists manual review mode separately from focus", async () => {
+    expect(await repository.getManualReviewMode()).toBe(false);
+    const focus = { discipline: "psychiatry" as const };
+    await repository.setStudyFocus(focus);
+    await repository.setManualReviewMode(true);
+    const restored = new LocalStudyRepository(database);
+    expect(await restored.getManualReviewMode()).toBe(true);
+    expect(await restored.getStudyFocus()).toEqual(focus);
+    await restored.setManualReviewMode(false);
+    expect(await repository.getManualReviewMode()).toBe(false);
+  });
+
+  it("randomly selects saved misses and reveals, excluding the current miss when alternatives exist", async () => {
+    const missed = makeQuestion({ topicTitle: "Missed question" });
+    const revealed = makeQuestion({ topicTitle: "Revealed question" });
+    const correct = makeQuestion({ topicTitle: "Correct question" });
+    await database.questions.bulkPut([missed, revealed, correct]);
+    const missedAttempt = await repository.beginEncounter(missed, "fresh");
+    await repository.recordSelection(missedAttempt.id, "B", false);
+    await repository.recordSelection(missedAttempt.id, "A", true);
+    const revealedAttempt = await repository.beginEncounter(revealed, "fresh");
+    await repository.revealAnswer(revealedAttempt.id);
+    const correctAttempt = await repository.beginEncounter(correct, "fresh");
+    await repository.recordSelection(correctAttempt.id, "A", true);
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    expect(await repository.getRandomMissedQuestion()).toEqual(missed);
+    expect(await repository.getRandomMissedQuestion(missed.id)).toEqual(revealed);
+    expect(await repository.getRandomMissedQuestion(correct.id)).toEqual(missed);
+  });
+
+  it("returns no manual review question when there are no saved misses", async () => {
+    const correct = makeQuestion();
+    await database.questions.put(correct);
+    const attempt = await repository.beginEncounter(correct, "fresh");
+    await repository.recordSelection(attempt.id, "A", true);
+    expect(await repository.getRandomMissedQuestion()).toBeUndefined();
+  });
+
   it("preserves inactive queues and filters coverage before taking its rolling window", async () => {
     const focus = { discipline: "medicine" as const, objectiveId: "14" };
     const otherFocus = { discipline: "medicine" as const };

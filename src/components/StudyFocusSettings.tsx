@@ -6,11 +6,13 @@ import { disciplineLabels, focusObjectives, sameStudyFocus, studyFocusLabel, cus
 
 type Props = {
   focus: StudyFocus;
-  onApply: (focus: StudyFocus) => Promise<void>;
+  reviewMode?: boolean;
+  onApply: (focus: StudyFocus, reviewMode: boolean) => Promise<void>;
 };
 
-export function StudyFocusSettings({ focus, onApply }: Props) {
+export function StudyFocusSettings({ focus, reviewMode = false, onApply }: Props) {
   const [draft, setDraft] = useState(focus);
+  const [reviewSelected, setReviewSelected] = useState(reviewMode);
   const [customSelected, setCustomSelected] = useState(focus?.discipline === "custom");
   const [goal, setGoal] = useState(focus?.discipline === "custom" ? focus.originalGoal : "");
   const [savedCustom, setSavedCustom] = useState<CustomFocus | null>(focus?.discipline === "custom" ? focus : null);
@@ -21,13 +23,14 @@ export function StudyFocusSettings({ focus, onApply }: Props) {
 
   useEffect(() => {
     setDraft(focus);
+    setReviewSelected(reviewMode);
     setCustomSelected(focus?.discipline === "custom");
     if (focus?.discipline === "custom") {
       setGoal(focus.originalGoal);
       setSavedCustom(focus);
     }
     setSearch("");
-  }, [focus]);
+  }, [focus, reviewMode]);
 
   useEffect(() => {
     void studyRepository.getSetting("lastCustomFocus", null).then((stored) => {
@@ -56,7 +59,7 @@ export function StudyFocusSettings({ focus, onApply }: Props) {
     setError("");
     try {
       let next = draft;
-      if (customSelected) {
+      if (!reviewSelected && customSelected) {
         const originalGoal = goal.trim();
         if (!originalGoal || originalGoal.length > 2000) throw new Error("Enter a goal of 1–2,000 characters.");
         let custom = savedCustom;
@@ -75,10 +78,11 @@ export function StudyFocusSettings({ focus, onApply }: Props) {
         setSavedCustom(custom);
         next = custom;
       }
-      await onApply(next);
-      setMessage("Focus saved. Changes apply to the next question.");
+      await onApply(reviewSelected ? focus : next, reviewSelected);
+      setMessage("Practice saved. Changes apply to the next question.");
     } catch (error) {
-      setError(customSelected && error instanceof Error ? error.message : "Could not save question focus. Try again.");
+      setError(reviewSelected ? "Could not save practice mode. Try again."
+        : customSelected && error instanceof Error ? error.message : "Could not save question focus. Try again.");
     } finally {
       setSaving(false);
     }
@@ -86,17 +90,32 @@ export function StudyFocusSettings({ focus, onApply }: Props) {
 
   return (
     <fieldset className="focus-settings" disabled={saving}>
-      <legend>Question focus</legend>
+      <legend>Practice mode</legend>
       <label htmlFor="practice-focus">Practice</label>
-      <select id="practice-focus" value={draft ? "focused" : "mixed"} onChange={(event) => {
-        setCustomSelected(false);
-        changeDraft(event.target.value === "mixed" ? null : { discipline: "medicine" });
-        setSearch("");
+      <select id="practice-focus" value={reviewSelected ? "review" : draft ? "focused" : "mixed"} onChange={(event) => {
+        const value = event.target.value;
+        if (value === "review") {
+          setReviewSelected(true);
+          setMessage("");
+          setError("");
+          return;
+        }
+        setReviewSelected(false);
+        if (value === "mixed") {
+          setCustomSelected(false);
+          changeDraft(null);
+        } else if (!draft) {
+          changeDraft({ discipline: "medicine" });
+        } else {
+          setMessage("");
+          setError("");
+        }
       }}>
         <option value="mixed">Mixed practice</option>
         <option value="focused">Focused practice</option>
+        <option value="review">Review missed questions</option>
       </select>
-      {draft && <>
+      {!reviewSelected && draft && <>
         <label htmlFor="focus-discipline">Discipline</label>
         <select id="focus-discipline" value={customSelected ? "custom" : draft.discipline} onChange={(event) => {
           const custom = event.target.value === "custom";
@@ -126,8 +145,8 @@ export function StudyFocusSettings({ focus, onApply }: Props) {
           {matching.length === 0 && <p className="settings-note">No matching topics. Try another search.</p>}
         </>}
       </>}
-      <p className="settings-note">Active: {studyFocusLabel(focus)}. Focus stays on until you return to mixed practice. Your current question stays open.</p>
-      <button className="primary-button" type="button" disabled={saving || (customSelected ? !goal.trim() || (focus?.discipline === "custom" && goal.trim() === focus.originalGoal) : sameStudyFocus(draft, focus))} onClick={() => void apply()}>{saving ? "Saving…" : "Apply focus"}</button>
+      <p className="settings-note">{reviewSelected ? "Review uses saved questions you missed or revealed. Your current question stays open until you choose Next." : `Active: ${studyFocusLabel(focus)}. Focus stays on until you return to mixed practice. Your current question stays open.`}</p>
+      <button className="primary-button" type="button" disabled={saving || (reviewSelected ? reviewMode : !reviewMode && (customSelected ? !goal.trim() || (focus?.discipline === "custom" && goal.trim() === focus.originalGoal) : sameStudyFocus(draft, focus)))} onClick={() => void apply()}>{saving ? "Saving…" : "Apply practice"}</button>
       {message && <p className="settings-note" aria-live="polite">{message}</p>}
       {error && <p className="inline-error" role="alert">{error}</p>}
     </fieldset>

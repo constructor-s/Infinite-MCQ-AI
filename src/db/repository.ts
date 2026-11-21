@@ -304,6 +304,21 @@ export class LocalStudyRepository {
     return selected ? available.get(selected.questionId) : undefined;
   }
 
+  async getRandomMissedQuestion(excludeQuestionId?: string): Promise<ClinicalQuestion | undefined> {
+    const completedFresh = await this.database.encounters
+      .filter((encounter) => encounter.mode === "fresh" && Boolean(encounter.completedAt) &&
+        (encounter.firstAttemptCorrect === false || encounter.revealedAnswer))
+      .toArray();
+    const missedQuestionIds = [...new Set(completedFresh.map((encounter) => encounter.questionId))];
+    const questions = await this.database.questions.bulkGet(missedQuestionIds);
+    const available = questions.filter((question): question is ClinicalQuestion => Boolean(question) &&
+      question?.schemaVersion === 2 && clinicalQuestionSchema.safeParse(question).success);
+    const alternatives = available.filter((question) => question.id !== excludeQuestionId);
+    const candidates = alternatives.length ? alternatives : available;
+    if (candidates.length === 0) return undefined;
+    return candidates[Math.floor(Math.random() * candidates.length)];
+  }
+
   async getSetting<T>(key: string, fallback: T): Promise<T> {
     const setting = await this.database.settings.get(key);
     return (setting?.value as T | undefined) ?? fallback;
@@ -318,6 +333,14 @@ export class LocalStudyRepository {
       await this.database.settings.put({ key: "studyFocusResetNotice", value: true });
       return null;
     });
+  }
+
+  async getManualReviewMode(): Promise<boolean> {
+    return (await this.getSetting<unknown>("manualReviewMode", false)) === true;
+  }
+
+  async setManualReviewMode(enabled: boolean): Promise<void> {
+    await this.setSetting("manualReviewMode", enabled);
   }
 
   async takeStudyFocusResetNotice(): Promise<boolean> {

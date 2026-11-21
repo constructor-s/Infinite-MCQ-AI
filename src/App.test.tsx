@@ -33,6 +33,15 @@ async function complete(question: ClinicalQuestion) {
   return completed;
 }
 
+async function miss(question: ClinicalQuestion) {
+  await studyRepository.enqueue(question);
+  const encounter = await studyRepository.beginEncounter(question, "fresh");
+  await studyRepository.recordSelection(encounter.id, "B", false);
+  const completed = await studyRepository.recordSelection(encounter.id, "A", true);
+  await studyRepository.removeFromQueue(question.id);
+  return completed;
+}
+
 async function traverse(direction: "back" | "forward") {
   await act(async () => {
     const popped = new Promise<void>((resolve) => window.addEventListener("popstate", () => resolve(), { once: true }));
@@ -101,8 +110,8 @@ describe("question navigation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Open settings" }));
     fireEvent.change(screen.getByLabelText("Practice"), { target: { value: "focused" } });
     fireEvent.change(screen.getByLabelText("MCC topic"), { target: { value: "14" } });
-    fireEvent.click(screen.getByRole("button", { name: "Apply focus" }));
-    await screen.findByText(/Focus saved/);
+    fireEvent.click(screen.getByRole("button", { name: "Apply practice" }));
+    await screen.findByText(/Practice saved/);
     expect(await studyRepository.getStudyFocus()).toEqual(focus);
     fireEvent.click(screen.getByRole("button", { name: "Close settings" }));
     expect(screen.getByRole("heading", { name: first.stem })).toBeInTheDocument();
@@ -134,6 +143,44 @@ describe("question navigation", () => {
     await screen.findByRole("heading", { name: second.stem });
     expect(await studyRepository.getStudyFocus()).toBeNull();
     expect((await studyRepository.getCorrectRates()).recent20).toEqual({ correct: 0, total: 2 });
+  });
+
+  it("enters manual Review on Next and leaves queued fresh questions untouched", async () => {
+    const pastMiss = makeQuestion({ stem: "Which previously missed treatment is best?" });
+    await miss(pastMiss);
+    const current = makeQuestion({ stem: "Which current treatment should be selected?" });
+    const queued = makeQuestion({ stem: "Which remaining fresh treatment should be selected?" });
+    await enqueue(current, queued);
+    render(<App />);
+    await screen.findByRole("heading", { name: current.stem });
+    const currentEncounterId = history.state.iworldEncounterId;
+
+    fireEvent.click(screen.getByRole("button", { name: "Open settings" }));
+    fireEvent.change(screen.getByLabelText("Practice"), { target: { value: "review" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply practice" }));
+    await screen.findByText(/Practice saved/);
+    expect(await studyRepository.getManualReviewMode()).toBe(true);
+    expect(screen.getByRole("heading", { name: current.stem })).toBeInTheDocument();
+    expect(history.state.iworldEncounterId).toBe(currentEncounterId);
+
+    fireEvent.click(screen.getByRole("button", { name: "Close settings" }));
+    fireEvent.click(screen.getByRole("button", { name: /A\s*Immediate/ }));
+    await screen.findByText("Answer: A");
+    fireEvent.click(screen.getByRole("button", { name: "Next question" }));
+    await screen.findByRole("heading", { name: pastMiss.stem });
+    expect(screen.getByText("Review question")).toBeInTheDocument();
+    expect((await studyRepository.getFreshQuestions()).map((question) => question.id)).toContain(queued.id);
+  });
+
+  it("shows an empty manual Review state and returns to queued practice", async () => {
+    const fresh = makeQuestion({ stem: "Which queued treatment should be selected?" });
+    await enqueue(fresh);
+    await studyRepository.setManualReviewMode(true);
+    render(<App />);
+    await screen.findByRole("heading", { name: "No missed questions to review" });
+    fireEvent.click(screen.getByRole("button", { name: "Return to practice" }));
+    await screen.findByRole("heading", { name: fresh.stem });
+    expect(await studyRepository.getManualReviewMode()).toBe(false);
   });
 
   it("restores focused practice after reload and waits for fresh questions instead of reviewing", async () => {
@@ -245,7 +292,7 @@ describe("question navigation", () => {
       fireEvent.click(await screen.findByRole("radio", { name: /Quality/ }));
     } else {
       fireEvent.change(screen.getByLabelText("Practice"), { target: { value: "mixed" } });
-      fireEvent.click(screen.getByRole("button", { name: "Apply focus" }));
+      fireEvent.click(screen.getByRole("button", { name: "Apply practice" }));
     }
     await waitFor(() => expect(screen.queryByText(/Last generation error:/)).not.toBeInTheDocument());
   });
@@ -272,8 +319,8 @@ describe("question navigation", () => {
     const reportProgress = onProgress!;
     fireEvent.click(screen.getByRole("button", { name: "Open settings" }));
     fireEvent.change(screen.getByLabelText("Practice"), { target: { value: "focused" } });
-    fireEvent.click(screen.getByRole("button", { name: "Apply focus" }));
-    await screen.findByText(/Focus saved/);
+    fireEvent.click(screen.getByRole("button", { name: "Apply practice" }));
+    await screen.findByText(/Practice saved/);
     await act(async () => reportProgress({ ready: 3, target: 3, generating: false, focus: null }));
     expect(screen.getByRole("status")).toHaveTextContent("Focused practice · Generating · 0/3 ready");
     await act(async () => reportProgress({ ready: 2, target: 3, generating: true, focus: { discipline: "medicine" } }));

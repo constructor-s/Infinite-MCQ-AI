@@ -134,11 +134,11 @@ npm run build
 
 Questions, attempts, the queue, and the selected model remain in that browser's IndexedDB. Clearing site data removes them.
 
-## Focused practice
+## Practice modes
 
-In Settings, **Question focus** lets you switch from mixed practice to one of the six disciplines and optionally choose a searchable MCC objective. Click **Apply focus** to save it. The current question and answers stay open; the next question uses the selected focus. Focus persists in this browser until you select **Return to mixed practice**.
+In Settings, **Practice** lets you switch between mixed practice, focused practice, and **Review missed questions**. Focused practice can use one of the six disciplines and optionally a searchable MCC objective. Click **Apply practice** to save the selection. The current question and answers stay open; the next question uses the selected mode. The selection persists in this browser.
 
-Each focus has its own fresh-question queue, filled to three while active. Existing larger queues drain naturally before refilling. Switching preserves inactive queues for later. Focused practice waits for fresh questions instead of automatically reviewing old ones; if none are ready, you can wait, retry generation, or return to mixed practice. Saved question links and Back/Forward continue to restore their original attempts regardless of focus.
+Each focus has its own fresh-question queue, filled to three while active. Existing larger queues drain naturally before refilling. Switching preserves inactive queues for later. Focused practice waits for fresh questions instead of automatically reviewing old ones; if none are ready, you can wait, retry generation, or return to mixed practice. Manual Review selects randomly from saved questions missed on the first try or revealed during a fresh attempt, even when fresh questions are queued. If no misses are saved, it offers a path back to practice. In mixed practice, automatic missed-first review remains the fallback after the fresh queue empties. Saved question links and Back/Forward continue to restore their original attempts regardless of focus.
 
 Blueprint coverage is tracked separately for mixed practice and each focus, so drills do not cause compensating changes to the mixed distribution. Focused selections retain eligible activity, care and cognitive-task combinations; a restricted pool may not support the full blueprint distribution. Objective performance history remains shared, and first attempts on fresh focused questions contribute to correct rates. Invalid or obsolete saved focus selections reset to mixed practice with a notice. No free-text steering or additional subspecialty taxonomy is used.
 

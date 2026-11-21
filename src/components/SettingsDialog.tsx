@@ -13,13 +13,14 @@ type Props = {
   generating: boolean;
   offline: boolean;
   reviewMode: boolean;
+  manualReviewMode: boolean;
   generationError?: string;
   lastGenerationError?: string;
   qcRefreshVersion?: number;
   selectedModel: string;
   theme: Theme;
   studyFocus: StudyFocus;
-  onApplyFocus: (focus: StudyFocus) => Promise<void>;
+  onApplyPractice: (focus: StudyFocus, reviewMode: boolean) => Promise<void>;
   onClose: () => void;
   onOpenQuestion: (questionId: string, encounterId: string) => void;
   onSelectModel: (model: ModelOption["id"]) => Promise<void>;
@@ -42,7 +43,7 @@ function dimensionLabel(value: string): string {
   return dimensionLabels[value] ?? value.replaceAll("_", " ").replace(/^./, (letter) => letter.toUpperCase());
 }
 
-export function SettingsDialog({ open, selectedModel, theme, studyFocus, onApplyFocus, onClose, onOpenQuestion, onSelectModel, onSelectTheme, ready, target, generating, offline, reviewMode, generationError, lastGenerationError, qcRefreshVersion = 0 }: Props) {
+export function SettingsDialog({ open, selectedModel, theme, studyFocus, onApplyPractice, onClose, onOpenQuestion, onSelectModel, onSelectTheme, ready, target, generating, offline, reviewMode, manualReviewMode, generationError, lastGenerationError, qcRefreshVersion = 0 }: Props) {
   const [recentQuestions, setRecentQuestions] = useState<RecentQuestionTopic[] | null>(null);
   const [historyError, setHistoryError] = useState("");
   const [models, setModels] = useState<ModelOption[]>(FALLBACK_MODELS);
@@ -112,7 +113,7 @@ export function SettingsDialog({ open, selectedModel, theme, studyFocus, onApply
           <h2 id="settings-title">Settings</h2>
           <button className="icon-button" type="button" aria-label="Close settings" onClick={onClose}>×</button>
         </div>
-        <StudyFocusSettings focus={studyFocus} onApply={onApplyFocus} />
+        <StudyFocusSettings focus={studyFocus} reviewMode={manualReviewMode} onApply={onApplyPractice} />
         <fieldset>
           <legend>Candidate model</legend>
           {models.map((model) => (

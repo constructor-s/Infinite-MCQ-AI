@@ -72,13 +72,22 @@ export function useQuestionNavigation() {
           }
           const focus = await studyRepository.getStudyFocus();
           if (!active()) return;
-          const fresh = await studyRepository.getFreshQuestions(focus);
+          const manualReviewMode = await studyRepository.getManualReviewMode();
           if (!active()) return;
-          let question: ClinicalQuestion | undefined = fresh[0];
-          const mode = question ? "fresh" : "review";
-          if (!question && !focus) {
-            question = await studyRepository.getReviewQuestion(completed?.question.id);
+          let question: ClinicalQuestion | undefined;
+          let mode: "fresh" | "review";
+          if (manualReviewMode) {
+            question = await studyRepository.getRandomMissedQuestion(completed?.question.id);
+            mode = "review";
+          } else {
+            const fresh = await studyRepository.getFreshQuestions(focus);
             if (!active()) return;
+            question = fresh[0];
+            mode = question ? "fresh" : "review";
+            if (!question && !focus) {
+              question = await studyRepository.getReviewQuestion(completed?.question.id);
+              if (!active()) return;
+            }
           }
           if (!question) {
             // Remember the intended history action when generation fills an

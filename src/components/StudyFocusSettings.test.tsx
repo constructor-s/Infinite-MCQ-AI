@@ -16,9 +16,9 @@ describe("StudyFocusSettings", () => {
     fireEvent.change(screen.getByLabelText("Practice"), { target: { value: "focused" } });
     fireEvent.change(screen.getByLabelText("Discipline"), { target: { value: "custom" } });
     expect(screen.queryByLabelText("MCC topic")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Apply focus" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Apply practice" })).toBeDisabled();
     fireEvent.change(screen.getByLabelText("Custom goal"), { target: { value: " Hyponatremia " } });
-    fireEvent.click(screen.getByRole("button", { name: "Apply focus" }));
+    fireEvent.click(screen.getByRole("button", { name: "Apply practice" }));
     await waitFor(() => expect(onApply).toHaveBeenCalledOnce());
     const focus = onApply.mock.calls[0][0];
     expect(focus).toMatchObject({ discipline: "custom", originalGoal: "Hyponatremia", objective: "Compare hyponatremia causes." });
@@ -28,13 +28,13 @@ describe("StudyFocusSettings", () => {
     fireEvent.change(screen.getByLabelText("Discipline"), { target: { value: "custom" } });
     expect(request).toHaveBeenCalledOnce();
     fireEvent.change(screen.getByLabelText("Practice"), { target: { value: "mixed" } });
-    fireEvent.click(screen.getByRole("button", { name: "Apply focus" }));
-    await waitFor(() => expect(onApply).toHaveBeenLastCalledWith(null));
+    fireEvent.click(screen.getByRole("button", { name: "Apply practice" }));
+    await waitFor(() => expect(onApply).toHaveBeenLastCalledWith(null, false));
     rerender(<StudyFocusSettings focus={null} onApply={onApply} />);
     fireEvent.change(screen.getByLabelText("Practice"), { target: { value: "focused" } });
     fireEvent.change(screen.getByLabelText("Discipline"), { target: { value: "custom" } });
-    fireEvent.click(screen.getByRole("button", { name: "Apply focus" }));
-    await waitFor(() => expect(onApply).toHaveBeenLastCalledWith(focus));
+    fireEvent.click(screen.getByRole("button", { name: "Apply practice" }));
+    await waitFor(() => expect(onApply).toHaveBeenLastCalledWith(focus, false));
     expect(request).toHaveBeenCalledOnce();
   });
 
@@ -45,27 +45,27 @@ describe("StudyFocusSettings", () => {
     render(<StudyFocusSettings focus={{ discipline: "medicine" }} onApply={onApply} />);
     fireEvent.change(screen.getByLabelText("Discipline"), { target: { value: "custom" } });
     fireEvent.change(screen.getByLabelText("Custom goal"), { target: { value: "ECG interpretation" } });
-    fireEvent.click(screen.getByRole("button", { name: "Apply focus" }));
+    fireEvent.click(screen.getByRole("button", { name: "Apply practice" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Could not expand");
     expect(onApply).not.toHaveBeenCalled();
     expect(screen.getByLabelText("Custom goal")).toHaveValue("ECG interpretation");
-    expect(screen.getByRole("button", { name: "Apply focus" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Apply practice" })).toBeEnabled();
   });
 
   it("searches eligible topics, applies explicitly, and resets the topic on discipline changes", async () => {
     const onApply = vi.fn(async () => undefined);
     render(<StudyFocusSettings focus={null} onApply={onApply} />);
     expect(screen.getByLabelText("Practice")).toHaveValue("mixed");
-    expect(screen.getByRole("button", { name: "Apply focus" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Apply practice" })).toBeDisabled();
     fireEvent.change(screen.getByLabelText("Practice"), { target: { value: "focused" } });
     fireEvent.change(screen.getByLabelText("Search MCC topics"), { target: { value: "CHEST PAIN" } });
     const topics = screen.getByLabelText("MCC topic");
     expect(within(topics).getAllByRole("option").map((option) => option.textContent)).toEqual(["All topics", "Chest pain"]);
     fireEvent.change(topics, { target: { value: "14" } });
     expect(onApply).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "Apply focus" }));
-    await waitFor(() => expect(onApply).toHaveBeenCalledExactlyOnceWith({ discipline: "medicine", objectiveId: "14" }));
-    expect(await screen.findByText(/Focus saved/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Apply practice" }));
+    await waitFor(() => expect(onApply).toHaveBeenCalledExactlyOnceWith({ discipline: "medicine", objectiveId: "14" }, false));
+    expect(await screen.findByText(/Practice saved/)).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Discipline"), { target: { value: "pediatrics" } });
     expect(topics).toHaveValue("");
     expect(screen.getByLabelText("Search MCC topics")).toHaveValue("");
@@ -78,11 +78,26 @@ describe("StudyFocusSettings", () => {
     const onApply = vi.fn().mockRejectedValueOnce(new Error("Storage failed")).mockResolvedValue(undefined);
     render(<StudyFocusSettings focus={{ discipline: "medicine", objectiveId: "14" }} onApply={onApply} />);
     fireEvent.change(screen.getByLabelText("Practice"), { target: { value: "mixed" } });
-    fireEvent.click(screen.getByRole("button", { name: "Apply focus" }));
+    fireEvent.click(screen.getByRole("button", { name: "Apply practice" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Could not save question focus");
-    expect(screen.getByRole("button", { name: "Apply focus" })).toBeEnabled();
-    fireEvent.click(screen.getByRole("button", { name: "Apply focus" }));
-    await screen.findByText(/Focus saved/);
-    expect(onApply).toHaveBeenLastCalledWith(null);
+    expect(screen.getByRole("button", { name: "Apply practice" })).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "Apply practice" }));
+    await screen.findByText(/Practice saved/);
+    expect(onApply).toHaveBeenLastCalledWith(null, false);
+  });
+
+  it("applies Review without replacing the saved focus and returns to Focused practice", async () => {
+    const focus = { discipline: "medicine" as const, objectiveId: "14" };
+    const onApply = vi.fn(async () => undefined);
+    const { rerender } = render(<StudyFocusSettings focus={focus} reviewMode={false} onApply={onApply} />);
+    fireEvent.change(screen.getByLabelText("Practice"), { target: { value: "review" } });
+    expect(screen.queryByLabelText("MCC topic")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Apply practice" }));
+    await waitFor(() => expect(onApply).toHaveBeenLastCalledWith(focus, true));
+
+    rerender(<StudyFocusSettings focus={focus} reviewMode onApply={onApply} />);
+    fireEvent.change(screen.getByLabelText("Practice"), { target: { value: "focused" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply practice" }));
+    await waitFor(() => expect(onApply).toHaveBeenLastCalledWith(focus, false));
   });
 });

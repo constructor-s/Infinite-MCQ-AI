@@ -28,6 +28,7 @@ export default function App() {
   const [selectedModel, setSelectedModel] = useState<ModelOption["id"]>("gemini-3.5-flash-lite");
   const [theme, setTheme] = useState<Theme>(getStoredTheme);
   const [studyFocus, setStudyFocus] = useState<StudyFocus>(null);
+  const [manualReviewMode, setManualReviewMode] = useState(false);
   const [focusNotice, setFocusNotice] = useState("");
   const [focusError, setFocusError] = useState("");
   const focusRef = useRef<StudyFocus>(null);
@@ -87,10 +88,11 @@ export default function App() {
   useEffect(() => {
     let active = true;
     void (async () => {
-      const [model, storedTheme, focus] = await Promise.all([
+      const [model, storedTheme, focus, reviewMode] = await Promise.all([
         studyRepository.getSetting<ModelOption["id"]>("selectedModel", "gemini-3.5-flash-lite"),
         studyRepository.getSetting<Theme>("theme", getStoredTheme()),
-        studyRepository.getStudyFocus()
+        studyRepository.getStudyFocus(),
+        studyRepository.getManualReviewMode()
       ]);
       if (!active) return;
       const [ready, wasReset] = await Promise.all([
@@ -101,6 +103,7 @@ export default function App() {
       setTheme(normalizeTheme(storedTheme));
       focusRef.current = focus;
       setStudyFocus(focus);
+      setManualReviewMode(reviewMode);
       if (wasReset) setFocusNotice("Your saved focus is no longer available. Returned to mixed practice.");
       setProgress({ ready, target: QUEUE_TARGET, generating: ready < QUEUE_TARGET && navigator.onLine, focus });
       setInitialized(true);
@@ -202,10 +205,17 @@ export default function App() {
     await studyRepository.setSetting("theme", nextTheme);
   };
 
-  const handleFocusChange = async (focus: StudyFocus) => {
-    await studyRepository.setStudyFocus(focus);
+  const handlePracticeChange = async (focus: StudyFocus, reviewMode: boolean) => {
+    const focusChanged = !sameStudyFocus(focus, focusRef.current);
+    await Promise.all([
+      studyRepository.setStudyFocus(focus),
+      studyRepository.setManualReviewMode(reviewMode)
+    ]);
     focusRef.current = focus;
     setStudyFocus(focus);
+    setManualReviewMode(reviewMode);
+    refreshStudySelection();
+    if (!focusChanged) return;
     setFocusNotice("");
     setFocusError("");
     setGenerationError("");
@@ -213,7 +223,6 @@ export default function App() {
     retryCountRef.current = 0;
     window.clearTimeout(retryTimerRef.current);
     setProgress({ ready: 0, target: QUEUE_TARGET, generating: navigator.onLine, focus });
-    refreshStudySelection();
     startFill();
     try {
       const ready = await studyRepository.getFreshCount(focus);
@@ -229,7 +238,11 @@ export default function App() {
   };
 
   const returnToMixed = () => {
-    void handleFocusChange(null).catch(() => setFocusError("Could not save question focus. Try again."));
+    void handlePracticeChange(null, false).catch(() => setFocusError("Could not save question focus. Try again."));
+  };
+
+  const returnToPractice = () => {
+    void handlePracticeChange(focusRef.current, false).catch(() => setFocusError("Could not leave review mode. Try again."));
   };
 
   const retry = () => {
@@ -248,7 +261,12 @@ export default function App() {
 
       {focusNotice && <p className="focus-notice" role="status">{focusNotice}</p>}
       {focusError && <p className="focus-notice inline-error" role="alert">{focusError}</p>}
-      {initialized && (studyFocus || (question && !sameStudyFocus(question.generationFocus, studyFocus))) && (
+      {manualReviewMode && question ? (
+        <aside className="focus-banner" aria-label="Active practice mode">
+          <p><strong>Reviewing missed questions</strong>{question && <small>Applies to the next question. Your current question stays open.</small>}</p>
+          <button className="text-button" type="button" onClick={returnToPractice}>Return to practice</button>
+        </aside>
+      ) : initialized && (studyFocus || (question && !sameStudyFocus(question.generationFocus, studyFocus))) && (
         <aside className="focus-banner" aria-label="Active question focus">
           <p><strong>{studyFocusLabel(studyFocus)}</strong>
             {question && !sameStudyFocus(question.generationFocus, studyFocus) && <small>Applies to the next question. Your current question stays open.</small>}
@@ -278,6 +296,12 @@ export default function App() {
             <><h1>Could not load local study data</h1><p>Your browser’s storage could not be read. Try loading the question again.</p><button className="primary-button" type="button" onClick={retryNavigation}>Try again</button></>
           ) : navigationStatus === "loading" ? (
             <><div className="loader" aria-hidden="true" /><h1>Loading question</h1></>
+          ) : manualReviewMode ? (
+            <>
+              <h1>No missed questions to review</h1>
+              <p>Questions you missed or revealed will appear here after a fresh attempt.</p>
+              <button className="primary-button" type="button" onClick={returnToPractice}>Return to practice</button>
+            </>
           ) : initialized && studyFocus ? (
             <>
               {online && progress.generating && <div className="loader" aria-hidden="true" />}
@@ -298,7 +322,8 @@ export default function App() {
       <SettingsDialog
         {...progress}
         offline={!online}
-        reviewMode={mode === "review"}
+        reviewMode={manualReviewMode || mode === "review"}
+        manualReviewMode={manualReviewMode}
         generationError={generationError}
         lastGenerationError={lastGenerationError}
         qcRefreshVersion={qcRefreshVersion}
@@ -306,6 +331,7 @@ export default function App() {
         selectedModel={selectedModel}
         theme={theme}
         studyFocus={studyFocus}
+        onApplyPractice={handlePracticeChange}
         onClose={() => setSettingsOpen(false)}
         onOpenQuestion={(questionId, encounterId) => {
           setSettingsOpen(false);
@@ -313,7 +339,6 @@ export default function App() {
         }}
         onSelectModel={handleModelChange}
         onSelectTheme={handleThemeChange}
-        onApplyFocus={handleFocusChange}
       />
     </div>
   );
