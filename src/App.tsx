@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { QuestionView } from "./components/QuestionView";
 import { SettingsDialog } from "./components/SettingsDialog";
 import { StatusBar } from "./components/StatusBar";
@@ -10,6 +10,12 @@ import { ApiError, formatApiError, QUEUE_TARGET, questionQueue, type QueueProgre
 import { sameStudyFocus, studyFocusLabel, type StudyFocus } from "./lib/studyFocus";
 
 const DEFAULT_PROGRESS: QueueProgress = { ready: 0, target: QUEUE_TARGET, generating: false };
+const DEFAULT_FONT_SCALE = 100;
+
+function normalizeFontScale(value: unknown): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) return DEFAULT_FONT_SCALE;
+  return Math.min(150, Math.max(80, Math.round(value / 10) * 10));
+}
 
 export default function App() {
   const { displayed, status: navigationStatus, openQuestion, nextQuestion, resumeWhenReady, retryNavigation, refreshStudySelection, continueStudying, updateEncounter } = useQuestionNavigation();
@@ -27,6 +33,7 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [selectedModel, setSelectedModel] = useState<ModelOption["id"]>("gemini-3.5-flash-lite");
   const [theme, setTheme] = useState<Theme>(getStoredTheme);
+  const [fontScale, setFontScale] = useState(DEFAULT_FONT_SCALE);
   const [studyFocus, setStudyFocus] = useState<StudyFocus>(null);
   const [manualReviewMode, setManualReviewMode] = useState(false);
   const [focusNotice, setFocusNotice] = useState("");
@@ -88,11 +95,12 @@ export default function App() {
   useEffect(() => {
     let active = true;
     void (async () => {
-      const [model, storedTheme, focus, reviewMode] = await Promise.all([
+      const [model, storedTheme, focus, reviewMode, storedFontScale] = await Promise.all([
         studyRepository.getSetting<ModelOption["id"]>("selectedModel", "gemini-3.5-flash-lite"),
         studyRepository.getSetting<Theme>("theme", getStoredTheme()),
         studyRepository.getStudyFocus(),
-        studyRepository.getManualReviewMode()
+        studyRepository.getManualReviewMode(),
+        studyRepository.getSetting<number>("fontScale", DEFAULT_FONT_SCALE)
       ]);
       if (!active) return;
       const [ready, wasReset] = await Promise.all([
@@ -101,6 +109,7 @@ export default function App() {
       if (!active) return;
       setSelectedModel(model);
       setTheme(normalizeTheme(storedTheme));
+      setFontScale(normalizeFontScale(storedFontScale));
       focusRef.current = focus;
       setStudyFocus(focus);
       setManualReviewMode(reviewMode);
@@ -205,6 +214,15 @@ export default function App() {
     await studyRepository.setSetting("theme", nextTheme);
   };
 
+  const adjustFontScale = (amount: number) => {
+    const nextScale = normalizeFontScale(fontScale + amount);
+    if (nextScale === fontScale) return;
+    setFontScale(nextScale);
+    void studyRepository.setSetting("fontScale", nextScale).catch(() => {
+      // Keep the current size for this session even if local persistence is unavailable.
+    });
+  };
+
   const handlePracticeChange = async (focus: StudyFocus, reviewMode: boolean) => {
     const focusChanged = !sameStudyFocus(focus, focusRef.current);
     await Promise.all([
@@ -252,7 +270,7 @@ export default function App() {
   };
 
   return (
-    <div className="app">
+    <div className="app" style={{ "--study-font-scale": fontScale / 100 } as CSSProperties}>
       <StatusBar
         questionStartedAt={encounter?.startedAt}
         questionCompletedAt={encounter?.completedAt}
@@ -330,6 +348,7 @@ export default function App() {
         open={settingsOpen}
         selectedModel={selectedModel}
         theme={theme}
+        fontScale={fontScale}
         studyFocus={studyFocus}
         onApplyPractice={handlePracticeChange}
         onClose={() => setSettingsOpen(false)}
@@ -339,6 +358,8 @@ export default function App() {
         }}
         onSelectModel={handleModelChange}
         onSelectTheme={handleThemeChange}
+        onDecreaseFontSize={() => adjustFontScale(-10)}
+        onIncreaseFontSize={() => adjustFontScale(10)}
       />
     </div>
   );

@@ -20,12 +20,15 @@ const props = {
   manualReviewMode: false,
   selectedModel: "gemini-3.5-flash-lite",
   theme: "light" as const,
+  fontScale: 100,
   studyFocus: null,
   onApplyPractice: vi.fn(async () => undefined),
   onClose: vi.fn(),
   onOpenQuestion: vi.fn(),
   onSelectModel: vi.fn(async () => undefined),
-  onSelectTheme: vi.fn(async () => undefined)
+  onSelectTheme: vi.fn(async () => undefined),
+  onDecreaseFontSize: vi.fn(),
+  onIncreaseFontSize: vi.fn()
 };
 
 describe("SettingsDialog", () => {
@@ -41,6 +44,18 @@ describe("SettingsDialog", () => {
       lastHour: { correct: 0, total: 0 }, last24Hours: { correct: 0, total: 0 }, recent20: { correct: 0, total: 0 }, recent100: { correct: 0, total: 0 }
     });
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ models: [] }), { status: 200 })));
+  });
+
+  it("shows text size controls in Appearance with the current scale and limits", () => {
+    const { rerender } = render(<SettingsDialog {...props} fontScale={80} />);
+    expect(screen.getByText("80%" )).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Decrease text size (currently 80%)" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Increase text size (currently 80%)" }));
+    expect(props.onIncreaseFontSize).toHaveBeenCalled();
+
+    rerender(<SettingsDialog {...props} fontScale={150} />);
+    expect(screen.getByRole("button", { name: "Increase text size (currently 150%)" })).toBeDisabled();
+    expect(screen.getByText("150%" )).toBeInTheDocument();
   });
 
   it("keeps the last error visible while generating and offline, until explicitly cleared", async () => {

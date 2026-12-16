@@ -19,6 +19,7 @@ describe("StatusBar question timer", () => {
   it("keeps settings accessible without queue status", () => {
     render(<StatusBar {...baseProps} />);
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Study text size" })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Open settings" }));
     expect(baseProps.onOpenSettings).toHaveBeenCalled();
   });

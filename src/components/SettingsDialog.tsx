@@ -19,12 +19,15 @@ type Props = {
   qcRefreshVersion?: number;
   selectedModel: string;
   theme: Theme;
+  fontScale: number;
   studyFocus: StudyFocus;
   onApplyPractice: (focus: StudyFocus, reviewMode: boolean) => Promise<void>;
   onClose: () => void;
   onOpenQuestion: (questionId: string, encounterId: string) => void;
   onSelectModel: (model: ModelOption["id"]) => Promise<void>;
   onSelectTheme: (theme: Theme) => Promise<void>;
+  onDecreaseFontSize: () => void;
+  onIncreaseFontSize: () => void;
 };
 
 const FALLBACK_MODELS: ModelOption[] = [
@@ -43,7 +46,7 @@ function dimensionLabel(value: string): string {
   return dimensionLabels[value] ?? value.replaceAll("_", " ").replace(/^./, (letter) => letter.toUpperCase());
 }
 
-export function SettingsDialog({ open, selectedModel, theme, studyFocus, onApplyPractice, onClose, onOpenQuestion, onSelectModel, onSelectTheme, ready, target, generating, offline, reviewMode, manualReviewMode, generationError, lastGenerationError, qcRefreshVersion = 0 }: Props) {
+export function SettingsDialog({ open, selectedModel, theme, fontScale, studyFocus, onApplyPractice, onClose, onOpenQuestion, onSelectModel, onSelectTheme, onDecreaseFontSize, onIncreaseFontSize, ready, target, generating, offline, reviewMode, manualReviewMode, generationError, lastGenerationError, qcRefreshVersion = 0 }: Props) {
   const [recentQuestions, setRecentQuestions] = useState<RecentQuestionTopic[] | null>(null);
   const [historyError, setHistoryError] = useState("");
   const [models, setModels] = useState<ModelOption[]>(FALLBACK_MODELS);
@@ -146,6 +149,14 @@ export function SettingsDialog({ open, selectedModel, theme, studyFocus, onApply
                 <span>{option === "auto" ? "Auto" : option === "light" ? "Light" : "Dark"}</span>
               </label>
             ))}
+          </div>
+          <div className="font-size-setting">
+            <span id="study-text-size-label">Study text size</span>
+            <div className="font-size-controls" role="group" aria-labelledby="study-text-size-label">
+              <button className="icon-button font-size-button" type="button" aria-label={`Decrease text size (currently ${fontScale}%)`} disabled={fontScale <= 80} onClick={onDecreaseFontSize}>A−</button>
+              <output aria-live="polite">{fontScale}%</output>
+              <button className="icon-button font-size-button" type="button" aria-label={`Increase text size (currently ${fontScale}%)`} disabled={fontScale >= 150} onClick={onIncreaseFontSize}>A+</button>
+            </div>
           </div>
         </fieldset>
         <section className="correct-rate-settings" aria-labelledby="correct-rate-title">
