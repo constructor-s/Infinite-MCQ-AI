@@ -67,7 +67,10 @@ describe("MCC curriculum integrity", () => {
 
   it("keeps population measures, study design, and measurement eligible within PHELO statistics", () => {
     const entries = eligibility.filter((entry) => entry.objectiveId === "78-2");
-    expect(entries.map((entry) => entry.enablingObjectiveId)).toEqual(["enabling-7", "enabling-16", "enabling-17"]);
+    const clauseIds = entries.map((entry) => entry.enablingObjectiveId);
+    expect(clauseIds).toEqual(expect.arrayContaining(["enabling-9", "enabling-10", "enabling-16", "enabling-17"]));
+    expect(clauseIds).not.toContain("enabling-7");
+    expect(clauseIds).not.toContain("enabling-15");
     for (const entry of entries) {
       expect(entry).toMatchObject({
         discipline: "phelo",
@@ -77,6 +80,28 @@ describe("MCC curriculum integrity", () => {
         baselinePriority: 1
       });
     }
+  });
+
+  it("uses the decision supported by the source clause when a keyword suggests a different task", () => {
+    const qualityImprovement = eligibility.filter((entry) => entry.objectiveId === "78-12");
+    const entries = qualityImprovement.filter((entry) => entry.enablingObjectiveId === "enabling-7");
+    expect(entries).toHaveLength(1);
+    expect(entries[0]).toMatchObject({
+      discipline: "phelo",
+      physicianActivity: "professional_behaviours",
+      cognitiveTasks: ["patient_safety"]
+    });
+    expect(qualityImprovement.filter((entry) => entry.cognitiveTasks.includes("evidence_statistical_interpretation"))
+      .map((entry) => entry.enablingObjectiveId)).toEqual(["enabling-1"]);
+  });
+
+  it("keeps consultation, transitions and confidentiality distinct for the collaborator role", () => {
+    const entries = eligibility.filter((entry) => entry.objectiveId === "role:collaborator");
+    const hasTask = (clause: string, task: string) => entries.some((entry) =>
+      entry.enablingObjectiveId === clause && entry.cognitiveTasks.some((candidate) => candidate === task));
+    expect(hasTask("enabling-9", "disposition_escalation")).toBe(true);
+    expect(hasTask("enabling-20", "patient_safety")).toBe(true);
+    expect(hasTask("enabling-23", "confidentiality")).toBe(true);
   });
 
   it("reserves valid offline cases spanning every blueprint axis and records all 55 reference structures", () => {

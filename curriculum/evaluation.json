@@ -1,5 +1,5 @@
 {
-  "version": "offline-evaluation-v5",
+  "version": "offline-evaluation-v6",
   "purpose": "Held-out assignments and manual rubric for the reviewed generation workflow. Never imported into prompts. Model reviews are not clinical certification.",
   "calibrationSource": "https://mcc.ca/wp-content/uploads/MCCQE-practice-questions-and-answers-2026.pdf",
   "rubric": [
@@ -44,7 +44,7 @@
         "topicId": "mcc.1",
         "model": "gemini-3.5-flash-lite",
         "avoidSignatures": [],
-        "enablingObjectiveId": "enabling-5",
+        "enablingObjectiveId": "enabling-6",
         "blueprint": {
           "discipline": "surgery",
           "physicianActivity": "management",
@@ -62,7 +62,7 @@
         "topicId": "mcc.21",
         "model": "gemini-3.5-flash-lite",
         "avoidSignatures": [],
-        "enablingObjectiveId": "enabling-1",
+        "enablingObjectiveId": "enabling-3",
         "blueprint": {
           "discipline": "pediatrics",
           "physicianActivity": "assessment_diagnosis",
@@ -80,7 +80,7 @@
         "topicId": "mcc.role:communicator",
         "model": "gemini-3.5-flash-lite",
         "avoidSignatures": [],
-        "enablingObjectiveId": "enabling-13",
+        "enablingObjectiveId": "enabling-19",
         "blueprint": {
           "discipline": "obgyn",
           "physicianActivity": "communication",
@@ -98,7 +98,7 @@
         "topicId": "mcc.21-1",
         "model": "gemini-3.5-flash-lite",
         "avoidSignatures": [],
-        "enablingObjectiveId": "enabling-6",
+        "enablingObjectiveId": "enabling-7",
         "blueprint": {
           "discipline": "psychiatry",
           "physicianActivity": "professional_behaviours",
@@ -116,7 +116,7 @@
         "topicId": "mcc.78-2",
         "model": "gemini-3.5-flash-lite",
         "avoidSignatures": [],
-        "enablingObjectiveId": "enabling-7",
+        "enablingObjectiveId": "enabling-9",
         "blueprint": {
           "discipline": "phelo",
           "physicianActivity": "assessment_diagnosis",
@@ -134,7 +134,7 @@
         "topicId": "mcc.4",
         "model": "gemini-3.5-flash-lite",
         "avoidSignatures": [],
-        "enablingObjectiveId": "enabling-6",
+        "enablingObjectiveId": "enabling-8",
         "blueprint": {
           "discipline": "medicine",
           "physicianActivity": "communication",
@@ -152,7 +152,7 @@
         "topicId": "mcc.25",
         "model": "gemini-3.5-flash-lite",
         "avoidSignatures": [],
-        "enablingObjectiveId": "enabling-1",
+        "enablingObjectiveId": "enabling-6",
         "blueprint": {
           "discipline": "surgery",
           "physicianActivity": "communication",
@@ -170,7 +170,7 @@
         "topicId": "mcc.role:communicator",
         "model": "gemini-3.5-flash-lite",
         "avoidSignatures": [],
-        "enablingObjectiveId": "enabling-13",
+        "enablingObjectiveId": "enabling-18",
         "blueprint": {
           "discipline": "pediatrics",
           "physicianActivity": "communication",
@@ -188,7 +188,7 @@
         "topicId": "mcc.82",
         "model": "gemini-3.5-flash-lite",
         "avoidSignatures": [],
-        "enablingObjectiveId": "enabling-5",
+        "enablingObjectiveId": "enabling-9",
         "blueprint": {
           "discipline": "obgyn",
           "physicianActivity": "management",
@@ -206,7 +206,7 @@
         "topicId": "mcc.59-1",
         "model": "gemini-3.5-flash-lite",
         "avoidSignatures": [],
-        "enablingObjectiveId": "enabling-1",
+        "enablingObjectiveId": "enabling-3",
         "blueprint": {
           "discipline": "psychiatry",
           "physicianActivity": "assessment_diagnosis",
@@ -224,7 +224,7 @@
         "topicId": "mcc.74-2",
         "model": "gemini-3.5-flash-lite",
         "avoidSignatures": [],
-        "enablingObjectiveId": "enabling-3",
+        "enablingObjectiveId": "enabling-9",
         "blueprint": {
           "discipline": "phelo",
           "physicianActivity": "professional_behaviours",

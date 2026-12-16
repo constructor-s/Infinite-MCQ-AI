@@ -1,15 +1,7 @@
 #!/usr/bin/env python3
-"""Materialize application-authored eligibility tuples, never official MCC mappings.
-
-Discipline lists start with Study smarter pp. 7-10, extended for omitted objectives.
-Care profiles are deliberately selective. Task eligibility requires supporting source
-wording, and stores that wording's enabling-clause ID for prompt grounding/review.
-Inspect curriculum/crosswalk.json after every source refresh; clinical review remains
-necessary. This script does not establish medical validity by keyword matching.
-"""
-import json
+"""Validate and compile the snapshot-specific, app-authored MCC crosswalk selections."""
 import hashlib
-import re
+import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,129 +24,141 @@ CARE = {
     "psychosocial": "5 21 21-1 25 31-1 31-2 32 36 46 56-3 58-3 59-1 59-2 67-1-2-1 69 74-5 75 78-1 78-3 78-4 78-8 78-9 78-13 86 94 94-1 98 103 105 114-1 114-2 114-3 118-1 118-2 121-1 121-2 121-5 123 124 127 128 130",
 }
 
-# Source support for task-specific grounding. These are authoring aids, not a
-# medical classifier. The materialized tuples are the runtime source of truth.
-PATTERNS = {
-    "most_likely_diagnosis": r"diagnos|cause|etiolog|recogniz|identify.*condition",
-    "differential_diagnosis": r"differentiat|differential|distinguish|diagnos.*cause",
-    "history_priorities": r"history|interview|historical",
-    "physical_exam_interpretation": r"physical exam|examination|clinical findings|clinical features",
-    "diagnostic_investigation": r"investigat|diagnostic test|screening test",
-    "laboratory_interpretation": r"laboratory|electrolyte|blood test|serum|urinalysis|blood count|biochem|hemoglobin|reticulocyte|blood smear|red cell morphology|\bCBC\b",
-    "imaging_interpretation": r"imaging|radiograph|ultraso|computed tomography|magnetic resonance",
-    "ecg_interpretation": r"electrocardio|\bECG\b|\bEKG\b",
-    "diagnostic_criteria": r"diagnostic criteria|criteria for.*diagnos|criteria.*disorder|differentiation of clinical syndromes|differentiating situational stress",
-    "risk_stratification": r"risk assess|assess.*risk|risk factors|risk strat|prognos",
-    "evidence_statistical_interpretation": r"statistic|epidemiol|critical appraisal|research|evidence.based|study design|sensitivity|specificity",
-    "initial_stabilization": r"resuscitat|stabiliz|emergen|urgent|life.threatening",
-    "treatment_choice": r"treatment|therap|management plan|manage.*condition",
-    "pharmacology_contraindications": r"pharmac|medication|contraindicat|adverse.*effect|prescrib",
-    "procedural_intervention": r"surgical|surgery|therapeutic.*proced|paracentesis|drainage|operative|catheteriz",
-    "long_term_management": r"long.term|ongoing.*care|chronic|rehabilitat|maintenance",
-    "follow_up_monitoring": r"follow.up|monitor|surveillance|reassess",
-    "disposition_escalation": r"referr|specialized care|specialist|admission|hospitaliz|disposition",
-    "patient_counselling": r"counsel|educat.*patient|patient.*educat|explain|communicat",
-    "informed_consent_discussion": r"informed consent|risks and benefits|benefits and risks",
-    "shared_decision_making": r"shared|preferences|patient.*values|collaborat.*patient|patient.*choice",
-    "difficult_news": r"bad news|difficult news|challenging situations|dying|end.of.life|bereave",
-    "health_literacy": r"literacy|plain language|clear language|understanding|interpreter",
-    "treatment_barriers": r"barriers|afford|financial|access to|social.*support|inequit|socioeconomic",
-    "ethics": r"ethical|ethics|autonomy|equitable|conflict of interest",
-    "confidentiality": r"confidential|privacy|disclos.*information",
-    "capacity_consent": r"capacity|consent|substitute decision|competent patient",
-    "professional_boundaries": r"boundar|dual relationship|professional relationship|conflict of interest",
-    "patient_safety": r"patient safety|prevent.*harm|quality improvement|safety incident",
-    "error_disclosure": r"disclos.*error|error.*disclos|adverse events|medical error",
-    "canadian_obligations": r"legal|legislat|mandatory|reporting|regulat|jurisdiction",
-}
+# These tasks require particular care settings regardless of the source clause.
+TASK_CARE = {"initial_stabilization": "acute", "long_term_management": "chronic"}
+OMISSION_REASONS = {"overlap", "outsideScope"}
 
-# Explicit role/task overrides prevent lexical collisions such as "maintenance
-# of patient records" being treated as long-term treatment, or "access to
-# records" being treated as a financial barrier to treatment.
-ROLE_TASK_PATTERNS = {
-    "collaborator": {"shared_decision_making": r"shared decision", "confidentiality": r"respecting confidentiality"},
-    "communicator": {
-        "patient_counselling": r"Provide information using clear language",
-        "informed_consent_discussion": r"requirements for obtaining informed consent",
-        "shared_decision_making": r"Establish a common understanding",
-        "difficult_news": r"delivering bad news",
-        "health_literacy": r"Provide information using clear language",
-        "confidentiality": r"Maintain confidentiality of medical records",
-        "capacity_consent": r"substitute decision-maker",
-        "error_disclosure": r"Disclose error and adverse events",
-        "canadian_obligations": r"mandatory disclosures",
-    },
-    "health-advocate": {"shared_decision_making": r"Support and collaborate", "treatment_barriers": r"common barriers to health",
-                        "ethics": r"ethical, medicolegal", "canadian_obligations": r"government legislation"},
-    "leader-manager": {"ethics": r"Avoid conflicts of interest", "patient_safety": r"enhancing patient safety",
-                       "canadian_obligations": r"regulatory requirements"},
-    "professional": {"ethics": r"ethical and legal aspects", "confidentiality": r"Maintain patient confidentiality",
-                     "professional_boundaries": r"boundaries in relationships", "patient_safety": r"commitment to patient safety",
-                     "canadian_obligations": r"rules, regulations"},
-    "scholar": {"evidence_statistical_interpretation": r"principles of screening", "ethics": r"conformity to ethical standards"},
-}
+
+def unique_strings(values, label, *, allow_empty=False):
+    if (not isinstance(values, list) or (not values and not allow_empty)
+            or any(not isinstance(value, str) for value in values)
+            or len(values) != len(set(values))):
+        raise ValueError(f"{label}: expected a list of unique strings")
+    return set(values)
+
+
+def compile_entries(snapshot, config, selection):
+    if selection["curriculumVersion"] != snapshot["version"]:
+        raise ValueError("Crosswalk selections must be reviewed for the current curriculum snapshot")
+
+    objectives = {obj["id"]: obj for obj in snapshot["objectives"]}
+    selected = selection["objectives"]
+    if set(selected) != set(objectives):
+        missing = sorted(set(objectives) - set(selected))
+        unknown = sorted(set(selected) - set(objectives))
+        raise ValueError(f"Objective inventory mismatch: missing {missing}, unknown {unknown}")
+
+    tasks = config["cognitiveTasks"]
+    discipline_profiles = {key: set(ids.split()) for key, ids in DISCIPLINES.items()}
+    care_profiles = {key: set(ids.split()) for key, ids in CARE.items()}
+    grouped = {}
+    covered_tasks = set()
+    clause_order = {}
+
+    for objective_id, objective in objectives.items():
+        clauses = {clause["id"]: index for index, clause in enumerate(objective["enablingObjectives"])}
+        clause_order[objective_id] = clauses
+        groups = selected[objective_id]
+        if not groups["mappings"]:
+            raise ValueError(f"{objective_id}: at least one mapping is required")
+
+        unrestricted = objective["role"] != "expert"
+        mapped = set()
+        assignments = set()
+        for mapping in groups["mappings"]:
+            clause_id = mapping["enablingObjectiveId"]
+            task = mapping["cognitiveTask"]
+            label = f"{objective_id}/{clause_id}/{task}"
+            if clause_id not in clauses or task not in tasks:
+                raise ValueError(f"{label}: unknown source clause or task")
+            if (clause_id, task) in assignments:
+                raise ValueError(f"{label}: duplicate clause and task")
+            assignments.add((clause_id, task))
+
+            placements = mapping["placements"]
+            if not placements:
+                raise ValueError(f"{label}: at least one placement is required")
+            activity = tasks[task]["physicianActivity"]
+            for discipline, dimensions in placements.items():
+                if discipline not in config["disciplines"] or (
+                    not unrestricted and objective_id not in discipline_profiles.get(discipline, set())
+                ):
+                    raise ValueError(f"{label}: unsupported discipline {discipline}")
+                for care in unique_strings(dimensions, f"{label}/{discipline}"):
+                    if care not in config["careDimensions"] or (
+                        not unrestricted and objective_id not in care_profiles.get(care, set())
+                    ) or (task in TASK_CARE and TASK_CARE[task] != care):
+                        raise ValueError(f"{label}: unsupported care dimension {care}")
+                    key = (objective_id, discipline, activity, care, clause_id)
+                    grouped.setdefault(key, set()).add(task)
+            mapped.add(clause_id)
+            covered_tasks.add(task)
+
+        omitted = set()
+        for reason, clause_ids in groups["omitted"].items():
+            if reason not in OMISSION_REASONS:
+                raise ValueError(f"{objective_id}: unknown omission reason {reason}")
+            ids = unique_strings(clause_ids, f"{objective_id}/{reason}", allow_empty=True)
+            if omitted & ids:
+                raise ValueError(f"{objective_id}: an omitted clause has more than one reason")
+            omitted.update(ids)
+        if mapped & omitted:
+            raise ValueError(f"{objective_id}: a clause is both mapped and omitted")
+        unaccounted = set(clauses) - mapped - omitted
+        unknown = omitted - set(clauses)
+        if unaccounted or unknown:
+            raise ValueError(
+                f"{objective_id}: clause inventory mismatch: missing {sorted(unaccounted)}, unknown {sorted(unknown)}"
+            )
+
+    if set(tasks) != covered_tasks:
+        raise ValueError(f"Uncovered cognitive tasks: {sorted(set(tasks) - covered_tasks)}")
+
+    objective_order = {objective_id: index for index, objective_id in enumerate(objectives)}
+    discipline_order = {discipline: index for index, discipline in enumerate(config["disciplines"])}
+    activity_order = {activity: index for index, activity in enumerate(config["physicianActivities"])}
+    care_order = {care: index for index, care in enumerate(config["careDimensions"])}
+    task_order = {task: index for index, task in enumerate(tasks)}
+    def entry_order(key):
+        objective_id, discipline, activity, care, clause_id = key
+        return (
+            objective_order[objective_id], discipline_order[discipline],
+            activity_order[activity], care_order[care], clause_order[objective_id][clause_id],
+        )
+
+    entries = []
+    for key in sorted(grouped, key=entry_order):
+        objective_id, discipline, activity, care, clause_id = key
+        entries.append({
+            "objectiveId": objective_id,
+            "discipline": discipline,
+            "physicianActivity": activity,
+            "careDimension": care,
+            "cognitiveTasks": sorted(grouped[key], key=task_order.__getitem__),
+            "enablingObjectiveId": clause_id,
+            "baselinePriority": 1,
+        })
+    return entries
 
 
 def main():
-    snapshot = json.loads((ROOT / "curriculum/objectives.json").read_text())
-    config = json.loads((ROOT / "curriculum/blueprint.json").read_text())
-    rows = []
-    for obj in snapshot["objectives"]:
-        role = obj["role"] != "expert"
-        disciplines = list(DISCIPLINES) if role else [d for d, ids in DISCIPLINES.items() if obj["id"] in ids.split()]
-        cares = list(CARE) if role else [c for c, ids in CARE.items() if obj["id"] in ids.split()]
-        if not disciplines or not cares:
-            raise ValueError(f"Missing explicit profile: {obj['id']} {obj['title']}")
-        for task, pattern in PATTERNS.items():
-            activity = config["cognitiveTasks"][task]["physicianActivity"]
-            if obj["id"] == "78-2" and task != "evidence_statistical_interpretation":
-                continue
-            if role:
-                pattern = ROLE_TASK_PATTERNS[obj["role"]].get(task)
-                if pattern is None:
-                    continue
-            matching = [c for c in obj["enablingObjectives"] if re.search(pattern, c["text"], re.I)]
-            if not matching:
-                continue
-            for discipline in disciplines:
-                for care in cares:
-                    # Stabilization requires an acute episode, and long-term tasks a chronic course.
-                    if task == "initial_stabilization" and care != "acute":
-                        continue
-                    if task == "long_term_management" and care != "chronic":
-                        continue
-                    clause_ids = [matching[0]["id"]]
-                    if (obj["id"], discipline, care, task) == ("78-2", "phelo", "prevention", "evidence_statistical_interpretation"):
-                        # Population measures, study designs, and measurement issues each
-                        # have their own source clause. The sampler can select any of them.
-                        clause_ids = ["enabling-7", "enabling-16", "enabling-17"]
-                        available_ids = {clause["id"] for clause in obj["enablingObjectives"]}
-                        if not set(clause_ids) <= available_ids:
-                            raise ValueError("Missing an explicit statistical interpretation clause for objective 78-2")
-                    for clause_id in clause_ids:
-                        rows.append({"objectiveId": obj["id"], "discipline": discipline,
-                                     "physicianActivity": activity, "careDimension": care,
-                                     "cognitiveTasks": [task], "enablingObjectiveId": clause_id, "baselinePriority": 1})
-    missing = {o["id"] for o in snapshot["objectives"]} - {r["objectiveId"] for r in rows}
-    tasks_missing = set(PATTERNS) - {t for r in rows for t in r["cognitiveTasks"]}
-    if missing or tasks_missing:
-        raise ValueError(f"Missing objectives {missing}; tasks {tasks_missing}")
-    grouped = {}
-    for row in rows:
-        key = tuple(row[k] for k in ("objectiveId", "discipline", "physicianActivity", "careDimension", "enablingObjectiveId"))
-        if key in grouped:
-            grouped[key]["cognitiveTasks"].extend(row["cognitiveTasks"])
-        else:
-            grouped[key] = row
-    rows = list(grouped.values())
-    digest = hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()[:12]
-    data = {"version": f"iworld-crosswalk-2026-v1-{digest}", "curriculumVersion": snapshot["version"],
-            "provenance": "application_authored", "clinicalReviewStatus": "requires_clinical_review",
-            "disciplineSource": "Study smarter, 2026, pp. 7-10, with application-authored extensions",
-            "notes": "Explicit tuples, not official MCC joint probabilities. Source-clause matching is an authoring aid; it is not proof of clinical eligibility.",
-            "entries": rows}
-    (ROOT / "curriculum/crosswalk.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
-    print(f"Materialized {len(rows)} tuples for {len(snapshot['objectives'])} objectives and {len(PATTERNS)} tasks")
+    directory = ROOT / "curriculum"
+    snapshot = json.loads((directory / "objectives.json").read_text(encoding="utf-8"))
+    config = json.loads((directory / "blueprint.json").read_text(encoding="utf-8"))
+    selection = json.loads((directory / "crosswalk-selection.json").read_text(encoding="utf-8"))
+    entries = compile_entries(snapshot, config, selection)
+    digest = hashlib.sha256(json.dumps(entries, sort_keys=True).encode()).hexdigest()[:12]
+    data = {
+        "version": f"iworld-crosswalk-2026-v2-{digest}",
+        "curriculumVersion": snapshot["version"],
+        "provenance": "application_authored",
+        "clinicalReviewStatus": "requires_clinical_review",
+        "disciplineSource": "Study smarter, 2026, pp. 7-10, with application-authored extensions",
+        "notes": "Compiled from semantic selections in crosswalk-selection.json for this curriculum snapshot.",
+        "entries": entries,
+    }
+    (directory / "crosswalk.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Materialized {len(entries)} tuples for {len(snapshot['objectives'])} objectives and {len(config['cognitiveTasks'])} tasks")
 
 
 if __name__ == "__main__":

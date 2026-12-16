@@ -56,14 +56,19 @@ Only schema-version-2 paragraph questions are supported. Pre-existing browser re
 
 `curriculum/objectives.json` contains 192 medical-expert objectives and six CanMEDS role objectives imported on October 16, 2026. Official IDs (including child IDs), group metadata, source wording, versions, URLs and retrieval dates are preserved. Non-expert pages lack official IDs and revision dates: their `role:` IDs are explicitly local/source-derived and their source version is null. `curriculum/catalogue.json` carries browser-safe metadata; full source text is server-only. No live MCC fetch is needed while studying.
 
-Refresh the snapshot and rebuild the eligibility crosswalk with Python's standard library:
+Refresh the snapshot with the importer:
 
 ```sh
 python3 scripts/import-mcc-objectives.py --retrieved-at YYYY-MM-DD
+```
+
+Review the new or changed clauses in `curriculum/crosswalk-selection.json` against the snapshot and update its curriculum version. Then compile the selections using Python's standard library:
+
+```sh
 python3 scripts/build-mcc-crosswalk.py
 ```
 
-The crosswalk is application-authored, starting from the study guide's discipline lists and extending omitted objectives. Explicit tuples bind an objective, discipline, activity, care dimension, task and enabling clause. The authoring script uses selective care profiles, source-clause matching, and explicit role overrides; inspect its output after any refresh. It is not an official MCC mapping or a substitute for clinical review. Its review status is recorded in the JSON. A content-hash version detects inconsistent snapshots, catalogues and crosswalks in tests.
+The selection file records app-authored judgments about which clauses support each task and where they fit within the discipline and care profiles. It also accounts for unused clauses that overlap a mapped concept or fall outside the current tasks or profiles. The compiler checks snapshot alignment, clause coverage and eligible placements, derives the physician activity from the task, and writes the versioned crosswalk. Question generation reads the compiled crosswalk, and its clinical review status remains pending.
 
 `curriculum/exemplars.json` retains two historical micro-exemplars per cognitive task as offline references. They are not supplied to the generator or used as reviewer calibration labels. The clinical reviewer uses compact distractor-calibration examples in `src/server/questionReview.ts`. The official 55-item set is a style reference, not an estimate of blueprint frequencies. `curriculum/practice-calibration.json` records structural observations for all 55 supplied questions. `curriculum/evaluation.json` reserves separate requests and a manual review rubric for offline evaluation; it is never injected into generation prompts. Recorded results and unresolved content-quality findings are in [the evaluation review](docs/generation-evaluation.md). Run the local evaluation against an already running development server:
 
@@ -92,7 +97,7 @@ const run = await runQuestionDebugBench({
     cognitiveTask: "evidence_statistical_interpretation",
     mccObjectiveIds: ["78-2"]
   },
-  enablingObjectiveId: "enabling-7",
+  enablingObjectiveId: "enabling-9",
   model: "gemini-3.5-flash-lite",
   avoidSignatures: []
 });
