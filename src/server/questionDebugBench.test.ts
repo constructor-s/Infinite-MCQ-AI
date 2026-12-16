@@ -21,7 +21,7 @@ function statsRequest(): GenerateQuestionRequest {
     candidate.cognitiveTasks.includes("evidence_statistical_interpretation"))!;
   return {
     topicId: "mcc.78-2",
-    model: "gemini-3.5-flash-lite",
+    model: "gemini-4-hydrogen",
     avoidSignatures: [],
     enablingObjectiveId: entry.enablingObjectiveId,
     blueprint: {

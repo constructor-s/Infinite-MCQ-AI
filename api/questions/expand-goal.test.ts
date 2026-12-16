@@ -15,26 +15,27 @@ function request(body: unknown) {
 }
 
 describe("goal expansion", () => {
-  it("expands once using the selected model and returns the saved objective", async () => {
+  it("expands once using Flash-Lite with LOW thinking for a legacy request", async () => {
     vi.stubEnv("GEMINI_API_KEY", "test-key");
     generateContent.mockResolvedValue({ text: JSON.stringify({ objective: "Compare causes and initial treatment of hyponatremia." }) });
-    const response = await expandGoal(request({ goal: " Hyponatremia ", model: "gemini-3.8-flash" }));
+    const response = await expandGoal(request({ goal: " Hyponatremia ", model: "gemini-4-hydrogen" }));
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ objective: "Compare causes and initial treatment of hyponatremia." });
     expect(generateContent).toHaveBeenCalledOnce();
     expect(generateContent.mock.calls[0][0]).toMatchObject({
-      model: "gemini-3.8-flash", contents: JSON.stringify({ goal: "Hyponatremia" })
+      model: "gemini-3.5-flash-lite", contents: JSON.stringify({ goal: "Hyponatremia" }),
+      config: { thinkingConfig: { thinkingLevel: "LOW" } }
     });
   });
 
   it.each(["", "   ", "x".repeat(2001)])("rejects invalid input without calling the model", async (goal) => {
-    expect((await expandGoal(request({ goal, model: "gemini-3.8-flash" }))).status).toBe(400);
+    expect((await expandGoal(request({ goal, model: "gemini-4-hydrogen" }))).status).toBe(400);
     expect(generateContent).not.toHaveBeenCalled();
   });
 
   it("handles missing configuration, provider errors, and invalid expansion output", async () => {
     vi.stubEnv("GEMINI_API_KEY", "");
-    const body = { goal: "ECG interpretation", model: "gemini-3.5-flash-lite" };
+    const body = { goal: "ECG interpretation", model: "gemini-4-hydrogen" };
     expect((await expandGoal(request(body))).status).toBe(503);
     vi.stubEnv("GEMINI_API_KEY", "test-key");
     generateContent.mockRejectedValueOnce(new Error("PRIVATE_PROVIDER_ERROR"));

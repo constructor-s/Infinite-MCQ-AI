@@ -16,6 +16,39 @@ describe("LocalStudyRepository", () => {
 
   afterEach(async () => database.delete());
 
+  it("atomically commits one finished question across IndexedDB connections and keeps other drafts", async () => {
+    const secondConnection = new IWorldDatabase(database.name);
+    const secondTab = new LocalStudyRepository(secondConnection);
+    const { topicId, blueprint, enablingObjectiveId, model } = makeQuestion();
+    const input = { topicId, blueprint, enablingObjectiveId, avoidSignatures: [] };
+    const focused = { discipline: "medicine" as const };
+    try {
+      const [first, raced] = await Promise.all([repository.beginGeneration(null, input), secondTab.beginGeneration(null, input)]);
+      expect(first).toEqual(raced);
+      const draft = { generationId: first.generationId, nextStage: "clinical" as const, continuation: "draft", model };
+      const review = { ...draft, nextStage: "refinement" as const, continuation: "review" };
+      await repository.updatePendingGeneration(null, first, draft);
+      const reviewed = (await secondTab.getPendingGeneration(null))!;
+      expect(reviewed.checkpoint).toEqual(draft);
+      await secondTab.updatePendingGeneration(null, reviewed, review);
+      await repository.updatePendingGeneration(null, first, draft);
+      const saved = (await repository.getPendingGeneration(null))!;
+      expect(saved.checkpoint).toEqual(review);
+      const otherRun = await repository.beginGeneration(focused, input);
+      const question = makeQuestion({ id: first.generationId });
+      const event = { topicId, model, outcome: "success" as const };
+      const commits = await Promise.all([repository.completeGeneration(null, saved, question, event),
+        secondTab.completeGeneration(null, saved, question, event)]);
+      expect(commits.sort()).toEqual([false, true]);
+      expect(await database.queueItems.count()).toBe(1);
+      expect(await database.generationEvents.count()).toBe(1);
+      expect(await secondTab.getPendingGeneration(null)).toBeUndefined();
+      expect(await secondTab.getPendingGeneration(focused)).toEqual(otherRun);
+    } finally {
+      secondConnection.close();
+    }
+  });
+
 
   it("restores custom focus and queue without adding custom questions to MCC statistics", async () => {
     const focus = { discipline: "custom" as const, goalId: crypto.randomUUID(),

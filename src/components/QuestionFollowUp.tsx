@@ -1,9 +1,8 @@
 import { type FormEvent, useState } from "react";
-import type { ClinicalQuestion, FollowUpMessage, ModelOption } from "../lib/contracts";
+import type { ClinicalQuestion, FollowUpMessage } from "../lib/contracts";
 
 type Props = {
   question: ClinicalQuestion;
-  selectedModel: ModelOption["id"];
   messages: FollowUpMessage[];
   onMessagesChange: (messages: FollowUpMessage[]) => Promise<void>;
 };
@@ -25,7 +24,7 @@ async function readAnswer(response: Response): Promise<string> {
   return body.answer;
 }
 
-export function QuestionFollowUp({ question, selectedModel, messages: savedMessages, onMessagesChange }: Props) {
+export function QuestionFollowUp({ question, messages: savedMessages, onMessagesChange }: Props) {
   const [draft, setDraft] = useState("");
   const [pendingMessages, setPendingMessages] = useState<FollowUpMessage[]>();
   const messages = pendingMessages ?? savedMessages;
@@ -46,7 +45,6 @@ export function QuestionFollowUp({ question, selectedModel, messages: savedMessa
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            model: selectedModel,
             question: {
               vignette: question.vignette,
               stem: question.stem,

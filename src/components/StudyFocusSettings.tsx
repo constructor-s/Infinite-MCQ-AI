@@ -64,10 +64,9 @@ export function StudyFocusSettings({ focus, reviewMode = false, onApply }: Props
         if (!originalGoal || originalGoal.length > 2000) throw new Error("Enter a goal of 1–2,000 characters.");
         let custom = savedCustom;
         if (!custom || custom.originalGoal !== originalGoal) {
-          const model = await studyRepository.getSetting("selectedModel", "gemini-3.5-flash-lite");
           const response = await fetch("/api/questions/expand-goal", {
             method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ goal: originalGoal, model }),
+            body: JSON.stringify({ goal: originalGoal }),
             signal: AbortSignal.timeout(65_000)
           });
           if (!response.ok) throw new Error("Could not expand your goal. Try applying again.");

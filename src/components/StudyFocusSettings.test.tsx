@@ -22,7 +22,7 @@ describe("StudyFocusSettings", () => {
     await waitFor(() => expect(onApply).toHaveBeenCalledOnce());
     const focus = onApply.mock.calls[0][0];
     expect(focus).toMatchObject({ discipline: "custom", originalGoal: "Hyponatremia", objective: "Compare hyponatremia causes." });
-    expect(JSON.parse(request.mock.calls[0][1].body as string)).toEqual({ goal: "Hyponatremia", model: "gemini-3.8-flash" });
+    expect(JSON.parse(request.mock.calls[0][1].body as string)).toEqual({ goal: "Hyponatremia" });
     rerender(<StudyFocusSettings focus={focus} onApply={onApply} />);
     fireEvent.change(screen.getByLabelText("Discipline"), { target: { value: "medicine" } });
     fireEvent.change(screen.getByLabelText("Discipline"), { target: { value: "custom" } });

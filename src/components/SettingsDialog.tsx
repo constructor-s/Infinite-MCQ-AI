@@ -15,25 +15,20 @@ type Props = {
   reviewMode: boolean;
   manualReviewMode: boolean;
   generationError?: string;
+  retryStatus?: string;
+  onRetryGeneration?: () => void;
   lastGenerationError?: string;
   qcRefreshVersion?: number;
-  selectedModel: string;
   theme: Theme;
   fontScale: number;
   studyFocus: StudyFocus;
   onApplyPractice: (focus: StudyFocus, reviewMode: boolean) => Promise<void>;
   onClose: () => void;
   onOpenQuestion: (questionId: string, encounterId: string) => void;
-  onSelectModel: (model: ModelOption["id"]) => Promise<void>;
   onSelectTheme: (theme: Theme) => Promise<void>;
   onDecreaseFontSize: () => void;
   onIncreaseFontSize: () => void;
 };
-
-const FALLBACK_MODELS: ModelOption[] = [
-  { id: "gemini-3.5-flash-lite", label: "Economy · Gemini 3.5 Flash-Lite", description: "Fast, efficient background generation", available: true },
-  { id: "gemini-3.8-flash", label: "Quality · Gemini 3.8 Flash", description: "Stronger reasoning with potentially lower throughput", available: true }
-];
 
 const dimensionLabels: Record<string, string> = {
   medicine: "Medicine", surgery: "Surgery", pediatrics: "Pediatrics", obgyn: "Obstetrics / gynecology",
@@ -46,11 +41,12 @@ function dimensionLabel(value: string): string {
   return dimensionLabels[value] ?? value.replaceAll("_", " ").replace(/^./, (letter) => letter.toUpperCase());
 }
 
-export function SettingsDialog({ open, selectedModel, theme, fontScale, studyFocus, onApplyPractice, onClose, onOpenQuestion, onSelectModel, onSelectTheme, onDecreaseFontSize, onIncreaseFontSize, ready, target, generating, offline, reviewMode, manualReviewMode, generationError, lastGenerationError, qcRefreshVersion = 0 }: Props) {
+export function SettingsDialog({ open, theme, fontScale, studyFocus, onApplyPractice, onClose, onOpenQuestion, onSelectTheme, onDecreaseFontSize, onIncreaseFontSize, ready, target, generating, offline, reviewMode, manualReviewMode, generationError, retryStatus, onRetryGeneration, lastGenerationError, qcRefreshVersion = 0 }: Props) {
   const [recentQuestions, setRecentQuestions] = useState<RecentQuestionTopic[] | null>(null);
   const [historyError, setHistoryError] = useState("");
-  const [models, setModels] = useState<ModelOption[]>(FALLBACK_MODELS);
-  const [error, setError] = useState("");
+  const [models, setModels] = useState<ModelOption[]>([]);
+  const [modelAvailabilityUnverified, setModelAvailabilityUnverified] = useState(false);
+  const [modelError, setModelError] = useState("");
   const [correctRates, setCorrectRates] = useState<CorrectRates | null>(null);
   const [ratesError, setRatesError] = useState("");
   const [qcReport, setQcReport] = useState<LatestGenerationQcReport | null>(null);
@@ -94,10 +90,18 @@ export function SettingsDialog({ open, selectedModel, theme, fontScale, studyFoc
 
   useEffect(() => {
     if (!open) return;
-    setError("");
+    let active = true;
+    setModelError("");
     void fetchModels()
-      .then((response) => setModels(response.models))
-      .catch((reason: unknown) => setError(reason instanceof Error ? reason.message : "Could not verify model availability"));
+      .then(({ models, availabilityUnverified }) => {
+        if (!active) return;
+        setModels(models);
+        setModelAvailabilityUnverified(Boolean(availabilityUnverified));
+      })
+      .catch((reason: unknown) => {
+        if (active) setModelError(reason instanceof Error ? reason.message : "Could not verify model availability");
+      });
+    return () => { active = false; };
   }, [open]);
 
   if (!open) return null;
@@ -117,23 +121,12 @@ export function SettingsDialog({ open, selectedModel, theme, fontScale, studyFoc
           <button className="icon-button" type="button" aria-label="Close settings" onClick={onClose}>×</button>
         </div>
         <StudyFocusSettings focus={studyFocus} reviewMode={manualReviewMode} onApply={onApplyPractice} />
-        <fieldset>
-          <legend>Candidate model</legend>
-          {models.map((model) => (
-            <label className={`model-option ${!model.available ? "is-unavailable" : ""}`} key={model.id}>
-              <input
-                type="radio"
-                name="model"
-                value={model.id}
-                checked={selectedModel === model.id}
-                disabled={!model.available}
-                onChange={() => void onSelectModel(model.id)}
-              />
-              <span><strong>{model.label}</strong><small>{model.available ? model.description : "Unavailable for this API key"}</small></span>
-            </label>
-          ))}
-        </fieldset>
-        <p className="settings-note">Clinical review and final refinement always use Gemini 3.5 Flash-Lite. Model changes apply to newly generated questions and follow-up replies. Existing questions stay in your local queue.</p>
+        <div aria-live="polite">
+          {models.map((model) => <p key={model.tier ?? model.id} className="settings-note">
+            {model.description} · <strong>{model.label}</strong>{!model.available && " · Unavailable for this API key"}
+          </p>)}
+          {modelAvailabilityUnverified && <p className="settings-note">Model availability could not be verified.</p>}
+        </div>
         <fieldset className="appearance-settings">
           <legend>Appearance</legend>
           <div className="theme-options">
@@ -175,11 +168,15 @@ export function SettingsDialog({ open, selectedModel, theme, fontScale, studyFoc
           </div>
           <p className="settings-note">First try on fresh questions only. Reveals count as incorrect; reviews are excluded. Uses history on this device.</p>
         </section>
-        {error && <p className="inline-error" role="alert">{error}</p>}
-        <div className="settings-status status-copy" role="status" aria-live="polite">
+        {modelError && <p className="inline-error" role="alert">{modelError}</p>}
+        <div className="settings-status status-copy" role="status" aria-label="Question queue" aria-live="polite">
           <span className={`status-dot ${generating ? "is-generating" : ""}`} aria-hidden="true" />
           {studyFocus ? "Focused practice · " : ""}{status}
         </div>
+        {!offline && retryStatus && <>
+          <p className="settings-note" role="status">{retryStatus}</p>
+          {onRetryGeneration && <button className="text-button" type="button" onClick={onRetryGeneration}>Retry now</button>}
+        </>}
         {lastGenerationError && (
           <p className="settings-generation-error" aria-live="polite">Last generation error: {lastGenerationError}</p>
         )}

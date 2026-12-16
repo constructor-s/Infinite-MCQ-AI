@@ -1,4 +1,4 @@
-import { GoogleGenAI, ThinkingLevel, type GroundingMetadata } from "@google/genai";
+import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 import { curriculumVersion, crosswalkVersion } from "../data/curriculum.js";
 import { blueprint, PROMPT_VERSION, type BlueprintTags } from "../lib/blueprint.js";
@@ -8,7 +8,7 @@ import {
   generateQuestionRequestSchema,
   type ClinicalQuestion,
   type GenerateQuestionRequest,
-  type ModelOption,
+  type GenerationStage,
   type QuestionGenerationDiagnostic,
   type QuestionQualityWarning
 } from "../lib/contracts.js";
@@ -16,12 +16,7 @@ import { shuffleValues } from "../lib/shuffleQuestion.js";
 import { clinicalReviewSchema, readClinicalReview, CLINICAL_REVIEW_INSTRUCTION, reviewContext, reviewFindings, refinementSchema, readRefinedQuestion, changedQuestionFields, refinementPrompt, REFINEMENT_INSTRUCTION, type ClinicalReview } from "./questionReview.js";
 import { questionDraftSchema, readQuestionDraft, questionCoreContent, toGeneratedQuestion, type QuestionDraft, type RefinedQuestion } from "./questionDraft.js";
 import { optionLengthIssue } from "./questionOptions.js";
-
-export const GENERATION_THINKING_LEVELS = Object.freeze({
-  candidate: ThinkingLevel.LOW,
-  clinical: ThinkingLevel.LOW,
-  refinement: ThinkingLevel.LOW
-});
+import { clinicalTools, GEMINI_THINKING_LEVEL, geminiFailure, geminiModel, withOptionalGoogleSearch } from "./geminiConfig.js";
 
 const CUSTOM_CLINICAL_INSTRUCTION = CLINICAL_REVIEW_INSTRUCTION.replace("objective alignment and ", "")
   + " Do not evaluate adherence to the custom objective; activity, care dimension and task are unassigned.";
@@ -30,50 +25,20 @@ const CUSTOM_REFINEMENT_INSTRUCTION = REFINEMENT_INSTRUCTION.replace(
   "Use the supplied objective as guidance without checking goal adherence. No activity, care dimension or task is assigned. Preserve one-paragraph format, Canadian context and SI units."
 );
 
-const CLINICAL_AND_REFINEMENT_MODEL = "gemini-3.5-flash-lite";
-
-export const MODEL_OPTIONS: Omit<ModelOption, "available">[] = [
-  {
-    id: "gemini-4-hydrogen",
-    label: "Gemini 4 Hydrogen",
-    description: "New Gemini 4 model"
-  },
-  {
-    id: "gemini-3.8-flash",
-    label: "Gemini 3.8 Flash",
-    description: "Stronger reasoning with potentially lower throughput"
-  },
-  {
-    id: "gemini-3.5-flash-lite",
-    label: "Gemini 3.5 Flash-Lite",
-    description: "Fast, efficient background generation"
-  }
-];
-
 export function makePrompt(input: GenerateQuestionRequest, feedback?: unknown, previousDraft?: unknown): string {
   if (!assignmentIsEligible(input)) throw new GenerationError("INELIGIBLE_BLUEPRINT", "The objective, enabling objective and blueprint task are not an eligible combination", 400);
   return buildPrompt(input, feedback, previousDraft);
 }
 
 export class GenerationError extends Error {
-  constructor(public code: string, message: string, public status = 500, public diagnostic?: QuestionGenerationDiagnostic) {
+  constructor(public code: string, message: string, public status = 500, public diagnostic?: QuestionGenerationDiagnostic,
+    public retryAfterMs?: number) {
     super(message);
   }
 }
 
-function providerFailureDetails(error: unknown, apiKey: string): { status?: number; message: string; quotaOrRateLimit: boolean } {
-  const value = typeof error === "object" && error !== null ? error as Record<string, unknown> : {};
-  const nested = typeof value.error === "object" && value.error !== null ? value.error as Record<string, unknown> : {};
-  const response = typeof value.response === "object" && value.response !== null ? value.response as Record<string, unknown> : {};
-  const rawStatus = value.status ?? value.statusCode ?? nested.status ?? response.status;
-  const status = typeof rawStatus === "number" && rawStatus >= 400 && rawStatus <= 599 ? rawStatus : undefined;
-  const rawMessage = typeof value.message === "string" ? value.message
-    : typeof nested.message === "string" ? nested.message
-    : typeof error === "string" ? error : "Provider request failed";
-  let providerDetails = "";
-  try { providerDetails = `${JSON.stringify(nested)} ${JSON.stringify(value.details ?? "")}`; }
-  catch { /* A non-serializable provider detail must not hide the original error. */ }
-  const quotaOrRateLimit = status === 429 || /429|resource_exhausted|quota|rate.?limit/i.test(`${rawMessage} ${providerDetails}`);
+function providerFailureDetails(error: unknown, apiKey: string) {
+  const { status, message: rawMessage, quotaOrRateLimit, retryAfterMs } = geminiFailure(error);
   const message = rawMessage
     .replaceAll(apiKey, "[REDACTED]")
     .replace(/([?&](?:api[-_]?key|key|token)=)[^&\s]+/gi, "$1[REDACTED]")
@@ -81,7 +46,7 @@ function providerFailureDetails(error: unknown, apiKey: string): { status?: numb
     .replace(/(authorization\s*:\s*bearer\s+)[^\s,;]+/gi, "$1[REDACTED]")
     .replace(/[\r\n\t]+/g, " ")
     .slice(0, 600);
-  return { status, message: message || "Provider request failed", quotaOrRateLimit };
+  return { status, message: message || "Provider request failed", quotaOrRateLimit, retryAfterMs };
 }
 
 export type QuestionQualityIssue = { code: string; message: string };
@@ -121,25 +86,50 @@ export type GenerationOptions = {
   signal?: AbortSignal;
 };
 
+const savedDraftFields = {
+  draft: questionDraftSchema,
+  blindOptions: z.array(z.string()).length(5),
+  draftModel: z.string().min(1),
+  candidateCalls: z.number().int().min(1).max(2),
+  calls: z.number().int().positive()
+};
+
+export const generationStepSchema = z.discriminatedUnion("stage", [
+  z.object({ stage: z.literal("clinical"), ...savedDraftFields }),
+  z.object({ stage: z.literal("refinement"), ...savedDraftFields, clinical: clinicalReviewSchema })
+]);
+type GenerationStep = z.infer<typeof generationStepSchema>;
+
 export async function generateQuestion(rawInput: unknown, apiKey = process.env.GEMINI_API_KEY, options: GenerationOptions = {}): Promise<ClinicalQuestion> {
+  const result = await runQuestionGeneration(rawInput, apiKey, options);
+  if ("stage" in result) throw new Error("Expected a finished question");
+  return result;
+}
+
+export function advanceQuestionGeneration(rawInput: unknown, apiKey: string, options: GenerationOptions,
+  generationId: string, checkpoint?: GenerationStep): Promise<ClinicalQuestion | GenerationStep> {
+  return runQuestionGeneration(rawInput, apiKey, options, { generationId, checkpoint });
+}
+
+async function runQuestionGeneration(rawInput: unknown, apiKey: string | undefined, options: GenerationOptions,
+  staged?: { generationId: string; checkpoint?: GenerationStep }): Promise<ClinicalQuestion | GenerationStep> {
   if (!apiKey) throw new GenerationError("MISSING_API_KEY", "GEMINI_API_KEY is not configured", 503);
   const input = generateQuestionRequestSchema.parse(rawInput);
   if (!assignmentIsEligible(input)) throw new GenerationError("INELIGIBLE_BLUEPRINT", "The objective, enabling objective and blueprint task are not an eligible combination", 400);
   const topicTitle = input.customGoal?.originalGoal ?? sourceObjectivesById.get(input.blueprint.mccObjectiveIds[0])!.title;
   const ai = new GoogleGenAI({ apiKey });
   const requestId = crypto.randomUUID();
+  const generationId = staged?.generationId ?? requestId;
+  const resume = staged?.checkpoint;
+  const draftModel = resume?.draftModel ?? geminiModel("draft");
+  const supportModel = geminiModel("support");
   const deadline = new AbortController();
   const signal = options.signal ? AbortSignal.any([options.signal, deadline.signal]) : deadline.signal;
   const timer = setTimeout(() => deadline.abort(), GENERATION_DEADLINE_MS);
   timer.unref?.();
   const startedAt = Date.now();
-  const stageModels = {
-    candidate: input.model,
-    clinical: CLINICAL_AND_REFINEMENT_MODEL,
-    refinement: CLINICAL_AND_REFINEMENT_MODEL
-  };
   const verboseLogging = ["verbose", "debug"].includes((process.env.QUESTION_GENERATION_LOG_LEVEL ?? "info").toLowerCase());
-  let calls = 0;
+  let calls = resume?.calls ?? 0;
   let feedback: unknown;
   let previousDraft: unknown;
   let lastError: GenerationError | undefined;
@@ -147,24 +137,26 @@ export async function generateQuestion(rawInput: unknown, apiKey = process.env.G
     try { options.onTrace?.({ requestId, stage, round, data }); }
     catch { console.warn(`[question-generation] requestId=${requestId} trace failed`); }
   };
-  const verbose = (data: Record<string, unknown> & { stage: keyof typeof stageModels }) => {
+  const verbose = (data: Record<string, unknown> & { stage: GenerationStage }) => {
     if (!verboseLogging) return;
     try {
       // Explicit response fields only; never dump SDK objects, prompts, headers
       // or raw exceptions. Redact the configured credential defensively too.
-      const line = JSON.stringify({ level: "verbose", event: "call_result", requestId, model: stageModels[data.stage], ...data });
+      const model = data.stage === "candidate" ? draftModel : supportModel;
+      const line = JSON.stringify({ level: "verbose", event: "call_result", requestId, generationId, model, ...data });
       console.debug(`[question-generation:verbose] ${line.replaceAll(apiKey, "[REDACTED]")}`);
     } catch {
       console.warn(`[question-generation] requestId=${requestId} verbose logging failed`);
     }
   };
-  async function call(stage: "candidate" | "clinical" | "refinement", round: number, contents: string, schema: z.ZodType, instruction: string, callSignal = signal) {
+  async function call(stage: GenerationStage, round: number, contents: string, schema: z.ZodType,
+    instruction: string, callSignal = signal, useSearch = false) {
     callSignal.throwIfAborted();
-    const thinkingLevel = GENERATION_THINKING_LEVELS[stage];
-    const model = stageModels[stage];
+    const model = stage === "candidate" ? draftModel : supportModel;
+    const thinkingLevel = GEMINI_THINKING_LEVEL;
     const callNumber = ++calls;
     const callStarted = Date.now();
-    const tools = stage === "clinical" ? [{ googleSearch: {} }, { codeExecution: {} }] : undefined;
+    const tools = stage === "clinical" ? clinicalTools(useSearch) : undefined;
     const requestPayload = {
       model,
       contents,
@@ -177,7 +169,7 @@ export async function generateQuestion(rawInput: unknown, apiKey = process.env.G
         ...(tools ? { tools } : {})
       }
     };
-    console.info(`[question-generation] requestId=${requestId} stage=${stage} round=${round} call=${callNumber} model=${model} thinkingLevel=${thinkingLevel} started`);
+    console.info(`[question-generation] requestId=${requestId} generationId=${generationId} stage=${stage} round=${round} call=${callNumber} model=${model} thinkingLevel=${thinkingLevel} started`);
     // Race the provider so the deadline also holds if a transport ignores cancellation.
     let abortListener: () => void = () => {};
     try {
@@ -215,7 +207,7 @@ export async function generateQuestion(rawInput: unknown, apiKey = process.env.G
         stage, call: callNumber, thinkingLevel, request: requestPayload, status: "error",
         durationMs: Date.now() - callStarted, code: failureCode(error), nonTextParts: []
       });
-      const status = typeof error === "object" && error !== null ? (error as { status?: unknown }).status : undefined;
+      const { status } = geminiFailure(error);
       verbose({ stage, round, call: callNumber, thinkingLevel, status: "error", durationMs: Date.now() - callStarted,
         error: { code: failureCode(error), ...(typeof status === "number" ? { httpStatus: status } : {}) } });
       throw error;
@@ -227,7 +219,7 @@ export async function generateQuestion(rawInput: unknown, apiKey = process.env.G
   const failureCode = (error: unknown): string => {
     if (error instanceof z.ZodError || error instanceof SyntaxError) return "INVALID_REVIEW";
     if (error instanceof GenerationError) return error.code;
-    if (/429|resource_exhausted|quota/i.test(error instanceof Error ? error.message : "")) return "QUOTA_EXHAUSTED";
+    if (geminiFailure(error).quotaOrRateLimit) return "QUOTA_EXHAUSTED";
     return "PROVIDER_UNAVAILABLE";
   };
   const reportValidation = (stage: "candidate" | "refinement", round: number, error: z.ZodError | SyntaxError | GenerationError): QuestionGenerationDiagnostic => {
@@ -274,7 +266,7 @@ export async function generateQuestion(rawInput: unknown, apiKey = process.env.G
       catch { console.warn(`[question-generation] requestId=${requestId} quality warning callback failed`); }
     }
   };
-  let candidateCalls = 0;
+  let candidateCalls = resume?.candidateCalls ?? 0;
   async function candidate(): Promise<QuestionDraft> {
     candidateCalls += 1;
     const response = await call("candidate", candidateCalls, makePrompt(input, feedback, previousDraft), questionDraftSchema, SYSTEM_INSTRUCTION);
@@ -294,34 +286,52 @@ export async function generateQuestion(rawInput: unknown, apiKey = process.env.G
       throw lastError;
     }
   }
-  try {
-    let parsed: QuestionDraft;
-    try { parsed = await candidate(); }
+  async function initialDraft(): Promise<QuestionDraft> {
+    try { return await candidate(); }
     catch (error) {
       // Only structural validation gets one repair. Provider errors are real
       // request failures, and there is no draft to fall back to at this point.
       if (error !== lastError) throw error;
-      parsed = await candidate();
+      return candidate();
     }
-    const original = parsed;
-    const context = reviewContext(input);
-    const blindDraft = { vignette: parsed.vignette, stem: parsed.stem, options: shuffleValues([parsed.correctAnswer, ...parsed.distractors]) };
-    const reviewSignal = AbortSignal.any([signal, AbortSignal.timeout(REVIEW_DEADLINE_MS)]);
-    let clinical: ClinicalReview | undefined;
-    let grounding: GroundingMetadata | undefined;
+  }
+  try {
+    const original = resume?.draft ?? await initialDraft();
+    signal.throwIfAborted();
+    const blindOptions = resume?.blindOptions ?? shuffleValues([original.correctAnswer, ...original.distractors]);
+    const savedDraft = { draft: original, blindOptions, draftModel, candidateCalls };
+    if (staged && !resume) return { stage: "clinical", ...savedDraft, calls };
+
+    let clinical: ClinicalReview | undefined = resume?.stage === "refinement" ? resume.clinical : undefined;
     const reviewFailures: string[] = [];
-    try {
-      const result = await call("clinical", candidateCalls, JSON.stringify({ context, question: blindDraft }), clinicalReviewSchema, input.customGoal ? CUSTOM_CLINICAL_INSTRUCTION : CLINICAL_REVIEW_INSTRUCTION, reviewSignal);
-      clinical = readClinicalReview(JSON.parse(result.text ?? ""), blindDraft.options);
-      grounding = result.candidates?.[0]?.groundingMetadata;
-      trace("clinical", candidateCalls, { review: clinical, blindQuestion: blindDraft, grounding });
-    } catch (error) {
-      if (signal.aborted) throw error;
-      reviewFailures.push(`clinical.${failureCode(error)}`);
-      trace("clinical", candidateCalls, { unavailable: true, code: failureCode(error) });
+    if (resume?.stage !== "refinement") {
+      const blindDraft = { vignette: original.vignette, stem: original.stem, options: blindOptions };
+      const contents = JSON.stringify({ context: reviewContext(input), question: blindDraft });
+      const instruction = input.customGoal ? CUSTOM_CLINICAL_INSTRUCTION : CLINICAL_REVIEW_INSTRUCTION;
+      const reviewSignal = AbortSignal.any([signal, AbortSignal.timeout(REVIEW_DEADLINE_MS)]);
+      try {
+        const result = await withOptionalGoogleSearch(apiKey, supportModel, (useSearch) =>
+          call("clinical", candidateCalls, contents, clinicalReviewSchema, instruction, reviewSignal, useSearch), reviewSignal);
+        clinical = readClinicalReview(JSON.parse(result.text ?? ""), blindDraft.options);
+        trace("clinical", candidateCalls, { review: clinical, blindQuestion: blindDraft, grounding: result.candidates?.[0]?.groundingMetadata });
+      } catch (error) {
+        if (signal.aborted) throw error;
+        const code = failureCode(error);
+        trace("clinical", candidateCalls, { unavailable: true, code });
+        if (staged) {
+          if (code === "INVALID_REVIEW") throw new GenerationError(code, "The clinical review was incomplete", 502);
+          throw error;
+        }
+        if (code === "QUOTA_EXHAUSTED") throw error;
+        reviewFailures.push(`clinical.${code}`);
+      }
+      if (staged && clinical) {
+        signal.throwIfAborted();
+        return { stage: "refinement", ...savedDraft, clinical, calls };
+      }
     }
     signal.throwIfAborted();
-    const findings = reviewFindings(parsed, clinical);
+    const findings = reviewFindings(original, clinical);
     const issues = findings.corrections.map((finding) => `${finding.reviewer}.${finding.kind}`);
     if (reviewFailures.length) console.warn(`[question-generation] requestId=${requestId} reviewIncomplete=${reviewFailures.join(",")}`);
     const refinementRound = candidateCalls + 1;
@@ -366,8 +376,8 @@ export async function generateQuestion(rawInput: unknown, apiKey = process.env.G
     });
     console.info(`[question-generation] requestId=${requestId} delivered outcome=${outcome} reviewIncomplete=${reviewFailures.length > 0} advisories=${findings.advisories.length} initialCandidates=${candidateCalls} calls=${calls} durationMs=${Date.now() - startedAt}`);
     return {
-      ...toGeneratedQuestion(final, input.blueprint), id: crypto.randomUUID(), topicId: input.topicId,
-      topicTitle, category: input.blueprint.discipline, model: input.model,
+      ...toGeneratedQuestion(final, input.blueprint), id: generationId, topicId: input.topicId,
+      topicTitle, category: input.blueprint.discipline, model: draftModel,
       generatedAt: new Date().toISOString(), schemaVersion: 2, blueprintVersion: blueprint.version,
       curriculumVersion, crosswalkVersion, promptVersion: PROMPT_VERSION,
       enablingObjectiveId: input.enablingObjectiveId, optionOrderVersion: 1
@@ -379,7 +389,7 @@ export async function generateQuestion(rawInput: unknown, apiKey = process.env.G
     const code = details.quotaOrRateLimit ? "QUOTA_EXHAUSTED" : "GENERATION_FAILED";
     const description = details.quotaOrRateLimit ? "Provider returned a quota or rate limit error" : "Provider request failed";
     const status = details.status ?? (details.quotaOrRateLimit ? 429 : 502);
-    throw new GenerationError(code, `${description}${details.status ? ` (HTTP ${details.status})` : ""}: ${details.message}`, status);
+    throw new GenerationError(code, `${description}${details.status ? ` (HTTP ${details.status})` : ""}: ${details.message}`, status, undefined, details.retryAfterMs);
   } finally {
     clearTimeout(timer);
     console.info(`[question-generation] requestId=${requestId} finished calls=${calls} durationMs=${Date.now() - startedAt}`);

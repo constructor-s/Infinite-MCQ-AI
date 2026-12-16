@@ -5,7 +5,7 @@ IWorld is a local-first MCCQE clinical reasoning PWA. It generates one question 
 ## Local setup
 
 1. Install Node.js 22 or newer and run `npm install`.
-2. Copy `.env.example` to `.env.local` and set a Google AI Studio `GEMINI_API_KEY` with access to the selected model and search grounding.
+2. Copy `.env.example` to `.env.local` and set a Google AI Studio `GEMINI_API_KEY` with access to Gemini 4 Hydrogen and Gemini 3.5 Flash-Lite.
 3. Run `npm run dev`. Vite binds to all network interfaces; open the printed **Network** URL on a phone connected to the same LAN.
 
 If the phone shows a cached page but generation cannot connect, confirm the terminal still shows the dev server running, reload the Network URL, and ensure the operating-system firewall permits incoming Node.js connections.
@@ -22,9 +22,9 @@ Within the chosen combination, 70% of objective draws use baseline priorities an
 
 The server validates the assignment against `curriculum/crosswalk.json` and generates a paragraph question from the objective, enabling clause, task/care instructions and recent scenarios. Local schema, paragraph, answer-leak, duplicate and task-alignment checks run first. One blind clinical review first reports an independent answer, then checks the shuffled choices without seeing the intended key or teaching. Its internal result distinguishes a matching choice, no defensible choice and uncertainty; it also checks distractor plausibility and wording giveaways. It can use Python for material arithmetic and returns a structured formula, substitution and result for refinement. Reasonable disagreement and minor wording concerns remain advisory.
 
-The workflow is **initial draft → clinical review → final refinement → deliver**. Three model calls are normal. An invalid initial draft can receive one structural repair before review, for a maximum of four calls. Candidate generation and refinement have no Python tool; only clinical review has Python and optional Google Search. There is no repeated review or recursive final repair.
+The workflow is **initial draft → clinical review → final refinement → deliver**. Three model calls are normal. An invalid initial draft can receive one structural repair before review. Clinical review can use Python and Google Search.
 
-The selected model applies to candidate generation, including its structural repair. Clinical review and final refinement always use `gemini-3.5-flash-lite`. All three stages use `LOW` thinking. The saved question's model identifies the selected candidate model; per-call traces and logs report the model actually used for each stage.
+`GEMINI_DRAFT_MODEL` defaults to Gemini 4 Hydrogen (`gemini-4-hydrogen`) for initial drafts and structural repair. `GEMINI_SUPPORT_MODEL` defaults to Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`) for clinical review, final refinement, custom-goal expansion, follow-ups, and evaluation checks. Set either override on the server. Every call uses `LOW` thinking. Saved questions record the draft model, and call logs record the model used for each stage.
 
 The final editor receives the actual draft, assignment/objective, clinical findings, structured calculation when present, advisories and review-failure diagnostics. It evaluates feedback on its merits, prioritizing clinical consistency, one defensible answer, plausible distractors and absence of wording/hint giveaways. It can make targeted improvements or preserve the draft when changes are unsupported or unnecessary. Material giveaways receive an `answer_giveaway` correction. Ordinary length variation and a clear answer with plausible alternatives remain acceptable.
 
@@ -32,11 +32,11 @@ The final editor independently checks option plausibility and wording clues even
 
 Final output is the complete validated question; refinement does not return a separate summary. Changed/unchanged is computed from validated question content, ignoring its internal scenario signature. The refined question receives deterministic schema, assignment, paragraph, duplication and leakage checks without another model review.
 
-Only the clinical reviewer has optional Google Search grounding. Search, successful retrieval and citations are never required; missing metadata and citation gaps never reject questions or consume a revision. Available grounding metadata is retained in private evaluation traces, without asking the model to supply indexes into provider metadata. No extra service credentials are required.
+Clinical review and follow-ups request Google Search by default. When Gemini explicitly rejects Search for the model or credential, the server retries the same call once with Python and remembers the rejection for the life of that server instance. Set `GEMINI_ENABLE_GOOGLE_SEARCH=false` to disable Search at startup. Available grounding metadata is retained in private evaluation traces.
 
-Clinical review is best-effort: a failed or malformed review does not prevent final refinement, which receives review-failure diagnostics. If final refinement fails, the request returns an error rather than delivering an incomplete draft. The system does not certify clinical correctness, and refinement is not independent verification.
+The app saves an encrypted continuation in IndexedDB after the draft and again after clinical review. A failed stage resumes from the last successful stage, including after reloads or focus changes. The queue receives a question only after its final refinement passes validation. The one-shot evaluation interface still accepts the original request format and can refine after a best-effort review failure. It stops on quota exhaustion.
 
-The generation function retains a 285-second application deadline, a 300-second Vercel limit (requires a deployment supporting that duration, such as Fluid Compute), and a 305-second browser timeout. Clinical review has a 90-second best-effort time limit; the overall request deadline and cancellation still stop the request. Background queue retries and the three-question target are unchanged. Settings keeps the latest real generation failure visible through retries/offline periods, clearing it after a saved question or a model/focus change. Review warnings alone do not pause generation.
+Each generation request has a 285-second application deadline, a 300-second Vercel limit, and a 305-second browser timeout. Clinical review has a 90-second limit. Background retries wait 1, 5, 15, 30, then 60 minutes for quota errors and 5 seconds, 15 seconds, 30 seconds, 1 minute, then 5 minutes for transient failures. Each schedule repeats its last delay, adds up to 20% jitter, and honors longer provider retry hints. Cooldowns persist across tabs and reloads. Settings shows the paused stage and retry time. Choose **Retry now** to make one immediate attempt at the paused stage.
 
 Routine logs report delivery outcome (`refined_changed` or `refined_unchanged`), review completeness, advisory counts, model, timing and calls, without question text. An opt-in internal trace hook retains private drafts and reviewer findings for local evaluation. Set `QUESTION_GENERATION_LOG_LEVEL=verbose` (or `debug`) in `.env.local` and restart the server to print each call's full result with `console.debug`. Default `info` omits these payloads. Verbose output uses one JSON line per completed call with the prefix `[question-generation:verbose]`, request ID, stage (including `refinement`), round, stable call number, model, duration, result, and available usage/grounding/finish metadata. A separate `refinement_result` verbose event records the validated change flag and outcome. Malformed JSON is logged as raw result text; provider errors expose safe codes/status instead of raw exception bodies. A successful call log means the provider returned, not that the draft passed validation. Prompts, headers, SDK request objects and private reasoning are not logged; the configured API key is defensively redacted. Model outputs include answer keys, so verbose logging is opt-in and server-only.
 
@@ -98,7 +98,6 @@ const run = await runQuestionDebugBench({
     mccObjectiveIds: ["78-2"]
   },
   enablingObjectiveId: "enabling-9",
-  model: "gemini-3.5-flash-lite",
   avoidSignatures: []
 });
 
@@ -116,7 +115,7 @@ For a targeted replay of the user-reported wording regression, run:
 node scripts/evaluate-review-fixture.mjs
 ```
 
-This opt-in script makes only two calls: a blind clinical/distractor check followed by the final editor. It defaults to the checked-in construction fixture, Gemini 3.5 Flash-Lite, and `/tmp/iworld-review-fixture-evaluation.json`. Optional positional arguments are fixture path, output path, and model. It records the expected `answer_giveaway` finding, before/after questions and summary; inspect the actual edits rather than trusting the summary. The full fixture is never supplied to production generation. This is a known-regression calibration, not held-out evaluation or clinical/legal validation. It adds no production evaluation cycle.
+This opt-in script uses the configured support model with `LOW` thinking for a blind clinical/distractor check followed by the final edit. It defaults to the checked-in construction fixture and `/tmp/iworld-review-fixture-evaluation.json`. Optional positional arguments are the fixture path and output path. It records the expected `answer_giveaway` finding, before/after questions, and a summary.
 
 These commands make billable/quota-consuming Gemini calls, including search operations. Direct-mode reports contain complete draft/review content and should remain local. Review each saved item for blueprint/task alignment, factual accuracy, one best answer, original scenario, homogeneous distractors and concise prose. Deterministic sampling tests independently simulate 10,000 selections and check every 200-item window, including concentrated weaknesses and uneven objective counts.
 
@@ -137,7 +136,7 @@ npm run build
 3. Under **Settings → Deployment Protection**, enable **Vercel Authentication** for **All Deployments**. Do not expose the production deployment publicly: the server endpoint uses your Gemini key.
 4. Confirm in a private browser window that Vercel requires sign-in, then verify first-question generation and background queue filling.
 
-Questions, attempts, the queue, and the selected model remain in that browser's IndexedDB. Clearing site data removes them.
+Questions, attempts, and the queue remain in that browser's IndexedDB. Clearing site data removes them.
 
 ## Practice modes
 

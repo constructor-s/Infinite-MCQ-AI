@@ -5,8 +5,10 @@ import { createServer, loadEnv } from "vite";
  * GEMINI_API_KEY may be set in the shell or in the project's .env.local file.
  */
 export async function runQuestionDebugBench(request) {
-  const configuredKey = process.env.GEMINI_API_KEY || loadEnv("development", process.cwd(), "").GEMINI_API_KEY;
-  if (configuredKey) process.env.GEMINI_API_KEY = configuredKey;
+  const env = loadEnv("development", process.cwd(), "");
+  for (const key of ["GEMINI_API_KEY", "GEMINI_DRAFT_MODEL", "GEMINI_SUPPORT_MODEL", "GEMINI_ENABLE_GOOGLE_SEARCH"]) {
+    if (process.env[key] === undefined && env[key] !== undefined) process.env[key] = env[key];
+  }
 
   const server = await createServer({
     configFile: false,

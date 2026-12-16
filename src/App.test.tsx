@@ -1,10 +1,10 @@
 import { StrictMode } from "react";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import { db } from "./db/database";
 import { studyRepository } from "./db/repository";
-import { questionQueue, fetchModels, type QueueProgress } from "./services/questionQueue";
+import { ApiError, fetchModels, questionQueue, type QueueProgress } from "./services/questionQueue";
 import { makeQuestion } from "./test/fixtures";
 import type { ClinicalQuestion } from "./lib/contracts";
 import { questionUrl } from "./lib/questionNavigation";
@@ -248,14 +248,35 @@ describe("question navigation", () => {
     expect(typeof retry).toBe("function");
     await act(async () => { (retry as () => void)(); });
     expect(questionQueue.fill).toHaveBeenCalledTimes(2);
-    expect(screen.getByRole("status")).toHaveTextContent("Generating");
+    expect(screen.getByRole("status", { name: "Question queue" })).toHaveTextContent("Generating");
     expect(screen.getByText("Last generation error: Quota exhausted")).toBeInTheDocument();
     fireEvent(window, new Event("offline"));
-    expect(screen.getByRole("status")).toHaveTextContent("Offline");
+    expect(screen.getByRole("status", { name: "Question queue" })).toHaveTextContent("Offline");
     expect(screen.getByText("Last generation error: Quota exhausted")).toBeInTheDocument();
     await act(async () => pending.reject(new Error("Review unavailable")));
     expect(screen.getByText("Last generation error: Review unavailable")).toBeInTheDocument();
     expect(screen.queryByText("Last generation error: Quota exhausted")).not.toBeInTheDocument();
+  });
+
+  it("offers one immediate retry from the pause screen and Settings", async () => {
+    const now = Date.now();
+    vi.spyOn(Date, "now").mockReturnValue(now);
+    const focus = { discipline: "medicine" as const, objectiveId: "14" };
+    await studyRepository.setStudyFocus(focus);
+    vi.spyOn(navigator, "onLine", "get").mockReturnValue(true);
+    const timers = vi.spyOn(window, "setTimeout");
+    const paused = { stage: "clinical" as const, retryAt: now + 120_000 };
+    vi.mocked(questionQueue.fill).mockRejectedValue(new ApiError("QUOTA_EXHAUSTED", "Gemini quota exhausted", 429, undefined, paused));
+    render(<App />);
+    expect(await screen.findByText(/Clinical review paused\. Retrying at/)).toBeInTheDocument();
+    expect(timers).toHaveBeenCalledWith(expect.any(Function), 120_000);
+    fireEvent.click(screen.getByRole("button", { name: "Retry now" }));
+    expect(await screen.findByText(/Clinical review paused\. Retrying at/)).toBeInTheDocument();
+    expect(questionQueue.fill).toHaveBeenNthCalledWith(2, expect.any(Function), { ...paused, focus });
+    fireEvent.click(screen.getByRole("button", { name: "Open settings" }));
+    fireEvent.click(within(screen.getByRole("dialog", { name: "Settings" })).getByRole("button", { name: "Retry now" }));
+    expect(questionQueue.fill).toHaveBeenNthCalledWith(3, expect.any(Function), { ...paused, focus });
+    await within(screen.getByRole("dialog", { name: "Settings" })).findByText(/Clinical review paused\. Retrying at/);
   });
 
   it("clears the historical error after a saved question while the refill is still running", async () => {
@@ -273,27 +294,19 @@ describe("question navigation", () => {
     await waitFor(() => expect(questionQueue.fill).toHaveBeenCalledTimes(2));
     await act(async () => onProgress?.({ ready: 1, target: 3, generating: true, focus, generationSucceeded: true }));
     expect(screen.queryByText(/Last generation error:/)).not.toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("Generating");
+    expect(screen.getByRole("status", { name: "Question queue" })).toHaveTextContent("Generating");
   });
 
-  it.each(["model", "focus"])("clears stale generation errors when changing %s", async (change) => {
+  it("clears stale generation errors when changing focus", async () => {
     await studyRepository.setStudyFocus({ discipline: "medicine", objectiveId: "14" });
     vi.spyOn(navigator, "onLine", "get").mockReturnValue(true);
     vi.mocked(questionQueue.fill).mockRejectedValueOnce(new Error("Old configuration failure"));
-    vi.mocked(fetchModels).mockResolvedValueOnce({ models: [
-      { id: "gemini-3.5-flash-lite", label: "Economy", description: "Economy model", available: true },
-      { id: "gemini-3.8-flash", label: "Quality", description: "Quality model", available: true }
-    ] });
     render(<App />);
     await screen.findByRole("heading", { name: "Focused generation is paused" });
     fireEvent.click(screen.getByRole("button", { name: "Open settings" }));
     expect(screen.getByText("Last generation error: Old configuration failure")).toBeInTheDocument();
-    if (change === "model") {
-      fireEvent.click(await screen.findByRole("radio", { name: /Quality/ }));
-    } else {
-      fireEvent.change(screen.getByLabelText("Practice"), { target: { value: "mixed" } });
-      fireEvent.click(screen.getByRole("button", { name: "Apply practice" }));
-    }
+    fireEvent.change(screen.getByLabelText("Practice"), { target: { value: "mixed" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply practice" }));
     await waitFor(() => expect(screen.queryByText(/Last generation error:/)).not.toBeInTheDocument());
   });
 
@@ -322,9 +335,9 @@ describe("question navigation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Apply practice" }));
     await screen.findByText(/Practice saved/);
     await act(async () => reportProgress({ ready: 3, target: 3, generating: false, focus: null }));
-    expect(screen.getByRole("status")).toHaveTextContent("Focused practice · Generating · 0/3 ready");
+    expect(screen.getByRole("status", { name: "Question queue" })).toHaveTextContent("Focused practice · Generating · 0/3 ready");
     await act(async () => reportProgress({ ready: 2, target: 3, generating: true, focus: { discipline: "medicine" } }));
-    expect(screen.getByRole("status")).toHaveTextContent("Focused practice · Generating · 2/3 ready");
+    expect(screen.getByRole("status", { name: "Question queue" })).toHaveTextContent("Focused practice · Generating · 2/3 ready");
     await act(async () => pending.resolve());
   });
 
@@ -524,24 +537,26 @@ describe("question navigation", () => {
     expect(await db.encounters.count()).toBe(1);
   });
 
-  it("uses the saved menu selection for a follow-up to a question generated with another model", async () => {
+  it("shows both model tiers and defers follow-up routing to the server", async () => {
     const question = makeQuestion({ model: "gemini-3.5-flash-lite" });
     const saved = await complete(question);
-    await studyRepository.setSetting("selectedModel", "gemini-3.8-flash");
     vi.mocked(fetchModels).mockResolvedValueOnce({ models: [
-      { id: "gemini-3.8-flash", label: "Gemini 3.8 Flash", description: "Quality", available: true }
+      { tier: "draft", id: "gemini-4-hydrogen", label: "Gemini 4 Hydrogen", description: "Initial drafts", available: true },
+      { tier: "support", id: "gemini-3.5-flash-lite", label: "Gemini 3.5 Flash-Lite", description: "Review and follow-ups", available: false }
     ] });
+    await studyRepository.setSetting("selectedModel", "gemini-3.8-flash");
     history.replaceState({ iworldEncounterId: saved.id }, "", questionUrl(question.id));
     render(<App />);
     const input = await screen.findByRole("textbox", { name: "Ask about this question" });
-    // Wait for settings initialization to finish before submitting.
     fireEvent.click(screen.getByRole("button", { name: "Open settings" }));
-    await waitFor(() => expect(screen.getByRole("radio", { name: /Gemini 3.8 Flash/ })).toBeChecked());
+    expect(await screen.findByText("Gemini 4 Hydrogen")).toBeInTheDocument();
+    expect(screen.getByText("Gemini 3.5 Flash-Lite").parentElement).toHaveTextContent("Unavailable for this API key");
+    expect(screen.queryByRole("radio", { name: /Gemini/ })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Close settings" }));
     fireEvent.change(input, { target: { value: "Why this treatment?" } });
     fireEvent.click(screen.getByRole("button", { name: "Ask" }));
     await waitFor(() => expect(fetch).toHaveBeenCalledOnce());
-    expect(JSON.parse(vi.mocked(fetch).mock.calls[0][1]!.body as string).model).toBe("gemini-3.8-flash");
+    expect(JSON.parse(vi.mocked(fetch).mock.calls[0][1]!.body as string)).not.toHaveProperty("model");
     await screen.findByText("Saved explanation");
   });
 

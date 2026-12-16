@@ -6,7 +6,7 @@ export function makeQuestion(overrides: Partial<ClinicalQuestion> = {}): Clinica
   return {
     id: crypto.randomUUID(),
     topicId: "mcc.14", topicTitle: "Chest pain", category: "medicine",
-    model: "gemini-3.5-flash-lite", generatedAt: new Date().toISOString(),
+    model: "gemini-4-hydrogen", generatedAt: new Date().toISOString(),
     schemaVersion: 2, optionOrderVersion: 1,
     blueprintVersion: blueprint.version, curriculumVersion, crosswalkVersion, promptVersion: PROMPT_VERSION,
     enablingObjectiveId: "enabling-1",

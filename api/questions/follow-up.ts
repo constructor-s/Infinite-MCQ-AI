@@ -7,7 +7,7 @@ export async function fetch(request: Request): Promise<Response> {
     return Response.json({ error: { code: "METHOD_NOT_ALLOWED", message: "Use POST" } }, { status: 405 });
   }
   try {
-    const answer = await answerQuestionFollowUp(await request.json());
+    const answer = await answerQuestionFollowUp(await request.json(), undefined, request.signal);
     return Response.json({ answer }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     if (error instanceof ZodError) {

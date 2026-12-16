@@ -8,10 +8,10 @@ import { z } from "zod";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const fixturePath = process.argv[2] ?? fileURLToPath(new URL("../src/test/fixtures/obvious-communication-distractors.json", import.meta.url));
 const output = process.argv[3] ?? "/tmp/iworld-review-fixture-evaluation.json";
-const model = process.argv[4] ?? "gemini-3.5-flash-lite";
 const fixture = JSON.parse(await readFile(fixturePath, "utf8"));
-const report = { fixtureId: fixture.id, provenance: fixture.provenance, model, calls: 0, clinicalReviewStatus: "targeted_review_only", legalReviewStatus: "not_reviewed", purpose: "Known wording-regression replay, not a held-out quality or medical/legal validation study." };
-const apiKey = process.env.GEMINI_API_KEY || loadEnv("development", root, "").GEMINI_API_KEY;
+const report = { fixtureId: fixture.id, provenance: fixture.provenance, calls: 0, clinicalReviewStatus: "targeted_review_only", legalReviewStatus: "not_reviewed", purpose: "Known wording-regression replay, not a held-out quality or medical/legal validation study." };
+const env = { ...loadEnv("development", root, ""), ...process.env };
+const apiKey = env.GEMINI_API_KEY;
 let server;
 try {
   if (!apiKey) throw Object.assign(new Error("Missing API key"), { code: "MISSING_API_KEY" });
@@ -21,7 +21,10 @@ try {
   const curriculum = await server.ssrLoadModule("/src/data/curriculum.ts");
   const draftTools = await server.ssrLoadModule("/src/server/questionDraft.ts");
   const { shuffleValues } = await server.ssrLoadModule("/src/lib/shuffleQuestion.ts");
-  const { validateQuestionQuality, GENERATION_THINKING_LEVELS } = await server.ssrLoadModule("/src/server/questionGeneration.ts");
+  const { validateQuestionQuality } = await server.ssrLoadModule("/src/server/questionGeneration.ts");
+  const { clinicalTools, GEMINI_THINKING_LEVEL: thinkingLevel, geminiModel, withOptionalGoogleSearch } = await server.ssrLoadModule("/src/server/geminiConfig.ts");
+  const model = geminiModel("support", env);
+  report.model = model;
   const { PROMPT_VERSION } = await server.ssrLoadModule("/src/lib/blueprint.ts");
   report.promptVersion = PROMPT_VERSION;
   const question = contracts.generatedQuestionSchema.parse(fixture.question);
@@ -29,7 +32,7 @@ try {
   const entry = curriculum.eligibility.find((e) => e.objectiveId === tags.mccObjectiveIds[0] && e.discipline === tags.discipline &&
     e.physicianActivity === tags.physicianActivity && e.careDimension === tags.careDimension && e.cognitiveTasks.includes(tags.cognitiveTask));
   if (!entry) throw Object.assign(new Error("Fixture assignment is no longer eligible"), { code: "INELIGIBLE_FIXTURE" });
-  const input = contracts.generateQuestionRequestSchema.parse({ topicId: curriculum.objectiveTopicId(entry.objectiveId), blueprint: tags, enablingObjectiveId: entry.enablingObjectiveId, model, avoidSignatures: [] });
+  const input = contracts.generateQuestionRequestSchema.parse({ topicId: curriculum.objectiveTopicId(entry.objectiveId), blueprint: tags, enablingObjectiveId: entry.enablingObjectiveId, avoidSignatures: [] });
   report.original = question;
   const draft = draftTools.readQuestionDraft({ vignette: question.vignette, stem: question.stem,
     correctAnswer: question.options.find(({ id }) => id === question.correctOptionId).text,
@@ -40,17 +43,21 @@ try {
   report.callMetrics = [];
   const ai = new GoogleGenAI({ apiKey });
   async function call(stage, contents, schema, instruction) {
-    const thinkingLevel = GENERATION_THINKING_LEVELS[stage];
-    report.calls += 1;
     report.stage = stage;
-    console.log(`Review fixture ${fixture.id}: ${stage} call=${report.calls} model=${model} thinkingLevel=${thinkingLevel}`);
-    const startedAt = Date.now();
-    const response = await ai.models.generateContent({ model, contents, config: {
-      systemInstruction: instruction, responseMimeType: "application/json", responseJsonSchema: z.toJSONSchema(schema),
-      thinkingConfig: { thinkingLevel }, ...(stage === "clinical" ? { tools: [{ googleSearch: {} }, { codeExecution: {} }] } : {}),
-      abortSignal: AbortSignal.timeout(90_000), httpOptions: { timeout: 90_000 }
-    } });
-    report.callMetrics.push({ stage, call: report.calls, thinkingLevel, durationMs: Date.now() - startedAt, usage: response.usageMetadata });
+    const signal = AbortSignal.timeout(90_000);
+    async function send(useSearch) {
+      report.calls += 1;
+      console.log(`Review fixture ${fixture.id}: ${stage} call=${report.calls} model=${model} thinkingLevel=${thinkingLevel}`);
+      const startedAt = Date.now();
+      const response = await ai.models.generateContent({ model, contents, config: {
+        systemInstruction: instruction, responseMimeType: "application/json", responseJsonSchema: z.toJSONSchema(schema),
+        thinkingConfig: { thinkingLevel }, ...(stage === "clinical" ? { tools: clinicalTools(useSearch) } : {}),
+        abortSignal: signal, httpOptions: { timeout: 90_000 }
+      } });
+      report.callMetrics.push({ stage, call: report.calls, thinkingLevel, durationMs: Date.now() - startedAt, usage: response.usageMetadata });
+      return response;
+    }
+    const response = stage === "clinical" ? await withOptionalGoogleSearch(apiKey, model, send, signal, env) : await send(false);
     return schema.parse(JSON.parse(response.text ?? ""));
   }
   const blindQuestion = { vignette: draft.vignette, stem: draft.stem,

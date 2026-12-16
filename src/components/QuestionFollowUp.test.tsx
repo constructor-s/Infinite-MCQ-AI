@@ -12,19 +12,17 @@ function ask(text = "Why this treatment?") {
 }
 
 describe("QuestionFollowUp", () => {
-  it("sends minimal context and the recent conversation using the current model", async () => {
+  it("sends minimal context and the recent conversation with server-owned model routing", async () => {
     const question = makeQuestion({ model: "gemini-3.5-flash-lite" });
     const messages: FollowUpMessage[] = Array.from({ length: 12 }, (_, index) => ({ role: index % 2 ? "assistant" : "user", text: `Message ${index}` }));
     const onMessagesChange = vi.fn().mockResolvedValue(undefined);
     const fetchMock = vi.fn().mockResolvedValue(Response.json({ answer: "First paragraph.\n\nSecond paragraph." }));
     vi.stubGlobal("fetch", fetchMock);
-    const props = { question, messages, onMessagesChange };
-    const { rerender } = render(<QuestionFollowUp {...props} selectedModel="gemini-3.5-flash-lite" />);
-    rerender(<QuestionFollowUp {...props} selectedModel="gemini-3.8-flash" />);
+    render(<QuestionFollowUp question={question} messages={messages} onMessagesChange={onMessagesChange} />);
     ask();
     await waitFor(() => expect(onMessagesChange).toHaveBeenCalledOnce());
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
-      model: "gemini-3.8-flash", question: {
+      question: {
         vignette: question.vignette, stem: question.stem,
         options: question.options.map(({ id, text }) => ({ id, text }))
       },
@@ -34,22 +32,21 @@ describe("QuestionFollowUp", () => {
     expect(screen.getByRole("textbox")).toHaveAttribute("maxlength", "2000");
   });
 
-  it("shows server errors and retries manually with the new model without duplicating the user turn", async () => {
+  it("shows server errors and retries manually without duplicating the user turn", async () => {
     const fetchMock = vi.fn()
       .mockResolvedValueOnce(Response.json({ error: { code: "UNAVAILABLE", message: "Exact provider error" } }, { status: 503 }))
       .mockResolvedValueOnce(Response.json({ answer: "Recovered answer" }));
     vi.stubGlobal("fetch", fetchMock);
     const props = { question: makeQuestion(), messages: [], onMessagesChange: vi.fn().mockResolvedValue(undefined) };
-    const { rerender } = render(<QuestionFollowUp {...props} selectedModel="gemini-3.5-flash-lite" />);
+    render(<QuestionFollowUp {...props} />);
     ask();
     expect(await screen.findByRole("alert")).toHaveTextContent("Exact provider error (HTTP 503; UNAVAILABLE)");
     expect(fetchMock).toHaveBeenCalledOnce();
-    rerender(<QuestionFollowUp {...props} selectedModel="gemini-3.8-flash" />);
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
     await waitFor(() => expect(props.onMessagesChange).toHaveBeenCalledOnce());
     const first = JSON.parse(fetchMock.mock.calls[0][1].body);
     const second = JSON.parse(fetchMock.mock.calls[1][1].body);
-    expect(second).toEqual({ ...first, model: "gemini-3.8-flash" });
+    expect(second).toEqual(first);
     expect(props.onMessagesChange.mock.calls[0][0]).toEqual([
       { role: "user", text: "Why this treatment?" }, { role: "assistant", text: "Recovered answer" }
     ]);
@@ -59,7 +56,7 @@ describe("QuestionFollowUp", () => {
 
   it("shows non-JSON errors verbatim as text", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("<h1>Gateway timed out</h1>", { status: 504 })));
-    render(<QuestionFollowUp question={makeQuestion()} selectedModel="gemini-3.8-flash" messages={[]} onMessagesChange={vi.fn()} />);
+    render(<QuestionFollowUp question={makeQuestion()} messages={[]} onMessagesChange={vi.fn()} />);
     ask();
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("<h1>Gateway timed out</h1> (HTTP 504)");
@@ -70,7 +67,7 @@ describe("QuestionFollowUp", () => {
     const fetchMock = vi.fn().mockResolvedValue(Response.json({ answer: "Answer to retain" }));
     vi.stubGlobal("fetch", fetchMock);
     const onMessagesChange = vi.fn().mockRejectedValueOnce(new Error("Local save failed")).mockResolvedValueOnce(undefined);
-    render(<QuestionFollowUp question={makeQuestion()} selectedModel="gemini-3.8-flash" messages={[]} onMessagesChange={onMessagesChange} />);
+    render(<QuestionFollowUp question={makeQuestion()} messages={[]} onMessagesChange={onMessagesChange} />);
     ask();
     expect(await screen.findByRole("alert")).toHaveTextContent("Local save failed");
     expect(screen.getByText("Answer to retain")).toBeInTheDocument();

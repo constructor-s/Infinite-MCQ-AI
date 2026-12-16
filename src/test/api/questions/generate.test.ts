@@ -1,15 +1,39 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { fetch as handler, generationErrorResponse, generationSuccessResponse } from "../../../../api/questions/generate.js";
 import { GenerationError } from "../../../server/questionGeneration.js";
 import type { QuestionGenerationDiagnostic, QuestionQualityWarning } from "../../../lib/contracts.js";
 import { makeQuestion } from "../../fixtures.js";
+import evaluation from "../../../../curriculum/evaluation.json";
+
+const { generateContent } = vi.hoisted(() => ({ generateContent: vi.fn() }));
+vi.mock("@google/genai", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@google/genai")>(),
+  GoogleGenAI: class { models = { generateContent }; }
+}));
 
 const originalKey = process.env.GEMINI_API_KEY;
 
 afterEach(() => {
+  generateContent.mockReset();
+  vi.unstubAllEnvs();
   if (originalKey === undefined) delete process.env.GEMINI_API_KEY;
   else process.env.GEMINI_API_KEY = originalKey;
 });
+
+function post(body: unknown) {
+  return handler(new Request("http://localhost/api/questions/generate", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+  }));
+}
+
+const sample = makeQuestion();
+const draft = { vignette: sample.vignette, stem: sample.stem, correctAnswer: sample.options[0].text,
+  distractors: sample.options.slice(1).map(({ text }) => text) };
+const clinical = { independentAnswerText: null, choiceStatus: "uncertain", answerText: null, strongestAlternativeText: null,
+  decisiveCaseFact: "", calculation: null, corrections: [], advisories: [] };
+const refined = { ...draft, correctAnswer: { text: draft.correctAnswer, explanation: sample.options[0].explanation },
+  distractors: sample.options.slice(1).map(({ text, hint, explanation }) => ({ text, hint, explanation })),
+  highYieldPearl: sample.highYieldPearl, vignetteSignature: sample.vignetteSignature };
 
 describe("POST /api/questions/generate", () => {
   it("returns QC warnings beside the successful question", async () => {
@@ -47,6 +71,80 @@ describe("POST /api/questions/generate", () => {
     } });
   });
 
+  it("retries a 429 and a 503 from their original continuation without spending a second draft", async () => {
+    process.env.GEMINI_API_KEY = "staged-test-key";
+    const generationId = crypto.randomUUID();
+    const initial = { ...evaluation.cases[0].request, mode: "staged", generationId };
+    const quota = Object.assign(new Error(JSON.stringify({ error: { code: 429, message: "Quota exhausted",
+      details: [{ "@type": "type.googleapis.com/google.rpc.RetryInfo", retryDelay: "75.5s" }] } })), { status: 429 });
+    const unavailable = Object.assign(new Error("Provider unavailable"), { status: 503 });
+    generateContent.mockRejectedValueOnce(unavailable).mockResolvedValueOnce({ text: JSON.stringify(draft) })
+      .mockRejectedValueOnce(quota).mockResolvedValueOnce({ text: JSON.stringify(clinical) })
+      .mockRejectedValueOnce(unavailable).mockResolvedValueOnce({ text: JSON.stringify(refined) });
+
+    expect((await post(initial)).status).toBe(503);
+    const candidateResponse = await post(initial);
+    expect(candidateResponse.status).toBe(202);
+    expect(candidateResponse.headers.get("Cache-Control")).toBe("no-store");
+    const candidate = await candidateResponse.json();
+    expect(candidate).toMatchObject({ generationId, nextStage: "clinical", model: "gemini-3.5-flash-lite" });
+    expect(Buffer.from(candidate.continuation, "base64url").includes(Buffer.from(draft.correctAnswer))).toBe(false);
+
+    const reviewRequest = { mode: "staged", continuation: candidate.continuation };
+    const pausedReview = await post(reviewRequest);
+    expect(pausedReview.status).toBe(429);
+    expect(pausedReview.headers.get("Retry-After")).toBe("76");
+    expect(generateContent).toHaveBeenCalledTimes(3);
+    const reviewedResponse = await post(reviewRequest);
+    expect(reviewedResponse.status).toBe(202);
+    const reviewed = await reviewedResponse.json();
+    expect(reviewed).toMatchObject({ generationId, nextStage: "refinement" });
+    expect(generateContent.mock.calls[2][0].contents).toBe(generateContent.mock.calls[3][0].contents);
+
+    const refinementRequest = { mode: "staged", continuation: reviewed.continuation };
+    expect((await post(refinementRequest)).status).toBe(503);
+    const final = await post(refinementRequest);
+    expect(final.status).toBe(200);
+    expect(await final.json()).toMatchObject({ id: generationId, model: "gemini-4-hydrogen", vignette: sample.vignette });
+    expect(generateContent.mock.calls[4][0].contents).toBe(generateContent.mock.calls[5][0].contents);
+    expect(generateContent.mock.calls.map(([arg]) => [arg.model, arg.config.thinkingConfig.thinkingLevel])).toEqual([
+      ["gemini-4-hydrogen", "LOW"], ["gemini-4-hydrogen", "LOW"], ...Array(4).fill(["gemini-3.5-flash-lite", "LOW"])
+    ]);
+  });
+
+  it("turns off rejected Search on the same model and remembers it for later calls", async () => {
+    process.env.GEMINI_API_KEY = "staged-search-test-key";
+    vi.stubEnv("GEMINI_DRAFT_MODEL", "configured-draft");
+    vi.stubEnv("GEMINI_SUPPORT_MODEL", "configured-support");
+    vi.stubEnv("GEMINI_ENABLE_GOOGLE_SEARCH", "true");
+    const initial = { ...evaluation.cases[0].request, mode: "staged", generationId: crypto.randomUUID() };
+    generateContent.mockResolvedValueOnce({ text: JSON.stringify(draft) })
+      .mockRejectedValueOnce(Object.assign(new Error("Google Search grounding is not supported on the free tier"), { status: 400 }))
+      .mockResolvedValue({ text: JSON.stringify(clinical) });
+    const candidate = await (await post(initial)).json();
+    const reviewRequest = { mode: "staged", continuation: candidate.continuation };
+    expect((await post(reviewRequest)).status).toBe(202);
+    expect((await post(reviewRequest)).status).toBe(202);
+    expect(generateContent.mock.calls[0][0]).toMatchObject({ model: "configured-draft", config: { thinkingConfig: { thinkingLevel: "LOW" } } });
+    expect(generateContent.mock.calls.slice(1).map(([arg]) => [arg.model, arg.config.thinkingConfig.thinkingLevel, arg.config.tools])).toEqual([
+      ["configured-support", "LOW", [{ googleSearch: {} }, { codeExecution: {} }]],
+      ["configured-support", "LOW", [{ codeExecution: {} }]],
+      ["configured-support", "LOW", [{ codeExecution: {} }]]
+    ]);
+  });
+
+  it("rejects altered continuations before any provider call", async () => {
+    process.env.GEMINI_API_KEY = "staged-invalid-test-key";
+    generateContent.mockResolvedValueOnce({ text: JSON.stringify(draft) });
+    const candidate = await (await post({ ...evaluation.cases[0].request, mode: "staged", generationId: crypto.randomUUID() })).json();
+    const tampered = Buffer.from(candidate.continuation, "base64url");
+    tampered[tampered.length - 1] ^= 1;
+    const response = await post({ mode: "staged", continuation: tampered.toString("base64url") });
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({ error: { code: "INVALID_CONTINUATION" } });
+    expect(generateContent).toHaveBeenCalledOnce();
+  });
+
   it("rejects unsupported methods", async () => {
     const response = await handler(new Request("http://localhost/api/questions/generate", { method: "GET" }));
     expect(response.status).toBe(405);
@@ -57,7 +155,7 @@ describe("POST /api/questions/generate", () => {
     const response = await handler(new Request("http://localhost/api/questions/generate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ topicId: "cardio.acs", model: "gemini-3.5-flash-lite", avoidSignatures: [] })
+      body: JSON.stringify({ topicId: "cardio.acs", model: "gemini-4-hydrogen", avoidSignatures: [] })
     }));
     expect(response.status).toBe(503);
     await expect(response.json()).resolves.toMatchObject({ error: { code: "MISSING_API_KEY" } });

@@ -23,7 +23,7 @@ afterEach(() => { generateContent.mockReset(); vi.restoreAllMocks(); vi.useRealT
 
 function request(): GenerateQuestionRequest & { blueprint: import("../lib/blueprint").PresetBlueprintTags } {
   const entry = eligibility.find((e) => e.objectiveId === "14" && e.physicianActivity === "management" && e.careDimension === "acute")!;
-  return { topicId: "mcc.14", model: "gemini-3.5-flash-lite", avoidSignatures: [], enablingObjectiveId: entry.enablingObjectiveId,
+  return { topicId: "mcc.14", model: "gemini-4-hydrogen", avoidSignatures: [], enablingObjectiveId: entry.enablingObjectiveId,
     blueprint: { discipline: entry.discipline, physicianActivity: entry.physicianActivity, careDimension: entry.careDimension, cognitiveTask: entry.cognitiveTasks[0], mccObjectiveIds: ["14"] } };
 }
 
@@ -107,20 +107,19 @@ describe("question generation safeguards", () => {
     await expect(generateQuestion({ ...input, topicId: "custom:another" }, "test-key")).rejects.toThrow(/eligible/);
   });
 
-  it.each(["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-4-hydrogen"] as const)("uses selected candidate model %s and Flash-Lite reviewers with LOW thinking", async (model) => {
-    const input = { ...request(), model };
+  it("uses both model tiers with LOW thinking for all generation stages", async () => {
+    const input = request();
     reviewProvider([{ ...generated(), blueprint: input.blueprint, stem: "Which treatment is most appropriate?" }]);
     const result = await generateQuestion(input, "test-key");
     expect(generateContent).toHaveBeenCalledTimes(3);
-    expect(generateContent.mock.calls.map(([arg]) => arg.model)).toEqual([model, "gemini-3.5-flash-lite", "gemini-3.5-flash-lite"]);
+    expect(generateContent.mock.calls.map(([arg]) => arg.model)).toEqual(["gemini-4-hydrogen", "gemini-3.5-flash-lite", "gemini-3.5-flash-lite"]);
     expect(generateContent.mock.calls.map(([arg]) => arg.config.thinkingConfig.thinkingLevel)).toEqual(["LOW", "LOW", "LOW"]);
-    expect(result.model).toBe(model);
+    expect(result.model).toBe("gemini-4-hydrogen");
     expect(generateContent.mock.calls.map(([arg]) => arg.config.tools)).toEqual([
       undefined,
       [{ googleSearch: {} }, { codeExecution: {} }],
       undefined
     ]);
-    expect(generateContent.mock.calls.map(([arg]) => arg.config.thinkingConfig.thinkingLevel)).toEqual(["LOW", "LOW", "LOW"]);
   });
 
   it("carries the official definitions and question-writing guidance through all preset generation stages", async () => {
@@ -144,19 +143,19 @@ describe("question generation safeguards", () => {
   it("sends the vignette, stem and labeled option text before the actual follow-up conversation", async () => {
     const question = makeQuestion();
     generateContent.mockResolvedValue({ text: "A concise answer." });
-    await answerQuestionFollowUp({ model: "gemini-3.8-flash", question, messages: [{ role: "user", text: "Why?" }] }, "test-key");
+    await answerQuestionFollowUp({ model: "gemini-4-hydrogen", question, messages: [{ role: "user", text: "Why?" }] }, "test-key");
     expect(generateContent.mock.calls[0][0].contents).toEqual([
       { role: "user", parts: [{ text: `Vignette:\n${question.vignette}\n\nQuestion:\n${question.stem}\n\nOptions:\n${question.options.map(({ id, text }) => `${id}. ${text}`).join("\n")}` }] },
       { role: "user", parts: [{ text: "Why?" }] }
     ]);
   });
 
-  it.each(["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-4-hydrogen"] as const)("uses the selected follow-up model %s with LOW thinking, web search and code execution", async (model) => {
+  it("uses Flash-Lite for follow-ups with LOW thinking, web search and code execution", async () => {
     generateContent.mockResolvedValue({ text: "The calculated risk is 10%." });
-    const result = await answerQuestionFollowUp({ model, question: makeQuestion(), messages: [{ role: "user", text: "How is the risk calculated?" }] }, "test-key");
+    const result = await answerQuestionFollowUp({ model: "gemini-4-hydrogen", question: makeQuestion(), messages: [{ role: "user", text: "How is the risk calculated?" }] }, "test-key");
     expect(result).toBe("The calculated risk is 10%.");
     expect(generateContent).toHaveBeenCalledTimes(1);
-    expect(generateContent.mock.calls[0][0]).toMatchObject({ model, config: {
+    expect(generateContent.mock.calls[0][0]).toMatchObject({ model: "gemini-3.5-flash-lite", config: {
       tools: [{ googleSearch: {} }, { codeExecution: {} }], temperature: 0.3,
       thinkingConfig: { thinkingLevel: "LOW" }, httpOptions: { retryOptions: { attempts: 1 } }
     } });
@@ -167,7 +166,7 @@ describe("question generation safeguards", () => {
 
   it("grounds the prompt in the exact eligible task and enabling objective", () => {
     const entry = eligibility.find((e) => e.objectiveId === "14" && e.physicianActivity === "management")!;
-    const input = { topicId: "mcc.14", blueprint: { discipline: entry.discipline, physicianActivity: entry.physicianActivity, careDimension: entry.careDimension, cognitiveTask: entry.cognitiveTasks[0], mccObjectiveIds: ["14"] }, enablingObjectiveId: entry.enablingObjectiveId, model: "gemini-3.5-flash-lite" as const, avoidSignatures: [] };
+    const input = { topicId: "mcc.14", blueprint: { discipline: entry.discipline, physicianActivity: entry.physicianActivity, careDimension: entry.careDimension, cognitiveTask: entry.cognitiveTasks[0], mccObjectiveIds: ["14"] }, enablingObjectiveId: entry.enablingObjectiveId, model: "gemini-4-hydrogen" as const, avoidSignatures: [] };
     const prompt = JSON.parse(makePrompt(input));
     expect(prompt.assignment).toEqual(input.blueprint);
     expect(prompt.objective.enablingObjective).toEqual(sourceObjectivesById.get("14")!.enablingObjectives.find((e) => e.id === input.enablingObjectiveId));
@@ -344,7 +343,7 @@ describe("question generation safeguards", () => {
   });
 
   it("repairs the actual structurally invalid draft and preserves the assignment", async () => {
-    const input = { ...request(), model: "gemini-4-hydrogen" as const };
+    const input = request();
     const response = { ...generated(), blueprint: input.blueprint, stem: "Which treatment is most appropriate?" };
     reviewProvider([{ ...response, options: response.options.slice(0, 4) }, response]);
     const result = await generateQuestion(input, "test-key");
@@ -921,7 +920,7 @@ describe("question generation safeguards", () => {
   it("logs filterable verbose results with stable call numbers and redacted metadata", async () => {
     vi.stubEnv("QUESTION_GENERATION_LOG_LEVEL", "verbose");
     const debug = vi.spyOn(console, "debug").mockImplementation(() => {});
-    const input = { ...request(), model: "gemini-4-hydrogen" as const };
+    const input = request();
     const candidate = { ...generated(), blueprint: input.blueprint, stem: "Which treatment is most appropriate?" };
     reviewProvider([candidate], { grounding: { webSearchQueries: ["reference test-key"] } });
     const events: { stage: string; data: unknown }[] = [];
@@ -1026,7 +1025,7 @@ describe("question generation safeguards", () => {
     expect(call.data).toMatchObject({
       stage: "candidate", call: 1, status: "error",
       request: {
-        model: "gemini-3.5-flash-lite",
+        model: "gemini-4-hydrogen",
         contents: expect.any(String),
         config: {
           systemInstruction: expect.any(String),

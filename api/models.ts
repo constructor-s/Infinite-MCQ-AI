@@ -1,5 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
-import { MODEL_OPTIONS } from "../src/server/questionGeneration.js";
+import { DEFAULT_GEMINI_DRAFT_MODEL, DEFAULT_GEMINI_SUPPORT_MODEL, type ModelOption } from "../src/lib/contracts.js";
+import { geminiModel } from "../src/server/geminiConfig.js";
 
 export async function fetch(request: Request): Promise<Response> {
   if (request.method !== "GET") {
@@ -9,6 +10,13 @@ export async function fetch(request: Request): Promise<Response> {
   if (!apiKey) {
     return Response.json({ error: { code: "MISSING_API_KEY", message: "GEMINI_API_KEY is not configured" } }, { status: 503 });
   }
+  const draft = geminiModel("draft");
+  const support = geminiModel("support");
+  const options: Omit<ModelOption, "available">[] = [
+    { tier: "draft", id: draft, label: draft === DEFAULT_GEMINI_DRAFT_MODEL ? "Gemini 4 Hydrogen" : draft, description: "Initial drafts" },
+    { tier: "support", id: support, label: support === DEFAULT_GEMINI_SUPPORT_MODEL ? "Gemini 3.5 Flash-Lite" : support,
+      description: "Review, refinement, follow-ups, and custom goals" }
+  ];
   try {
     const ai = new GoogleGenAI({ apiKey });
     const pager = await ai.models.list({ config: { pageSize: 100 } });
@@ -17,11 +25,11 @@ export async function fetch(request: Request): Promise<Response> {
       if (model.name) availableIds.add(model.name.replace(/^models\//, ""));
     }
     return Response.json({
-      models: MODEL_OPTIONS.map((model) => ({ ...model, available: availableIds.has(model.id) }))
+      models: options.map((model) => ({ ...model, available: availableIds.has(model.id) }))
     }, { headers: { "Cache-Control": "private, max-age=300" } });
   } catch {
     return Response.json({
-      models: MODEL_OPTIONS.map((model) => ({ ...model, available: true })),
+      models: options.map((model) => ({ ...model, available: true })),
       availabilityUnverified: true
     });
   }

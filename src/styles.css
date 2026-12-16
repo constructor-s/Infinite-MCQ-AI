@@ -179,12 +179,7 @@ footer { padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); color: var
 .dialog-heading h2 { margin: 4px 0 20px; font-size: 24px; }
 fieldset { margin: 0; padding: 0; border: 0; }
 legend { margin-bottom: 9px; font-weight: 700; }
-.model-option { display: grid; grid-template-columns: 20px 1fr; gap: 10px; align-items: start; margin: 9px 0; padding: 12px; border: 1px solid var(--border); cursor: pointer; }
-.model-option:has(input:checked) { border: 2px solid var(--strong-border); padding: 11px; background: var(--hover); }
-.model-option.is-unavailable { opacity: .55; cursor: default; }
-.model-option input { margin-top: 3px; accent-color: var(--text); }
-.model-option span { display: grid; gap: 3px; }
-.model-option small, .settings-note { color: var(--muted); line-height: 1.4; }
+.settings-note { color: var(--muted); line-height: 1.4; }
 .settings-note { margin: 18px 0 0; font-size: 12px; }
 .appearance-settings { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--soft-border); }
 .correct-rate-settings { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--soft-border); }

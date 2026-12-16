@@ -1,15 +1,21 @@
 import { db, type GenerationEvent, type IWorldDatabase, type QuestionFeedback } from "./database";
-import { clinicalQuestionSchema, questionQualityWarningSchema, type ClinicalQuestion, type Encounter, type EncounterMode, type FollowUpMessage, type OptionId, type QuestionQualityWarning } from "../lib/contracts";
+import { clinicalQuestionSchema, pendingGenerationSchema, questionQualityWarningSchema, type ClinicalQuestion, type Encounter, type EncounterMode, type FollowUpMessage, type GenerateQuestionRequest, type GenerationCheckpoint, type OptionId, type PendingGeneration, type QuestionQualityWarning } from "../lib/contracts";
 import { createLocalId } from "../lib/createLocalId";
 import { blueprint, blueprintTagsSchema } from "../lib/blueprint";
 import type { SamplingContext, CoverageRecord, ObjectiveStats } from "../lib/blueprintSampler";
-import { sameStudyFocus, studyFocusSchema, type StudyFocus } from "../lib/studyFocus";
+import { focusKey, sameStudyFocus, studyFocusSchema, type StudyFocus } from "../lib/studyFocus";
 
 export type RecentQuestionTopic = ClinicalQuestion & { encounterId: string; outcome: "correct" | "incorrect" | "unknown" };
 
 export type CorrectRate = { correct: number; total: number };
 export type CorrectRates = { recent20: CorrectRate; recent100: CorrectRate; lastHour: CorrectRate; last24Hours: CorrectRate };
 export type LatestGenerationQcReport = { timestamp: string; topicId: string; qualityWarnings: QuestionQualityWarning[] };
+
+function pendingGenerationKey(focus: StudyFocus) { return `pendingGeneration/${focusKey(focus)}`; }
+
+function matchesPendingGeneration(current: PendingGeneration | undefined, previous: PendingGeneration) {
+  return current?.generationId === previous.generationId && current.checkpoint?.continuation === previous.checkpoint?.continuation;
+}
 
 export class LocalStudyRepository {
   constructor(private database: IWorldDatabase = db) {}
@@ -109,6 +115,43 @@ export class LocalStudyRepository {
           createdAt: new Date().toISOString()
         });
       }
+    });
+  }
+
+  async getPendingGeneration(focus: StudyFocus): Promise<PendingGeneration | undefined> {
+    const stored = await this.database.settings.get(pendingGenerationKey(focus));
+    const result = pendingGenerationSchema.safeParse(stored?.value);
+    return result.success ? result.data : undefined;
+  }
+
+  async beginGeneration(focus: StudyFocus, input: GenerateQuestionRequest): Promise<PendingGeneration> {
+    return this.database.transaction("rw", this.database.settings, async () => {
+      const current = await this.getPendingGeneration(focus);
+      if (current) return current;
+      const pending = { generationId: createLocalId(), input };
+      await this.setSetting(pendingGenerationKey(focus), pending);
+      return pending;
+    });
+  }
+
+  async updatePendingGeneration(focus: StudyFocus, previous: PendingGeneration, checkpoint?: GenerationCheckpoint): Promise<void> {
+    await this.database.transaction("rw", this.database.settings, async () => {
+      if (!matchesPendingGeneration(await this.getPendingGeneration(focus), previous)) return;
+      const key = pendingGenerationKey(focus);
+      if (checkpoint) await this.setSetting(key, { ...previous, checkpoint });
+      else await this.database.settings.delete(key);
+    });
+  }
+
+  async completeGeneration(focus: StudyFocus, previous: PendingGeneration, question: ClinicalQuestion,
+    event: Omit<GenerationEvent, "id" | "timestamp">): Promise<boolean> {
+    const { settings, questions, queueItems, generationEvents } = this.database;
+    return this.database.transaction("rw", [settings, questions, queueItems, generationEvents], async () => {
+      if (!matchesPendingGeneration(await this.getPendingGeneration(focus), previous)) return false;
+      await this.enqueue(question);
+      await this.logGeneration(event);
+      await settings.delete(pendingGenerationKey(focus));
+      return true;
     });
   }
 

@@ -1,10 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { clinicalQuestionSchema, generateQuestionRequestSchema } from "./contracts";
 import { makeQuestion } from "../test/fixtures";
+import evaluation from "../../curriculum/evaluation.json";
 
 describe("curriculum and question contracts", () => {
   it("requires blueprint assignments on generation requests", () => {
-    expect(() => generateQuestionRequestSchema.parse({ topicId: "mcc.14", model: "gemini-3.5-flash-lite" })).toThrow();
+    expect(() => generateQuestionRequestSchema.parse({ topicId: "mcc.14", model: "gemini-4-hydrogen" })).toThrow();
+  });
+
+  it("accepts legacy evaluation requests and lets new requests omit the model", () => {
+    for (const { request } of evaluation.cases) {
+      expect(generateQuestionRequestSchema.parse(request).model).toBe("gemini-4-hydrogen");
+    }
+    expect(generateQuestionRequestSchema.safeParse({ ...evaluation.cases[0].request, model: undefined }).success).toBe(true);
+    expect(generateQuestionRequestSchema.safeParse({ ...evaluation.cases[0].request, model: "gemini-3.8-flash" }).success).toBe(false);
   });
 
   it("accepts only the current paragraph format with provenance", () => {

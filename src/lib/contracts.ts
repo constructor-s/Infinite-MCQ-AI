@@ -77,11 +77,18 @@ export const clinicalQuestionSchema = questionFieldsSchema.extend({
 });
 export type ClinicalQuestion = z.infer<typeof clinicalQuestionSchema>;
 
+export const DEFAULT_GEMINI_DRAFT_MODEL = "gemini-4-hydrogen";
+export const DEFAULT_GEMINI_SUPPORT_MODEL = "gemini-3.5-flash-lite";
+export type ModelTier = "draft" | "support";
+
+// Older app versions and evaluation fixtures still send a model field.
+const legacyModelSchema = z.enum([DEFAULT_GEMINI_DRAFT_MODEL, DEFAULT_GEMINI_SUPPORT_MODEL]).optional();
+
 export const generateQuestionRequestSchema = z.object({
   topicId: z.string().min(3),
   blueprint: blueprintTagsSchema,
   enablingObjectiveId: z.string(),
-  model: z.enum(["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-4-hydrogen"]),
+  model: legacyModelSchema,
   customGoal: customFocusSchema.optional(),
   avoidSignatures: z.array(z.string().min(3).max(120)).max(5).default([])
 });
@@ -92,6 +99,22 @@ export const expandGoalRequestSchema = z.object({
 });
 export const expandedGoalSchema = z.object({ objective: z.string().trim().min(1).max(8000) });
 export type GenerateQuestionRequest = z.infer<typeof generateQuestionRequestSchema>;
+
+export type GenerationStage = "candidate" | "clinical" | "refinement";
+export const continuationSchema = z.string().min(1).max(1_000_000);
+export const generationCheckpointSchema = z.object({
+  generationId: z.uuid(),
+  nextStage: z.enum(["clinical", "refinement"]),
+  model: z.string().min(1),
+  continuation: continuationSchema
+});
+export type GenerationCheckpoint = z.infer<typeof generationCheckpointSchema>;
+export const pendingGenerationSchema = z.object({
+  generationId: z.uuid(),
+  input: generateQuestionRequestSchema,
+  checkpoint: generationCheckpointSchema.optional()
+});
+export type PendingGeneration = z.infer<typeof pendingGenerationSchema>;
 
 export type QuestionGenerationDiagnostic = {
   requestId?: string;
@@ -138,7 +161,8 @@ export type Encounter = {
 };
 
 export type ModelOption = {
-  id: "gemini-3.5-flash-lite" | "gemini-3.8-flash" | "gemini-4-hydrogen";
+  id: string;
+  tier: ModelTier;
   label: string;
   description: string;
   available: boolean;

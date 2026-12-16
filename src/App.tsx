@@ -3,10 +3,10 @@ import { QuestionView } from "./components/QuestionView";
 import { SettingsDialog } from "./components/SettingsDialog";
 import { StatusBar } from "./components/StatusBar";
 import { studyRepository } from "./db/repository";
-import type { FollowUpMessage, ModelOption, OptionId, Theme } from "./lib/contracts";
+import type { FollowUpMessage, OptionId, Theme } from "./lib/contracts";
 import { useQuestionNavigation } from "./hooks/useQuestionNavigation";
 import { activateTheme, getStoredTheme, normalizeTheme } from "./lib/theme";
-import { ApiError, formatApiError, QUEUE_TARGET, questionQueue, type QueueProgress } from "./services/questionQueue";
+import { ApiError, formatApiError, formatGenerationRetry, QUEUE_TARGET, questionQueue, type GenerationRetryOverride, type QueueProgress } from "./services/questionQueue";
 import { sameStudyFocus, studyFocusLabel, type StudyFocus } from "./lib/studyFocus";
 
 const DEFAULT_PROGRESS: QueueProgress = { ready: 0, target: QUEUE_TARGET, generating: false };
@@ -24,6 +24,8 @@ export default function App() {
   const mode = encounter?.mode ?? "fresh";
   const [progress, setProgress] = useState(DEFAULT_PROGRESS);
   const [generationError, setGenerationError] = useState("");
+  const [generationRetry, setGenerationRetry] = useState<ApiError["retry"]>();
+  const retryStatus = generationRetry ? formatGenerationRetry(generationRetry) : "";
   const [lastGenerationError, setLastGenerationError] = useState("");
   const [qcRefreshVersion, setQcRefreshVersion] = useState(0);
   const [busyEncounterId, setBusyEncounterId] = useState<string>();
@@ -31,7 +33,6 @@ export default function App() {
   const [initialized, setInitialized] = useState(false);
   const [online, setOnline] = useState(navigator.onLine);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [selectedModel, setSelectedModel] = useState<ModelOption["id"]>("gemini-3.5-flash-lite");
   const [theme, setTheme] = useState<Theme>(getStoredTheme);
   const [fontScale, setFontScale] = useState(DEFAULT_FONT_SCALE);
   const [studyFocus, setStudyFocus] = useState<StudyFocus>(null);
@@ -55,11 +56,12 @@ export default function App() {
     return deactivateTheme;
   }, [theme]);
 
-  const startFill = useCallback(() => {
+  const startFill = useCallback((retryOverride?: GenerationRetryOverride) => {
     const request = ++fillRequestRef.current;
     if (!mountedRef.current || !navigator.onLine) return;
     window.clearTimeout(retryTimerRef.current);
     setGenerationError("");
+    setGenerationRetry(undefined);
     const requestedFocus = focusRef.current;
     void questionQueue.fill((nextProgress) => {
       if (!mountedRef.current || !sameStudyFocus(nextProgress.focus, focusRef.current)) return;
@@ -69,7 +71,7 @@ export default function App() {
         setQcRefreshVersion((version) => version + 1);
       }
       if (nextProgress.ready > 0) resumeWhenReady();
-    }).then(() => {
+    }, retryOverride).then(() => {
       if (!mountedRef.current || request !== fillRequestRef.current || !sameStudyFocus(requestedFocus, focusRef.current)) return;
       retryCountRef.current = 0;
       resumeWhenReady();
@@ -85,6 +87,14 @@ export default function App() {
       setGenerationError(message);
       setLastGenerationError(message);
       setProgress((previous) => ({ ...previous, generating: false }));
+      if (reason instanceof ApiError) {
+        setGenerationRetry(reason.retry);
+        if (reason.retry && navigator.onLine) {
+          const delay = Math.max(0, Math.min(2_147_483_647, reason.retry.retryAt - Date.now()));
+          retryTimerRef.current = window.setTimeout(startFill, delay);
+        }
+        return;
+      }
       const delays = [5_000, 15_000, 30_000, 60_000, 300_000];
       const delay = delays[Math.min(retryCountRef.current, delays.length - 1)];
       retryCountRef.current += 1;
@@ -95,8 +105,7 @@ export default function App() {
   useEffect(() => {
     let active = true;
     void (async () => {
-      const [model, storedTheme, focus, reviewMode, storedFontScale] = await Promise.all([
-        studyRepository.getSetting<ModelOption["id"]>("selectedModel", "gemini-3.5-flash-lite"),
+      const [storedTheme, focus, reviewMode, storedFontScale] = await Promise.all([
         studyRepository.getSetting<Theme>("theme", getStoredTheme()),
         studyRepository.getStudyFocus(),
         studyRepository.getManualReviewMode(),
@@ -107,7 +116,6 @@ export default function App() {
         studyRepository.getFreshCount(focus), studyRepository.takeStudyFocusResetNotice()
       ]);
       if (!active) return;
-      setSelectedModel(model);
       setTheme(normalizeTheme(storedTheme));
       setFontScale(normalizeFontScale(storedFontScale));
       focusRef.current = focus;
@@ -132,7 +140,11 @@ export default function App() {
 
   useEffect(() => {
     const handleOnline = () => { setOnline(true); retryCountRef.current = 0; startFill(); };
-    const handleOffline = () => { setOnline(false); setProgress((previous) => ({ ...previous, generating: false })); };
+    const handleOffline = () => {
+      window.clearTimeout(retryTimerRef.current);
+      setOnline(false);
+      setProgress((previous) => ({ ...previous, generating: false }));
+    };
     window.addEventListener("online", handleOnline);
     window.addEventListener("offline", handleOffline);
     return () => {
@@ -200,15 +212,6 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [encounter, handleNext, handleSelect, question, settingsOpen]);
 
-  const handleModelChange = async (model: ModelOption["id"]) => {
-    await studyRepository.setSetting("selectedModel", model);
-    setSelectedModel(model);
-    setGenerationError("");
-    setLastGenerationError("");
-    retryCountRef.current = 0;
-    startFill();
-  };
-
   const handleThemeChange = async (nextTheme: Theme) => {
     setTheme(nextTheme);
     await studyRepository.setSetting("theme", nextTheme);
@@ -237,6 +240,7 @@ export default function App() {
     setFocusNotice("");
     setFocusError("");
     setGenerationError("");
+    setGenerationRetry(undefined);
     setLastGenerationError("");
     retryCountRef.current = 0;
     window.clearTimeout(retryTimerRef.current);
@@ -266,8 +270,9 @@ export default function App() {
   const retry = () => {
     retryCountRef.current = 0;
     setOnline(navigator.onLine);
-    startFill();
+    startFill(generationRetry ? { ...generationRetry, focus: focusRef.current } : undefined);
   };
+  const retryLabel = online && generationRetry ? "Retry now" : "Try again";
 
   return (
     <div className="app" style={{ "--study-font-scale": fontScale / 100 } as CSSProperties}>
@@ -297,7 +302,6 @@ export default function App() {
         <QuestionView
           key={encounter.id}
           question={question}
-          selectedModel={selectedModel}
           encounter={encounter}
           mode={mode}
           busy={busy}
@@ -325,13 +329,16 @@ export default function App() {
               {online && progress.generating && <div className="loader" aria-hidden="true" />}
               <h1>{!online ? "You’re offline" : generationError ? "Focused generation is paused" : "Preparing a focused question"}</h1>
               <p>{!online ? "No fresh questions are ready for this focus. We’ll keep waiting for a connection, or you can return to mixed practice." : generationError || "Your next focused question will open when it’s ready. You can keep waiting or return to mixed practice."}</p>
-              <button className="primary-button" type="button" onClick={retry}>Try again</button>
+              {online && retryStatus && <p role="status">{retryStatus}</p>}
+              <button className="primary-button" type="button" onClick={retry}>{retryLabel}</button>
               <button className="text-button" type="button" onClick={returnToMixed}>Return to mixed practice</button>
             </>
           ) : !initialized || progress.generating ? (
             <><div className="loader" aria-hidden="true" /><h1>Preparing your first question</h1><p>IWorld is generating a fresh clinical vignette.</p></>
           ) : (
-            <><h1>A connection is needed</h1><p>{generationError || "There are no generated questions available to review yet."}</p><button className="primary-button" type="button" onClick={retry}>Try again</button></>
+            <><h1>A connection is needed</h1><p>{generationError || "There are no generated questions available to review yet."}</p>
+              {online && retryStatus && <p role="status">{retryStatus}</p>}
+              <button className="primary-button" type="button" onClick={retry}>{retryLabel}</button></>
           )}
         </main>
       )}
@@ -343,10 +350,11 @@ export default function App() {
         reviewMode={manualReviewMode || mode === "review"}
         manualReviewMode={manualReviewMode}
         generationError={generationError}
+        retryStatus={retryStatus}
+        onRetryGeneration={retry}
         lastGenerationError={lastGenerationError}
         qcRefreshVersion={qcRefreshVersion}
         open={settingsOpen}
-        selectedModel={selectedModel}
         theme={theme}
         fontScale={fontScale}
         studyFocus={studyFocus}
@@ -356,7 +364,6 @@ export default function App() {
           setSettingsOpen(false);
           openQuestion(questionId, encounterId);
         }}
-        onSelectModel={handleModelChange}
         onSelectTheme={handleThemeChange}
         onDecreaseFontSize={() => adjustFontScale(-10)}
         onIncreaseFontSize={() => adjustFontScale(10)}

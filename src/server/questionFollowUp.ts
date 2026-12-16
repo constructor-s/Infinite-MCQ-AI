@@ -1,7 +1,8 @@
-import { GoogleGenAI, ThinkingLevel } from "@google/genai";
+import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
-import { clinicalQuestionSchema } from "../lib/contracts.js";
-import { GenerationError, MODEL_OPTIONS } from "./questionGeneration.js";
+import { clinicalQuestionSchema, generateQuestionRequestSchema } from "../lib/contracts.js";
+import { GenerationError } from "./questionGeneration.js";
+import { clinicalTools, GEMINI_THINKING_LEVEL, geminiModel, withOptionalGoogleSearch } from "./geminiConfig.js";
 
 const chatMessageSchema = z.discriminatedUnion("role", [
   z.object({ role: z.literal("user"), text: z.string().trim().min(1).max(2_000) }),
@@ -9,7 +10,7 @@ const chatMessageSchema = z.discriminatedUnion("role", [
 ]);
 
 export const followUpRequestSchema = z.object({
-  model: z.string(),
+  model: generateQuestionRequestSchema.shape.model,
   question: z.object({
     vignette: clinicalQuestionSchema.shape.vignette,
     stem: clinicalQuestionSchema.shape.stem,
@@ -19,9 +20,6 @@ export const followUpRequestSchema = z.object({
 }).superRefine((value, context) => {
   if (value.messages.at(-1)?.role !== "user") {
     context.addIssue({ code: "custom", path: ["messages"], message: "The final message must be from the user" });
-  }
-  if (!MODEL_OPTIONS.some((model) => model.id === value.model)) {
-    context.addIssue({ code: "custom", path: ["model"], message: "Model is not allowed" });
   }
 });
 
@@ -35,29 +33,35 @@ function redactProviderMessage(message: string, apiKey: string): string {
     .replace(/(authorization\s*:\s*bearer\s+)[^\s,;]+/gi, "$1[REDACTED]");
 }
 
-export async function answerQuestionFollowUp(rawInput: unknown, apiKey = process.env.GEMINI_API_KEY): Promise<string> {
+export async function answerQuestionFollowUp(rawInput: unknown, apiKey = process.env.GEMINI_API_KEY, signal?: AbortSignal): Promise<string> {
   if (!apiKey) throw new GenerationError("MISSING_API_KEY", "GEMINI_API_KEY is not configured", 503);
   const input = followUpRequestSchema.parse(rawInput);
   const ai = new GoogleGenAI({ apiKey });
+  const model = geminiModel("support");
+  const contents = [
+    { role: "user", parts: [{ text: `Vignette:\n${input.question.vignette}\n\nQuestion:\n${input.question.stem}\n\nOptions:\n${input.question.options.map(({ id, text }) => `${id}. ${text}`).join("\n")}` }] },
+    ...input.messages.map((message) => ({
+      role: message.role === "assistant" ? "model" : "user",
+      parts: [{ text: message.text }]
+    }))
+  ];
 
   try {
-    const response = await ai.models.generateContent({
-      model: input.model,
-      contents: [
-        { role: "user", parts: [{ text: `Vignette:\n${input.question.vignette}\n\nQuestion:\n${input.question.stem}\n\nOptions:\n${input.question.options.map(({ id, text }) => `${id}. ${text}`).join("\n")}` }] },
-        ...input.messages.map((message) => ({
-          role: message.role === "assistant" ? "model" : "user",
-          parts: [{ text: message.text }]
-        }))
-      ],
-      config: {
-        systemInstruction: SYSTEM_INSTRUCTION,
-        tools: [{ googleSearch: {} }, { codeExecution: {} }],
-        temperature: 0.3,
-        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-        httpOptions: { retryOptions: { attempts: 1 } }
-      }
-    });
+    const response = await withOptionalGoogleSearch(apiKey, model, (useSearch) => {
+      console.info(`[question-follow-up] model=${model} thinkingLevel=${GEMINI_THINKING_LEVEL} search=${useSearch} started`);
+      return ai.models.generateContent({
+        model,
+        contents,
+        config: {
+          systemInstruction: SYSTEM_INSTRUCTION,
+          tools: clinicalTools(useSearch),
+          temperature: 0.3,
+          thinkingConfig: { thinkingLevel: GEMINI_THINKING_LEVEL },
+          httpOptions: { retryOptions: { attempts: 1 } },
+          ...(signal ? { abortSignal: signal } : {})
+        }
+      });
+    }, signal);
     if (!response.text?.trim()) throw new GenerationError("EMPTY_RESPONSE", "Gemini returned no answer", 502);
     return response.text.trim();
   } catch (error) {

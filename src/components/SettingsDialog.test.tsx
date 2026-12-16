@@ -18,14 +18,12 @@ const props = {
   offline: false,
   reviewMode: false,
   manualReviewMode: false,
-  selectedModel: "gemini-3.5-flash-lite",
   theme: "light" as const,
   fontScale: 100,
   studyFocus: null,
   onApplyPractice: vi.fn(async () => undefined),
   onClose: vi.fn(),
   onOpenQuestion: vi.fn(),
-  onSelectModel: vi.fn(async () => undefined),
   onSelectTheme: vi.fn(async () => undefined),
   onDecreaseFontSize: vi.fn(),
   onIncreaseFontSize: vi.fn()
@@ -63,10 +61,10 @@ describe("SettingsDialog", () => {
     const { rerender } = render(<SettingsDialog {...props} generationError={message} lastGenerationError={message} />);
     expect(screen.getByText(`Last generation error: ${message}`)).toBeInTheDocument();
     rerender(<SettingsDialog {...props} generating generationError="" lastGenerationError={message} />);
-    expect(screen.getByRole("status")).toHaveTextContent("Generating");
+    expect(screen.getByRole("status", { name: "Question queue" })).toHaveTextContent("Generating");
     expect(screen.getByText(`Last generation error: ${message}`)).toBeInTheDocument();
     rerender(<SettingsDialog {...props} offline lastGenerationError={message} />);
-    expect(screen.getByRole("status")).toHaveTextContent("Offline");
+    expect(screen.getByRole("status", { name: "Question queue" })).toHaveTextContent("Offline");
     expect(screen.getByText(`Last generation error: ${message}`)).toBeInTheDocument();
     rerender(<SettingsDialog {...props} lastGenerationError="" />);
     expect(screen.queryByText(/Last generation error:/)).not.toBeInTheDocument();
@@ -160,7 +158,7 @@ describe("SettingsDialog", () => {
     vi.mocked(fetch).mockRejectedValue(new Error("Models offline"));
     const { rerender } = render(<SettingsDialog {...props} />);
     await screen.findByRole("alert");
-    const status = screen.getByRole("status");
+    const status = screen.getByRole("status", { name: "Question queue" });
     expect(status).toHaveTextContent("Ready · 4/10");
     expect(screen.getByRole("dialog").lastElementChild).toBe(screen.getByRole("region", { name: "Recent question topics" }));
     expect(status.compareDocumentPosition(screen.getByRole("region", { name: "Recent question topics" })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -172,10 +170,10 @@ describe("SettingsDialog", () => {
       [{ generationError: "Failed", reviewMode: true }, "Generation paused · Review"]
     ] as const) {
       rerender(<SettingsDialog {...props} {...state} />);
-      expect(screen.getByRole("status")).toHaveTextContent(text);
+      expect(screen.getByRole("status", { name: "Question queue" })).toHaveTextContent(text);
     }
     rerender(<SettingsDialog {...props} open={false} />);
-    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.queryByRole("status", { name: "Question queue" })).not.toBeInTheDocument();
   });
 
   it("shows auto, light, and dark choices and reports a theme change", async () => {
@@ -183,10 +181,8 @@ describe("SettingsDialog", () => {
     render(
       <SettingsDialog
         {...props}
-        selectedModel="gemini-3.5-flash-lite"
         theme="light"
         onClose={vi.fn()}
-        onSelectModel={vi.fn(async () => undefined)}
         onSelectTheme={onSelectTheme}
       />
     );

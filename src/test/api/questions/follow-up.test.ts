@@ -6,7 +6,7 @@ const originalKey = process.env.GEMINI_API_KEY;
 const { generateContent } = vi.hoisted(() => ({ generateContent: vi.fn() }));
 vi.mock("@google/genai", async () => ({ ...await vi.importActual("@google/genai"), GoogleGenAI: class { models = { generateContent }; } }));
 
-function request(messages = [{ role: "user", text: "Why is this urgent?" }], model = "gemini-3.8-flash") {
+function request(messages = [{ role: "user", text: "Why is this urgent?" }], model = "gemini-4-hydrogen") {
   const { vignette, stem, options } = makeQuestion();
   return new Request("http://localhost/api/questions/follow-up", {
     method: "POST", headers: { "Content-Type": "application/json" },
@@ -49,7 +49,7 @@ describe("POST /api/questions/follow-up", () => {
   it.each([
     { messages: [{ role: "user", text: "x".repeat(2001) }] },
     { messages: [{ role: "assistant", text: "An answer." }] },
-    { model: "not-allowed" }
+    { model: "gemini-3.8-flash" }
   ])("rejects invalid requests without calling the provider: %o", async ({ messages, model }) => {
     process.env.GEMINI_API_KEY = "test-key";
     const response = await handler(request(messages, model));

@@ -24,7 +24,7 @@
       "id": "medicine-laboratory_interpretation",
       "request": {
         "topicId": "mcc.42-1",
-        "model": "gemini-3.5-flash-lite",
+        "model": "gemini-4-hydrogen",
         "avoidSignatures": [],
         "enablingObjectiveId": "enabling-4",
         "blueprint": {
@@ -42,7 +42,7 @@
       "id": "surgery-procedural_intervention",
       "request": {
         "topicId": "mcc.1",
-        "model": "gemini-3.5-flash-lite",
+        "model": "gemini-4-hydrogen",
         "avoidSignatures": [],
         "enablingObjectiveId": "enabling-6",
         "blueprint": {
@@ -60,7 +60,7 @@
       "id": "pediatrics-history_priorities",
       "request": {
         "topicId": "mcc.21",
-        "model": "gemini-3.5-flash-lite",
+        "model": "gemini-4-hydrogen",
         "avoidSignatures": [],
         "enablingObjectiveId": "enabling-3",
         "blueprint": {
@@ -78,7 +78,7 @@
       "id": "obgyn-informed_consent_discussion",
       "request": {
         "topicId": "mcc.role:communicator",
-        "model": "gemini-3.5-flash-lite",
+        "model": "gemini-4-hydrogen",
         "avoidSignatures": [],
         "enablingObjectiveId": "enabling-19",
         "blueprint": {
@@ -96,7 +96,7 @@
       "id": "psychiatry-capacity_consent",
       "request": {
         "topicId": "mcc.21-1",
-        "model": "gemini-3.5-flash-lite",
+        "model": "gemini-4-hydrogen",
         "avoidSignatures": [],
         "enablingObjectiveId": "enabling-7",
         "blueprint": {
@@ -114,7 +114,7 @@
       "id": "phelo-evidence_statistical_interpretation",
       "request": {
         "topicId": "mcc.78-2",
-        "model": "gemini-3.5-flash-lite",
+        "model": "gemini-4-hydrogen",
         "avoidSignatures": [],
         "enablingObjectiveId": "enabling-9",
         "blueprint": {
@@ -132,7 +132,7 @@
       "id": "medicine-patient_counselling",
       "request": {
         "topicId": "mcc.4",
-        "model": "gemini-3.5-flash-lite",
+        "model": "gemini-4-hydrogen",
         "avoidSignatures": [],
         "enablingObjectiveId": "enabling-8",
         "blueprint": {
@@ -150,7 +150,7 @@
       "id": "surgery-difficult_news",
       "request": {
         "topicId": "mcc.25",
-        "model": "gemini-3.5-flash-lite",
+        "model": "gemini-4-hydrogen",
         "avoidSignatures": [],
         "enablingObjectiveId": "enabling-6",
         "blueprint": {
@@ -168,7 +168,7 @@
       "id": "pediatrics-health_literacy",
       "request": {
         "topicId": "mcc.role:communicator",
-        "model": "gemini-3.5-flash-lite",
+        "model": "gemini-4-hydrogen",
         "avoidSignatures": [],
         "enablingObjectiveId": "enabling-18",
         "blueprint": {
@@ -186,7 +186,7 @@
       "id": "obgyn-treatment_choice",
       "request": {
         "topicId": "mcc.82",
-        "model": "gemini-3.5-flash-lite",
+        "model": "gemini-4-hydrogen",
         "avoidSignatures": [],
         "enablingObjectiveId": "enabling-9",
         "blueprint": {
@@ -204,7 +204,7 @@
       "id": "psychiatry-diagnostic_criteria",
       "request": {
         "topicId": "mcc.59-1",
-        "model": "gemini-3.5-flash-lite",
+        "model": "gemini-4-hydrogen",
         "avoidSignatures": [],
         "enablingObjectiveId": "enabling-3",
         "blueprint": {
@@ -222,7 +222,7 @@
       "id": "phelo-canadian_obligations",
       "request": {
         "topicId": "mcc.74-2",
-        "model": "gemini-3.5-flash-lite",
+        "model": "gemini-4-hydrogen",
         "avoidSignatures": [],
         "enablingObjectiveId": "enabling-9",
         "blueprint": {
