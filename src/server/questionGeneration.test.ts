@@ -98,7 +98,10 @@ describe("question generation safeguards", () => {
       expect(context.taskInstruction).toBe("");
       expect(context.careInstruction).toBe("");
     }
+    expect(JSON.parse(generateContent.mock.calls[0][0].contents).answerInstruction).toContain("weave exactly one brief, plausible detail into the vignette");
     expect(generateContent.mock.calls[1][0].config.systemInstruction).not.toContain("objective alignment");
+    expect(generateContent.mock.calls[1][0].config.systemInstruction).toContain("Check whether one brief vignette detail makes a competing option initially tempting");
+    expect(generateContent.mock.calls[2][0].config.systemInstruction).toContain("check the final vignette and choices for exactly one brief, plausible detail");
     await expect(generateQuestion({ ...input, customGoal: undefined }, "test-key")).rejects.toThrow(/eligible/);
     await expect(generateQuestion({ ...input, topicId: "custom:another" }, "test-key")).rejects.toThrow(/eligible/);
   });
@@ -175,6 +178,9 @@ describe("question generation safeguards", () => {
     expect(prompt.answerInstruction).toMatch(/exactly five homogeneous choices: one unambiguously best answer and four distractors/);
     expect(prompt.answerInstruction).toMatch(/at least one strong distractor/);
     expect(prompt.answerInstruction).toMatch(/specific finding, timing consideration, contraindication or decision priority supplied in the case/);
+    expect(prompt.answerInstruction).toContain("weave exactly one brief, plausible detail into the vignette");
+    expect(prompt.answerInstruction).toContain("If the detail is omitted, the remaining facts must still justify the same single best answer");
+    expect(generateContent.mock.calls[0][0].config.systemInstruction).not.toContain("Include only relevant history");
     expect(JSON.stringify(prompt)).not.toMatch(/shortExplanation|highYieldPearl|vignetteSignature|misconception hint|110%/);
     expect(prompt.answerInstruction).toContain("application measures lengths separately");
     expect(prompt.answerInstruction).toContain("one specific mistaken fact");
@@ -293,6 +299,7 @@ describe("question generation safeguards", () => {
     const second = JSON.parse(generateContent.mock.calls[1][0].contents);
     expect(second.correctionRequired.structuralErrors).toMatch(/distractors/);
     expect(second.previousDraft).not.toHaveProperty("blueprint");
+    expect(second.answerInstruction).toContain("weave exactly one brief, plausible detail into the vignette");
   });
 
   it("uses three calls for valid output and at most two candidates for structural errors", async () => {
@@ -320,6 +327,7 @@ describe("question generation safeguards", () => {
     expect(Object.keys(clinical.question).sort()).toEqual(["options", "stem", "vignette"]);
     expect(clinical.question.options.every((o: unknown) => typeof o === "string")).toBe(true);
     expect(clinicalCall[0].config.tools).toEqual([{ googleSearch: {} }, { codeExecution: {} }]);
+    expect(clinicalCall[0].config.systemInstruction).toContain("If the detail makes another answer equally defensible, report an ambiguity correction");
     expect(generateContent.mock.calls[0][0].config.tools).toBeUndefined();
     expect(generateContent.mock.calls[2][0].config.tools).toBeUndefined();
     expect(events).toHaveLength(8);
@@ -699,6 +707,7 @@ describe("question generation safeguards", () => {
     expect(JSON.parse(finalCall.contents).reviewFeedback.advisories).toEqual([]);
     expect(finalCall.config.systemInstruction).toContain("Independently audit the actual draft");
     expect(finalCall.config.systemInstruction).toContain("reviewer agreement is not proof of quality");
+    expect(finalCall.config.systemInstruction).toContain("omitting the clue still leaves the same single best answer");
   });
 
   it("does not count newly generated teaching as a change to the core question", async () => {
@@ -797,9 +806,11 @@ describe("question generation safeguards", () => {
     const input = request();
     reviewProvider([{ ...generated(), blueprint: input.blueprint, stem: "Which treatment is most appropriate?" }], { clinical: "malformed" });
     await generateQuestion(input, "test-key");
-    const editor = JSON.parse(generateContent.mock.calls[2][0].contents);
+    const finalCall = generateContent.mock.calls[2][0];
+    const editor = JSON.parse(finalCall.contents);
     expect(editor.reviewFeedback.reviewFailures).toEqual(["clinical.INVALID_REVIEW"]);
     expect(editor.reviewFeedback.clinical).toBeNull();
+    expect(finalCall.config.systemInstruction).toContain("Keep a clue that still fits the revised case, add one if missing");
   });
 
   it.each([false, true])("does not recursively repair a malformed final question (known defect=%s)", async (knownDefect) => {
