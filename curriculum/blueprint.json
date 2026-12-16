@@ -1,16 +1,17 @@
 {
   "version": "mccqe-2026-v1",
-  "sources": [
-    "https://mcc.ca/examinations-assessments/mccqe/",
-    "https://mcc.ca/wp-content/uploads/Study-smarter-A-study-guide-for-the-MCCQE.pdf"
-  ],
   "coverageWindow": 200,
-  "tolerancePercentagePoints": 5,
   "physicianActivities": {
     "assessment_diagnosis": 0.45,
     "management": 0.35,
     "communication": 0.1,
     "professional_behaviours": 0.1
+  },
+  "physicianActivityDefinitions": {
+    "assessment_diagnosis": "Assessment and diagnosis: exploration of illness and disease using clinical judgment to gather, interpret and synthesize relevant information that includes but is not limited to history taking, physical examination and investigation.",
+    "management": "Management: a process that includes but is not limited to generating, planning and organizing safe and effective care in collaboration with patients, families, communities, populations and other professionals (e.g., finding common ground, agreeing on problems and goals of care, time and resource management, roles to arrive at mutual decisions for treatment, working in teams).",
+    "communication": "Communication: interactions with patients, families, caregivers, other professionals, communities and populations. Elements include but are not limited to relationship development, intra- and interprofessional collaborative care, education, verbal communication (e.g., using patient-centred interviews and active listening), nonverbal and written communication, obtaining informed consent, and disclosure of patient safety incidents.",
+    "professional_behaviours": "Professional behaviours: attitudes, knowledge and skills related to clinical and/or medical administrative competence, communication and ethics, as well as societal and legal duties. The wise application of these behaviours demonstrates a commitment to excellence, respect, integrity, empathy, accountability and altruism within the Canadian health care system. Professional behaviours also include but are not limited to self-awareness, reflection, lifelong learning, leadership, scholarly habits and physician health for sustainable practice."
   },
   "careDimensions": {
     "acute": 0.35,
@@ -26,8 +27,6 @@
     "psychiatry": 0.16666666666666666,
     "phelo": 0.16666666666666666
   },
-  "disciplineGuidance": "Approximately equal coverage; study-guide guidance, not official fixed quotas.",
-  "jointDistribution": "No official joint probabilities. Independence products are fallback tie-break weights only, after eligibility filtering.",
   "adaptiveMix": 0.3,
   "cognitiveTasks": {
     "most_likely_diagnosis": {
@@ -44,15 +43,15 @@
     },
     "physical_exam_interpretation": {
       "physicianActivity": "assessment_diagnosis",
-      "instruction": "Interpret an examination finding to identify its diagnostic significance, rather than choosing treatment."
+      "instruction": "Interpret the diagnostic significance of an examination finding or predict the examination finding most consistent with the supplied case."
     },
     "diagnostic_investigation": {
       "physicianActivity": "assessment_diagnosis",
-      "instruction": "Choose an investigation that establishes or excludes the diagnosis. Next-step wording is acceptable; options must be investigations."
+      "instruction": "Choose the investigation that best addresses the decision at this point in care, such as initial workup, confirmation, ruling out a diagnosis, assessing a complication, or screening. When the stem asks for a specific investigation, compare plausible investigations. In a general next-step question, the best action must be an investigation."
     },
     "laboratory_interpretation": {
       "physicianActivity": "assessment_diagnosis",
-      "instruction": "Interpret actual laboratory values supplied in the paragraph. Options must be diagnoses or interpretations, not treatments."
+      "instruction": "Interpret the supplied laboratory values or identify the most likely cause of an abnormality. Include units and reference intervals when they affect the interpretation. Use diagnoses, causes or interpretations as choices."
     },
     "imaging_interpretation": {
       "physicianActivity": "assessment_diagnosis",
@@ -68,23 +67,23 @@
     },
     "risk_stratification": {
       "physicianActivity": "assessment_diagnosis",
-      "instruction": "Use supplied risk factors or a validated score to classify risk. State any required score components and time horizon."
+      "instruction": "Use findings, risk factors or a validated score to assess risk or prognosis, or choose the finding or investigation that would best inform that assessment. Supply the required score components and time horizon when relevant."
     },
     "evidence_statistical_interpretation": {
       "physicianActivity": "assessment_diagnosis",
-      "instruction": "Interpret study design, bias, diagnostic performance or numerical evidence. Supply all data needed and avoid rote definitions alone. When relevant, use sensitivity=TP/(TP+FN), specificity=TN/(TN+FP), PPV=TP/(TP+FP), and NPV=TN/(TN+FN). With sensitivity and specificity fixed, increasing prevalence increases PPV and decreases NPV."
+      "instruction": "Apply one concept supported by the assigned enabling objective. Choose among study design or bias, population measures or associations, interpretation of study results or uncertainty, and diagnostic-test performance. Interpret a p-value under the stated null model and its assumptions as the probability of a test statistic at least as extreme as the observed one. Supply the relevant denominators, values, time frame and rounding instructions when needed. Vary the tested concept when recent scenarios identify a concept and the objective supports another. For prevention assignments, link the evidence to a health-promotion or prevention decision, such as using surveillance data to guide a population response."
     },
     "initial_stabilization": {
       "physicianActivity": "management",
-      "instruction": "Choose the immediate life-preserving stabilization action in a clearly unstable patient."
+      "instruction": "Choose the first urgent action for an immediate threat or the next stabilization priority after initial care. State what has already been done and which threat remains."
     },
     "treatment_choice": {
       "physicianActivity": "management",
-      "instruction": "Choose the best treatment for the established diagnosis, considering severity and patient context. Isolate a specific treatment goal in the stem when several simultaneous interventions are indicated. Do not place two concurrently indicated treatments in competition."
+      "instruction": "Choose the best treatment for an established or well-supported working diagnosis, considering severity and patient context. If several interventions are indicated together, specify the immediate goal or stage of care so only one choice answers the question."
     },
     "pharmacology_contraindications": {
       "physicianActivity": "management",
-      "instruction": "Choose a medication, mechanism-related adverse effect or contraindication relevant to treatment safety."
+      "instruction": "Apply treatment safety to select, switch or defer a medication or vaccine, or identify the adverse effect, contraindication or interaction that determines the decision."
     },
     "procedural_intervention": {
       "physicianActivity": "management",
@@ -92,19 +91,19 @@
     },
     "long_term_management": {
       "physicianActivity": "management",
-      "instruction": "Choose an ongoing treatment strategy for an established condition."
+      "instruction": "Choose an ongoing care strategy for an established condition, including maintenance treatment, lifestyle measures, rehabilitation or relapse prevention when appropriate."
     },
     "follow_up_monitoring": {
       "physicianActivity": "management",
-      "instruction": "Choose what or when to monitor after a specified diagnosis or treatment."
+      "instruction": "Choose what or when to monitor after a diagnosis or treatment, or decide how to reassess an abnormal finding before establishing a diagnosis."
     },
     "disposition_escalation": {
       "physicianActivity": "management",
-      "instruction": "Choose a safe care setting, referral or escalation of care based on explicit clinical stability and resources."
+      "instruction": "Choose observation, discharge, referral, admission or escalation using the clinical findings that determine safety, urgency and the level of care needed. Include resource constraints when they affect the decision."
     },
     "patient_counselling": {
       "physicianActivity": "communication",
-      "instruction": "Choose what to say to explain a health issue in accurate, respectful, patient-centred language."
+      "instruction": "Choose what to ask, explain or discuss to address a patient's concerns, assess willingness, give practical advice, or discuss benefits and harms. Use accurate, respectful, patient-centred language."
     },
     "informed_consent_discussion": {
       "physicianActivity": "communication",
@@ -112,23 +111,23 @@
     },
     "shared_decision_making": {
       "physicianActivity": "communication",
-      "instruction": "Elicit the patient’s values and preferences and support a shared choice when reasonable options exist."
+      "instruction": "Elicit the patient's values and preferences and support a shared choice when reasonable options exist. When the objective calls for collaboration, test how to agree on a care plan with the patient, family or care team."
     },
     "difficult_news": {
       "physicianActivity": "communication",
-      "instruction": "Choose an empathic response when delivering serious or difficult news; options should be things the physician says. Check that no second option is also an appropriate empathic response in the same context; distinguish the options by a meaningful communication choice."
+      "instruction": "Choose an empathic response when delivering serious news or a supportive response after distress or loss. Use words or a supportive action as appropriate. Distinguish the best response by its timing, fit with the person's needs and preferences, or other supplied context."
     },
     "health_literacy": {
       "physicianActivity": "communication",
-      "instruction": "Choose a plain-language explanation, interpreter strategy or teach-back response that checks understanding."
+      "instruction": "Assess a person's understanding, identify a barrier to effective education, or choose a plain-language explanation, interpreter strategy or teach-back response. Base the decision on relevant findings or communication needs."
     },
     "treatment_barriers": {
       "physicianActivity": "communication",
-      "instruction": "Explore a concrete access, financial, cultural or practical barrier without assumptions or blame."
+      "instruction": "Explore a concrete access, financial, cultural or practical barrier without assumptions or blame. When the barrier is already known, choose how to discuss or adapt the care plan with the person."
     },
     "ethics": {
       "physicianActivity": "professional_behaviours",
-      "instruction": "Resolve an ethical conflict through professional duties, autonomy, beneficence and fairness."
+      "instruction": "Resolve an ethical conflict, identify the principle that justifies an action, or apply stewardship to the use of tests and resources. Ground the decision in the supplied circumstances and relevant professional duties."
     },
     "confidentiality": {
       "physicianActivity": "professional_behaviours",
@@ -148,17 +147,17 @@
     },
     "error_disclosure": {
       "physicianActivity": "professional_behaviours",
-      "instruction": "Choose the professional duty or action after a medical error; distinguish disclosure obligations from wording an empathic response."
+      "instruction": "Determine the professional duty after a patient safety incident or what should be disclosed. Distinguish established facts from uncertainty and address the harm truthfully. Focus the decision on the duty or information to disclose."
     },
     "canadian_obligations": {
       "physicianActivity": "professional_behaviours",
-      "instruction": "Apply a Canadian legal, reporting or regulatory duty. Specify jurisdiction when the answer depends on provincial or territorial law; never assume all Canadian laws are identical. Ground the duty in the supplied source. Avoid testing exact statutory deadlines, exceptions, or hierarchy details absent from that source."
+      "instruction": "Apply a Canadian legal, regulatory, reporting or documentation duty. When documenting, distinguish factual findings from unsupported conclusions. Specify the jurisdiction when it changes the answer. Ground any tested deadline, exception, hierarchy or other legal detail in the supplied source."
     }
   },
   "careInstructions": {
-    "acute": "Make the tested decision depend on a brief illness or a clearly described recent deterioration over hours or days. A chronic underlying disease may be background, but months of unchanged symptoms and a first visit alone do not establish acute care.",
-    "chronic": "Make the course or consequences of a condition of long duration central to the case.",
-    "prevention": "Make screening, prevention, health promotion or population health central to the case.",
-    "psychosocial": "Make social or psychological determinants and their effect on health central to the case. Psychiatry alone does not make a question psychosocial."
+    "acute": "Acute: brief episode of illness within the time span defined by initial presentation through to transition of care. This dimension includes but is not limited to urgent, emergent and life-threatening conditions, new conditions, and exacerbation of underlying conditions.\n\nQuestion-writing guidance\nCentre the decision on a brief episode of illness from initial presentation through transition of care. Use a new condition or a recent exacerbation of an underlying condition, and supply the timing or change that drives the decision.",
+    "chronic": "Chronic: illness of long duration that includes but is not limited to illnesses with slow progression.\n\nQuestion-writing guidance\nCentre the decision on illness of long duration. Make its course, functional effects, consequences or ongoing care relevant to the decision.",
+    "prevention": "Health promotion and illness prevention: the process of enabling people to increase control over their health and its determinants and thereby improve their health. Illness Prevention covers measures not only to prevent the occurrence of illness, such as risk factor reduction, but also to arrest its progress and reduce its consequences once established. This includes but is not limited to screening, periodic health exams, health maintenance, patient education and advocacy, and community and population health.\n\nQuestion-writing guidance\nCentre the decision on health promotion and illness prevention. Connect it to improving health, reducing the risk of illness, slowing progression or reducing consequences. Use screening, health maintenance, education, advocacy or population health when it fits the assigned objective.",
+    "psychosocial": "Psychosocial aspects: presentations rooted in the social and psychological determinants of health and how these can impact well-being or illness. The determinants include but are not limited to life challenges, income, culture, and the impact of the patient’s social and physical environment.\n\nQuestion-writing guidance\nCentre the decision on how a social or psychological determinant affects well-being or illness. Make a concrete factor such as a life challenge, income, culture, or the person's social or physical environment consequential to the decision."
   }
 }

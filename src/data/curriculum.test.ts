@@ -53,6 +53,8 @@ describe("MCC curriculum integrity", () => {
   it("defines valid marginal weights and rotating original exemplars", () => {
     for (const weights of [blueprint.physicianActivities, blueprint.careDimensions, blueprint.disciplines]) expect(Object.values(weights).reduce((sum, value) => sum + value, 0)).toBeCloseTo(1);
     expect(blueprint.physicianActivities.management).toBe(.35);
+    expect(Object.keys(blueprint.physicianActivityDefinitions).sort()).toEqual(Object.keys(blueprint.physicianActivities).sort());
+    expect(Object.keys(blueprint.careInstructions).sort()).toEqual(Object.keys(blueprint.careDimensions).sort());
     for (const task of Object.keys(blueprint.cognitiveTasks) as (keyof typeof exemplars.tasks)[]) {
       expect(exemplars.tasks[task]).toHaveLength(2);
       expect(exemplars.tasks[task][0].vignette).not.toBe(exemplars.tasks[task][1].vignette);
@@ -60,6 +62,20 @@ describe("MCC curriculum integrity", () => {
         expect(example.options).toHaveLength(5);
         expect(new Set(example.options).size).toBe(5);
       }
+    }
+  });
+
+  it("keeps population measures, study design, and measurement eligible within PHELO statistics", () => {
+    const entries = eligibility.filter((entry) => entry.objectiveId === "78-2");
+    expect(entries.map((entry) => entry.enablingObjectiveId)).toEqual(["enabling-7", "enabling-16", "enabling-17"]);
+    for (const entry of entries) {
+      expect(entry).toMatchObject({
+        discipline: "phelo",
+        physicianActivity: "assessment_diagnosis",
+        careDimension: "prevention",
+        cognitiveTasks: ["evidence_statistical_interpretation"],
+        baselinePriority: 1
+      });
     }
   });
 

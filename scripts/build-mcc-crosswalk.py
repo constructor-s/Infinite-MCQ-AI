@@ -116,7 +116,6 @@ def main():
             matching = [c for c in obj["enablingObjectives"] if re.search(pattern, c["text"], re.I)]
             if not matching:
                 continue
-            clause = matching[0]
             for discipline in disciplines:
                 for care in cares:
                     # Stabilization requires an acute episode, and long-term tasks a chronic course.
@@ -124,9 +123,18 @@ def main():
                         continue
                     if task == "long_term_management" and care != "chronic":
                         continue
-                    rows.append({"objectiveId": obj["id"], "discipline": discipline,
-                                 "physicianActivity": activity, "careDimension": care,
-                                 "cognitiveTasks": [task], "enablingObjectiveId": clause["id"], "baselinePriority": 1})
+                    clause_ids = [matching[0]["id"]]
+                    if (obj["id"], discipline, care, task) == ("78-2", "phelo", "prevention", "evidence_statistical_interpretation"):
+                        # Population measures, study designs, and measurement issues each
+                        # have their own source clause. The sampler can select any of them.
+                        clause_ids = ["enabling-7", "enabling-16", "enabling-17"]
+                        available_ids = {clause["id"] for clause in obj["enablingObjectives"]}
+                        if not set(clause_ids) <= available_ids:
+                            raise ValueError("Missing an explicit statistical interpretation clause for objective 78-2")
+                    for clause_id in clause_ids:
+                        rows.append({"objectiveId": obj["id"], "discipline": discipline,
+                                     "physicianActivity": activity, "careDimension": care,
+                                     "cognitiveTasks": [task], "enablingObjectiveId": clause_id, "baselinePriority": 1})
     missing = {o["id"] for o in snapshot["objectives"]} - {r["objectiveId"] for r in rows}
     tasks_missing = set(PATTERNS) - {t for r in rows for t in r["cognitiveTasks"]}
     if missing or tasks_missing:

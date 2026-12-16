@@ -1,5 +1,5 @@
 {
-  "version": "iworld-crosswalk-2026-v1-3b9a8745c600",
+  "version": "iworld-crosswalk-2026-v1-6191fbbdde4e",
   "curriculumVersion": "mcc-en-2026-10-16-e00d8aecfed7",
   "provenance": "application_authored",
   "clinicalReviewStatus": "requires_clinical_review",
@@ -17436,6 +17436,28 @@
         "evidence_statistical_interpretation"
       ],
       "enablingObjectiveId": "enabling-7",
+      "baselinePriority": 1
+    },
+    {
+      "objectiveId": "78-2",
+      "discipline": "phelo",
+      "physicianActivity": "assessment_diagnosis",
+      "careDimension": "prevention",
+      "cognitiveTasks": [
+        "evidence_statistical_interpretation"
+      ],
+      "enablingObjectiveId": "enabling-16",
+      "baselinePriority": 1
+    },
+    {
+      "objectiveId": "78-2",
+      "discipline": "phelo",
+      "physicianActivity": "assessment_diagnosis",
+      "careDimension": "prevention",
+      "cognitiveTasks": [
+        "evidence_statistical_interpretation"
+      ],
+      "enablingObjectiveId": "enabling-17",
       "baselinePriority": 1
     },
     {

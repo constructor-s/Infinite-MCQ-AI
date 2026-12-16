@@ -1,4 +1,4 @@
-import { blueprint, type BlueprintTags, type CognitiveTask } from "../lib/blueprint.js";
+import { blueprint, type BlueprintTags, type CognitiveTask, type PhysicianActivity } from "../lib/blueprint.js";
 import { combinationKey, eligibleCombinations, objectiveTopicId } from "../data/curriculum.js";
 import { sourceObjectivesById } from "./objectives.js";
 import type { GenerateQuestionRequest } from "../lib/contracts.js";
@@ -9,13 +9,22 @@ export const SYSTEM_INSTRUCTION = `Write one original Canadian MCCQE reasoning M
 
 const LEVEL_INSTRUCTION = `Test application of the supplied findings at the level of a graduating medical student entering supervised practice in Canada. Prefer common or important decisions; avoid specialist trivia, trick wording and stereotyped assumptions.`;
 
-const ANSWER_INSTRUCTION = `Establish the correct answer and decisive findings first. Provide exactly five homogeneous choices: one unambiguously best answer and four distractors. Include at least one strong distractor separated from the key by a specific finding, timing consideration, contraindication or decision priority supplied in the case.
+const ANSWER_INSTRUCTION = `Establish the correct answer and decisive findings first. Provide one unambiguously best answer and four distractors. Include at least one strong distractor separated from the key by a specific finding, timing consideration, contraindication or decision priority supplied in the case.
 
 After establishing the best answer and the facts that justify it, weave exactly one brief, plausible detail into the vignette that makes one of the four wrong options tempting at first glance. A stronger fact already supplied in the vignette must make that option inferior. Choose a detail that fits the case naturally and preserves the indicated decision. If the detail is omitted, the remaining facts must still justify the same single best answer. Keep the question stem direct.
 
 ${OPTION_CONSTRUCTION_INSTRUCTION}`;
 
 const QUALITY_INSTRUCTION = `Check the key against the closest competitor. If both remain defensible, revise the case, stem or options. Do not create difficulty by omitting necessary information. State timing/priority when multiple actions are appropriate; do not pit concurrently indicated treatments against each other. Ensure chronology and findings agree. Describe observations without announcing the interpretation or lesson. Test the assigned decision with a clinically appropriate answer; rewrite a mismatched scenario rather than defend an inferior key. Do not ask for information already supplied. State numerical rounding when relevant. Do not invent clinical facts.`;
+
+const ACTIVITY_INSTRUCTIONS: Record<PhysicianActivity, string> = {
+  assessment_diagnosis: "Use clinical judgment to gather, interpret or synthesize relevant information from history, examination or investigation. The best answer must address the assigned assessment decision.",
+  management: "Test how to plan, organize or provide safe and effective care. Include collaboration with patients, families, communities or other professionals when it affects the decision.",
+  communication: "Test an interaction with patients, families, caregivers, other professionals, communities or populations. Focus the best answer on the communication decision.",
+  professional_behaviours: "Test professional accountability, clinical or administrative responsibilities, ethics, or societal and legal duties. Focus the best answer on the assigned professional responsibility."
+};
+
+const OPTION_INSTRUCTION = "For a general next-step stem, options may be different kinds of actions if each plausibly competes at the same decision point. The best action must test the assigned task and physician activity. When the stem explicitly asks for a particular kind of answer, use that kind for every choice.";
 
 export function assignmentIsEligible(input: Pick<GenerateQuestionRequest, "topicId" | "blueprint" | "enablingObjectiveId" | "customGoal">): boolean {
   const tags = input.blueprint;
@@ -52,9 +61,12 @@ export function buildPrompt(input: GenerateQuestionRequest, feedback?: unknown, 
     answerInstruction: ANSWER_INSTRUCTION,
     taskInstruction: blueprint.cognitiveTasks[input.blueprint.cognitiveTask].instruction,
     careInstruction: blueprint.careInstructions[input.blueprint.careDimension],
+    activityDefinition: blueprint.physicianActivityDefinitions[input.blueprint.physicianActivity],
+    activityInstruction: ACTIVITY_INSTRUCTIONS[input.blueprint.physicianActivity],
+    optionInstruction: OPTION_INSTRUCTION,
     disciplineInstruction: `Use a case appropriate to ${input.blueprint.discipline}. This is the primary discipline for blueprint accounting, even when other disciplines overlap.`,
     objective: { id: objective.id, title: objective.title, enablingObjective: enabling },
-    constraint: "Test the assigned decision. For assessment/diagnosis, never turn the item into treatment selection. A diagnostic investigation may be a next step when the options are diagnostic tests. For communication test how to communicate; for professional behaviours test duties and actions. Assignment metadata is attached by the server; do not output blueprint tags.",
+    constraint: "The best answer must test the assigned objective, task and physician activity. Assignment metadata is attached by the server; do not output blueprint tags.",
     qualityInstruction: QUALITY_INSTRUCTION,
     formatInstruction: "Return only vignette, stem, correctAnswer as a string and exactly four distractor strings in distractors, following the response schema. Code attaches assignment metadata.",
     avoidScenarios: input.avoidSignatures,
@@ -66,37 +78,38 @@ const stemPatterns: Record<CognitiveTask, RegExp> = {
   most_likely_diagnosis: /diagnos|cause|explain|explan|condition|disorder|etiolog/i,
   differential_diagnosis: /diagnos|distinguish|different|condition|disorder|explain|explan|cause/i,
   history_priorities: /histor|ask|question|information|detail|symptom/i,
-  physical_exam_interpretation: /finding|examin|sign|suggest|indicat|interpret|explain|explan|diagnos/i,
+  physical_exam_interpretation: /finding|examin|sign|suggest|indicat|interpret|explain|explan|diagnos|murmur|auscultat/i,
   diagnostic_investigation: /investigat|test|diagnos|confirm|next step|evaluat|screen/i,
   laboratory_interpretation: /interpret|abnormal|diagnos|disturbance|explain|explan|cause|finding|disorder|result/i,
   imaging_interpretation: /imag|radiograph|scan|finding|diagnos|fracture|interpret|indicat|cause/i,
   ecg_interpretation: /rhythm|conduction|ECG|electrocardio|interpret|diagnos|finding|abnormal/i,
   diagnostic_criteria: /diagnos|criteri|disorder|condition|feature/i,
   risk_stratification: /risk|probability|prognos|score|classif/i,
-  evidence_statistical_interpretation: /risk|rate|ratio|study|design|bias|sensitiv|specific|probability|interpret|conclusion|evidence|number|predictive/i,
+  evidence_statistical_interpretation: /risk|rate|ratio|study|design|bias|confound|sensitiv|specific|probability|interpret|conclusion|evidence|number|predictive|p[- ]?value|confidence interval|incidence|prevalence|effect size/i,
   initial_stabilization: /immediate|initial|first|next step|urgent|priorit|intervention|treat|manag/i,
   treatment_choice: /treat|therap|manag|intervention|recommend|next step/i,
-  pharmacology_contraindications: /medicat|drug|pharm|contraindicat|adverse|interact|effect|treat|agent/i,
+  pharmacology_contraindications: /medicat|drug|pharm|contraindicat|adverse|interact|effect|treat|agent|vaccin|immuniz|next step/i,
   procedural_intervention: /procedur|interven|surg|source control|treat|next step|manag/i,
-  long_term_management: /long.term|ongoing|maintenance|strateg|treat|manag|next step/i,
-  follow_up_monitoring: /monitor|follow.up|reassess|measurement|laboratory|test|check/i,
-  disposition_escalation: /disposition|care|refer|admi|hospital|escalat|next step|manag/i,
-  patient_counselling: /counsel|explain|explan|advice|respond|response|say|statement|discuss/i,
+  long_term_management: /long.term|ongoing|maintenance|strateg|treat|manag|next step|relaps|recurr|rehab/i,
+  follow_up_monitoring: /monitor|follow.up|reassess|measurement|laboratory|test|check|repeat|next step/i,
+  disposition_escalation: /disposition|care|refer|admi|hospital|escalat|next step|manag|observ|discharg/i,
+  patient_counselling: /counsel|explain|explan|advice|respond|response|say|statement|discuss|ask|willing|next step/i,
   informed_consent_discussion: /consent|discuss|explain|explan|information|response|say/i,
-  shared_decision_making: /shared|decision|response|respond|choice|discuss|approach/i,
-  difficult_news: /response|respond|say|communicat|statement|approach/i,
-  health_literacy: /understand|communicat|response|explain|explan|strategy|approach/i,
+  shared_decision_making: /shared|decision|response|respond|choice|discuss|approach|collaborat|agree|next step/i,
+  difficult_news: /response|respond|say|communicat|statement|approach|support|next step/i,
+  health_literacy: /understand|communicat|response|explain|explan|strategy|approach|literacy|educat|predictor|next step/i,
   treatment_barriers: /barrier|response|respond|approach|explore|address|next step/i,
-  ethics: /ethic|principle|action|approach|response|step|decision|appropriate/i,
+  ethics: /ethic|principle|action|approach|response|step|decision|appropriate|justif|steward/i,
   confidentiality: /confidential|disclos|information|action|response|step|appropriate/i,
   capacity_consent: /capacity|consent|conclusion|statement|action|decision|step/i,
   professional_boundaries: /boundar|professional|response|action|step|appropriate/i,
   patient_safety: /safety|harm|risk|action|response|step|prevent|appropriate/i,
   error_disclosure: /disclos|duty|action|response|step|appropriate/i,
-  canadian_obligations: /duty|obligation|report|action|step|professional|appropriate/i
+  canadian_obligations: /duty|obligation|report|action|step|professional|appropriate|document|record/i
 };
 
 const treatmentOption = /^(?:administer|prescribe|start|initiate|give|refer|admit|schedule|discharge|continue|stop)\b|^(?:intravenous|oral|intramuscular|subcutaneous)\s+|\b(?:administration|therapy|infusion|prescription|reperfusion|resuscitation)\b|^(?:urgent|immediate|elective) (?:surgery|referral)/i;
+const explicitInvestigationStem = /\b(?:which|what)\s+(?:(?:is|would|be|the|of|following|these|one|most|appropriate|best|initial|next|additional|diagnostic|screening)\s+)*(?:investigations?|tests?|imaging|stud(?:y|ies)|modalit(?:y|ies))\b/i;
 
 // Conservative checks reject recognizable conflicts; they are not a semantic or
 // medical correctness proof. The separate offline evaluation covers those limits.
@@ -122,7 +135,8 @@ export function alignmentIssue(question: QuestionDraft | RefinedQuestion, assign
     const actionOptions = options.filter((text) => treatmentOption.test(text) || /^(?:perform|order)\b/i.test(text));
     if (actionOptions.length >= 3) return "The options are management actions. Supply diagnoses or interpretations for the assigned task.";
   }
-  if (task === "diagnostic_investigation" && options.filter((text) => treatmentOption.test(text)).length >= 3) {
+  if (task === "diagnostic_investigation" && explicitInvestigationStem.test(question.stem) &&
+    options.filter((text) => treatmentOption.test(text.replace(/^schedule\s+/i, ""))).length >= 3) {
     return "Supply diagnostic investigations as options, not treatments.";
   }
   if (task === "ecg_interpretation" && !/ECG|EKG|electrocardio|QRS|PR interval|ST.segment/i.test(question.vignette)) return "Include an interpretable textual ECG description in the vignette.";

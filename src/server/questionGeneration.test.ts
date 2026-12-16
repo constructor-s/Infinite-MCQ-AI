@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { clinicalQuestionSchema, generateQuestionRequestSchema, generatedQuestionSchema, type ClinicalQuestion, type GenerateQuestionRequest, type GeneratedQuestion } from "../lib/contracts";
-import { PROMPT_VERSION } from "../lib/blueprint";
+import { blueprint, PROMPT_VERSION } from "../lib/blueprint";
 import { draftContent, finalContent } from "../test/questionContent";
 import { makeQuestion } from "../test/fixtures";
 import { generateQuestion, GenerationError, makePrompt, validateQuestionQuality as validateRoleQuestionQuality, GENERATION_DEADLINE_MS, REVIEW_DEADLINE_MS, type GenerationTrace } from "./questionGeneration";
@@ -97,6 +97,7 @@ describe("question generation safeguards", () => {
       expect(context.objective).toBe(customGoal.objective);
       expect(context.taskInstruction).toBe("");
       expect(context.careInstruction).toBe("");
+      expect(context).not.toHaveProperty("activityDefinition");
     }
     expect(JSON.parse(generateContent.mock.calls[0][0].contents).answerInstruction).toContain("weave exactly one brief, plausible detail into the vignette");
     expect(generateContent.mock.calls[1][0].config.systemInstruction).not.toContain("objective alignment");
@@ -120,6 +121,24 @@ describe("question generation safeguards", () => {
       undefined
     ]);
     expect(generateContent.mock.calls.map(([arg]) => arg.config.thinkingConfig.thinkingLevel)).toEqual(["LOW", "LOW", "LOW"]);
+  });
+
+  it("carries the official definitions and question-writing guidance through all preset generation stages", async () => {
+    const input = request();
+    reviewProvider([{ ...generated(), blueprint: input.blueprint, stem: "Which treatment is most appropriate?" }]);
+    await generateQuestion(input, "test-key");
+    const careInstruction = blueprint.careInstructions[input.blueprint.careDimension];
+    const [careDefinition, careGuidance] = careInstruction.split("\n\nQuestion-writing guidance\n");
+    expect(careDefinition).toMatch(/^Acute: brief episode of illness/);
+    expect(careGuidance).toContain("supply the timing or change that drives the decision");
+    for (const [arg] of generateContent.mock.calls) {
+      const prompt = JSON.parse(arg.contents);
+      const context = prompt.context ?? prompt;
+      expect(context.activityDefinition).toBe(blueprint.physicianActivityDefinitions[input.blueprint.physicianActivity]);
+      expect(context.activityInstruction).toContain("plan, organize or provide safe and effective care");
+      expect(context.optionInstruction).toContain("different kinds of actions");
+      expect(context.careInstruction).toBe(careInstruction);
+    }
   });
 
   it("sends the vignette, stem and labeled option text before the actual follow-up conversation", async () => {
@@ -175,7 +194,8 @@ describe("question generation safeguards", () => {
     expect(prompt.levelInstruction).toMatch(/graduating medical student entering supervised practice in Canada/);
     expect(prompt.levelInstruction).toMatch(/application of the supplied findings/);
     expect(prompt.levelInstruction).not.toMatch(/numeric|difficulty level/i);
-    expect(prompt.answerInstruction).toMatch(/exactly five homogeneous choices: one unambiguously best answer and four distractors/);
+    expect(prompt.answerInstruction).toMatch(/one unambiguously best answer and four distractors/);
+    expect(prompt.optionInstruction).toContain("different kinds of actions");
     expect(prompt.answerInstruction).toMatch(/at least one strong distractor/);
     expect(prompt.answerInstruction).toMatch(/specific finding, timing consideration, contraindication or decision priority supplied in the case/);
     expect(prompt.answerInstruction).toContain("weave exactly one brief, plausible detail into the vignette");
@@ -241,6 +261,42 @@ describe("question generation safeguards", () => {
     question.blueprint = { ...question.blueprint, physicianActivity: "professional_behaviours", cognitiveTask: "confidentiality" };
     question.options.forEach((o, index) => { o.text = ["Seek consent before releasing information", "Release the entire chart", "Contact the employer", "Contact the patient's family", "Make a public statement"][index]; });
     expect(() => validateQuestionQuality(question, [])).not.toThrow();
+  });
+
+  it("permits different actions for a general diagnostic next step but compares tests when explicitly asked", () => {
+    const tags = { ...request().blueprint, physicianActivity: "assessment_diagnosis", cognitiveTask: "diagnostic_investigation" } as const;
+    const draft = {
+      vignette: "A patient with a previously repaired abdominal aortic aneurysm reports bleeding and a new deep abdominal pain.",
+      stem: "What is the most appropriate next step?",
+      correctAnswer: "Obtain CT angiography",
+      distractors: ["Start a proton pump inhibitor", "Administer an antifibrinolytic", "Refer for elective surgery", "Repeat upper endoscopy"]
+    };
+    expect(alignmentIssue(draft, tags)).toBeUndefined();
+    expect(alignmentIssue({ ...draft, stem: "Which of the following is the best investigation?" }, tags)).toContain("diagnostic investigations");
+  });
+
+  it.each([
+    {
+      task: "physical_exam_interpretation", activity: "assessment_diagnosis",
+      vignette: "A patient has a bounding pulse and a wide pulse pressure.",
+      stem: "Which murmur would be expected on auscultation?",
+      options: ["Early diastolic decrescendo murmur", "Opening snap with diastolic rumble", "Holosystolic apical murmur", "Midsystolic click", "Continuous infraclavicular murmur"]
+    },
+    {
+      task: "follow_up_monitoring", activity: "management",
+      vignette: "A patient has a mildly elevated first blood pressure reading after hurrying to the clinic and has no symptoms.",
+      stem: "What is the most appropriate next step?",
+      options: ["Repeat the measurement after rest", "Begin antihypertensive medication", "Arrange an echocardiogram", "Order a renal artery ultrasound", "Refer to the emergency department"]
+    },
+    {
+      task: "difficult_news", activity: "communication",
+      vignette: "After a patient's partner dies, the patient asks for time alone and says they would like a friend nearby.",
+      stem: "What is the most appropriate next step?",
+      options: ["Offer to contact the friend with permission", "Begin discussing bereavement resources", "Ask the patient to call back tomorrow", "Schedule a family meeting", "Explain the administrative process"]
+    }
+  ] as const)("recognizes the expanded decision for $task", ({ task, activity, vignette, stem, options }) => {
+    const assignment = { ...request().blueprint, physicianActivity: activity, cognitiveTask: task };
+    expect(alignmentIssue({ vignette, stem, correctAnswer: options[0], distractors: options.slice(1) }, assignment)).toBeUndefined();
   });
 
   it("validates against trusted assignments and rejects multiline vignettes and unavailable ECGs", () => {

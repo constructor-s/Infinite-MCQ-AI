@@ -81,8 +81,8 @@ export function refinementPrompt(input: GenerateQuestionRequest, draft: Question
 }
 
 export function reviewContext(input: GenerateQuestionRequest) {
-  const { assignment, objective, taskInstruction, careInstruction } = JSON.parse(buildPrompt(input));
-  return { assignment, objective, taskInstruction, careInstruction };
+  const { assignment, objective, taskInstruction, careInstruction, activityDefinition, activityInstruction, optionInstruction } = JSON.parse(buildPrompt(input));
+  return { assignment, objective, taskInstruction, careInstruction, activityDefinition, activityInstruction, optionInstruction };
 }
 
 export function reviewFindings(question: QuestionDraft, clinical?: ClinicalReview) {
