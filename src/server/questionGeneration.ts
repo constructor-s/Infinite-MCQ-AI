@@ -6,6 +6,7 @@ import { sourceObjectivesById } from "./objectives.js";
 import { alignmentIssue, assignmentIsEligible, buildPrompt, SYSTEM_INSTRUCTION } from "./questionPrompts.js";
 import {
   generateQuestionRequestSchema,
+  generationCallsSchema,
   type ClinicalQuestion,
   type GenerateQuestionRequest,
   type GenerationStage,
@@ -91,7 +92,8 @@ const savedDraftFields = {
   blindOptions: z.array(z.string()).length(5),
   draftModel: z.string().min(1),
   candidateCalls: z.number().int().min(1).max(2),
-  calls: z.number().int().positive()
+  calls: z.number().int().positive(),
+  generationCalls: generationCallsSchema.optional()
 };
 
 export const generationStepSchema = z.discriminatedUnion("stage", [
@@ -130,6 +132,11 @@ async function runQuestionGeneration(rawInput: unknown, apiKey: string | undefin
   const startedAt = Date.now();
   const verboseLogging = ["verbose", "debug"].includes((process.env.QUESTION_GENERATION_LOG_LEVEL ?? "info").toLowerCase());
   let calls = resume?.calls ?? 0;
+  const generationCalls = [...(resume?.generationCalls ?? [])];
+  const debugText = (value: string) => {
+    const redacted = value.replaceAll(apiKey, "[REDACTED]");
+    return redacted.length > 24_000 ? `${redacted.slice(0, 24_000)}\n[Truncated]` : redacted;
+  };
   let feedback: unknown;
   let previousDraft: unknown;
   let lastError: GenerationError | undefined;
@@ -155,6 +162,10 @@ async function runQuestionGeneration(rawInput: unknown, apiKey: string | undefin
     const model = stage === "candidate" ? draftModel : supportModel;
     const thinkingLevel = GEMINI_THINKING_LEVEL;
     const callNumber = ++calls;
+    const debugCall = {
+      call: callNumber, stage, model, googleSearch: useSearch,
+      systemInstruction: debugText(instruction), prompt: debugText(contents)
+    };
     const callStarted = Date.now();
     const tools = stage === "clinical" ? clinicalTools(useSearch) : undefined;
     const requestPayload = {
@@ -184,6 +195,7 @@ async function runQuestionGeneration(rawInput: unknown, apiKey: string | undefin
           if (callSignal.aborted) abortListener();
         })
       ]);
+      generationCalls.push({ ...debugCall, response: debugText(response.text ?? "") });
       const nonTextParts = (response.candidates ?? []).flatMap((candidate, candidateIndex) =>
         (candidate.content?.parts ?? []).flatMap((part, partIndex) => {
           const { text: _text, ...partContent } = part;
@@ -203,6 +215,7 @@ async function runQuestionGeneration(rawInput: unknown, apiKey: string | undefin
       }
       return response;
     } catch (error) {
+      generationCalls.push({ ...debugCall, error: failureCode(error) });
       trace("call", round, {
         stage, call: callNumber, thinkingLevel, request: requestPayload, status: "error",
         durationMs: Date.now() - callStarted, code: failureCode(error), nonTextParts: []
@@ -299,7 +312,7 @@ async function runQuestionGeneration(rawInput: unknown, apiKey: string | undefin
     const original = resume?.draft ?? await initialDraft();
     signal.throwIfAborted();
     const blindOptions = resume?.blindOptions ?? shuffleValues([original.correctAnswer, ...original.distractors]);
-    const savedDraft = { draft: original, blindOptions, draftModel, candidateCalls };
+    const savedDraft = { draft: original, blindOptions, draftModel, candidateCalls, generationCalls };
     if (staged && !resume) return { stage: "clinical", ...savedDraft, calls };
 
     let clinical: ClinicalReview | undefined = resume?.stage === "refinement" ? resume.clinical : undefined;
@@ -380,7 +393,7 @@ async function runQuestionGeneration(rawInput: unknown, apiKey: string | undefin
       topicTitle, category: input.blueprint.discipline, model: draftModel,
       generatedAt: new Date().toISOString(), schemaVersion: 2, blueprintVersion: blueprint.version,
       curriculumVersion, crosswalkVersion, promptVersion: PROMPT_VERSION,
-      enablingObjectiveId: input.enablingObjectiveId, optionOrderVersion: 1
+      enablingObjectiveId: input.enablingObjectiveId, optionOrderVersion: 1, generationCalls
     };
   } catch (error) {
     if (signal.aborted) throw new GenerationError("GENERATION_TIMEOUT", "Question generation timed out", 504);

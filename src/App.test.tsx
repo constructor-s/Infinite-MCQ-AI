@@ -80,6 +80,21 @@ describe("question navigation", () => {
     vi.unstubAllGlobals();
   });
 
+  it("shows saved generation calls in the disclaimer footer", async () => {
+    const question = makeQuestion({ generationCalls: [{
+      call: 1, stage: "candidate", model: "test-model", googleSearch: false,
+      systemInstruction: "Write a question", prompt: "Use the assigned objective", response: "Draft response"
+    }] });
+    await enqueue(question);
+    render(<App />);
+    const footer = screen.getByRole("contentinfo");
+    const summary = await within(footer).findByText("LLM calls");
+    expect(summary.closest("details")).not.toHaveAttribute("open");
+    fireEvent.click(summary);
+    expect(summary.closest("details")).toHaveAttribute("open");
+    expect(within(footer).getByText(/Use the assigned objective/)).toBeVisible();
+  });
+
   it("feedback keyboard activation does not advance the question", async () => {
     const first = makeQuestion();
     const second = makeQuestion({ stem: "Which second treatment is most appropriate?" });

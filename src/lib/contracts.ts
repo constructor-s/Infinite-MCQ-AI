@@ -60,6 +60,17 @@ const questionMetadataSchema = z.object({
   optionOrderVersion: z.literal(1)
 });
 
+export const generationCallsSchema = z.array(z.object({
+  call: z.number().int().positive(),
+  stage: z.enum(["candidate", "clinical", "refinement"]),
+  model: z.string(),
+  googleSearch: z.boolean(),
+  systemInstruction: z.string(),
+  prompt: z.string(),
+  response: z.string().optional(),
+  error: z.string().optional()
+}));
+
 export const clinicalQuestionSchema = questionFieldsSchema.extend({
   ...questionMetadataSchema.shape,
   schemaVersion: z.literal(2),
@@ -69,7 +80,8 @@ export const clinicalQuestionSchema = questionFieldsSchema.extend({
   promptVersion: z.string().min(1),
   enablingObjectiveId: z.string(),
   // Local generation provenance; the generation HTTP response omits this field.
-  generationFocus: focusedStudySchema.optional()
+  generationFocus: focusedStudySchema.optional(),
+  generationCalls: generationCallsSchema.optional()
 }).superRefine(validateOptions).superRefine((question, ctx) => {
   if (question.blueprint.discipline === "custom" ? question.enablingObjectiveId !== "" : !question.enablingObjectiveId) {
     ctx.addIssue({ code: "custom", path: ["enablingObjectiveId"], message: "Invalid enabling objective for assignment" });

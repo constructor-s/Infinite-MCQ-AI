@@ -1,4 +1,4 @@
-import { DEFAULT_GEMINI_DRAFT_MODEL } from "../../../lib/contracts.js";
+import { clinicalQuestionSchema, DEFAULT_GEMINI_DRAFT_MODEL } from "../../../lib/contracts.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fetch as handler, generationErrorResponse, generationSuccessResponse } from "../../../../api/questions/generate.js";
 import { GenerationError } from "../../../server/questionGeneration.js";
@@ -106,7 +106,16 @@ describe("POST /api/questions/generate", () => {
     expect((await post(refinementRequest)).status).toBe(503);
     const final = await post(refinementRequest);
     expect(final.status).toBe(200);
-    expect(await final.json()).toMatchObject({ id: generationId, model: DEFAULT_GEMINI_DRAFT_MODEL, vignette: sample.vignette });
+    const question = clinicalQuestionSchema.parse(await final.json());
+    expect(question).toMatchObject({ id: generationId, model: DEFAULT_GEMINI_DRAFT_MODEL, vignette: sample.vignette });
+    expect(question.generationCalls).toEqual(["candidate", "clinical", "refinement"].map((stage, index) => {
+      const [request] = generateContent.mock.calls[index * 2 + 1];
+      return expect.objectContaining({
+        call: index + 1, stage, model: request.model,
+        prompt: request.contents, systemInstruction: request.config.systemInstruction,
+        response: JSON.stringify([draft, clinical, refined][index])
+      });
+    }));
     expect(generateContent.mock.calls[4][0].contents).toBe(generateContent.mock.calls[5][0].contents);
     expect(generateContent.mock.calls.map(([arg]) => [arg.model, arg.config.thinkingConfig.thinkingLevel])).toEqual([
       [DEFAULT_GEMINI_DRAFT_MODEL, "LOW"], [DEFAULT_GEMINI_DRAFT_MODEL, "LOW"], ...Array(4).fill(["gemini-3.5-flash-lite", "LOW"])

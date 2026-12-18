@@ -343,7 +343,22 @@ export default function App() {
         </main>
       )}
 
-      <footer>AI-generated educational material may contain errors. Verify clinical guidance.</footer>
+      <footer>
+        AI-generated educational material may contain errors. Verify clinical guidance.
+        {!!question?.generationCalls?.length && (
+          <details key={question.id} className="generation-debug">
+            <summary>LLM calls</summary>
+            {question.generationCalls.map((call) => (
+              <pre key={call.call}>{[
+                `Call ${call.call} · ${call.stage} · ${call.model}${call.googleSearch ? " · Google Search" : ""}`,
+                `System instruction\n${call.systemInstruction}`,
+                `Prompt\n${call.prompt}`,
+                call.error ? `Error\n${call.error}` : `Response\n${call.response ?? ""}`
+              ].join("\n\n")}</pre>
+            ))}
+          </details>
+        )}
+      </footer>
       <SettingsDialog
         {...progress}
         offline={!online}
