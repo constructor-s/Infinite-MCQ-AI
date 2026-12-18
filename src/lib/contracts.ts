@@ -77,12 +77,12 @@ export const clinicalQuestionSchema = questionFieldsSchema.extend({
 });
 export type ClinicalQuestion = z.infer<typeof clinicalQuestionSchema>;
 
-export const DEFAULT_GEMINI_DRAFT_MODEL = "gemini-4-hydrogen";
+export const DEFAULT_GEMINI_DRAFT_MODEL = "gemini-helium";
 export const DEFAULT_GEMINI_SUPPORT_MODEL = "gemini-3.5-flash-lite";
 export type ModelTier = "draft" | "support";
 
 // Older app versions and evaluation fixtures still send a model field.
-const legacyModelSchema = z.enum([DEFAULT_GEMINI_DRAFT_MODEL, DEFAULT_GEMINI_SUPPORT_MODEL]).optional();
+const legacyModelSchema = z.enum(["gemini-4-hydrogen", DEFAULT_GEMINI_DRAFT_MODEL, DEFAULT_GEMINI_SUPPORT_MODEL]).optional();
 
 export const generateQuestionRequestSchema = z.object({
   topicId: z.string().min(3),

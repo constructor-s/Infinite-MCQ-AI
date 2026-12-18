@@ -13,7 +13,7 @@ export async function fetch(request: Request): Promise<Response> {
   const draft = geminiModel("draft");
   const support = geminiModel("support");
   const options: Omit<ModelOption, "available">[] = [
-    { tier: "draft", id: draft, label: draft === DEFAULT_GEMINI_DRAFT_MODEL ? "Gemini 4 Hydrogen" : draft, description: "Initial drafts" },
+    { tier: "draft", id: draft, label: draft === DEFAULT_GEMINI_DRAFT_MODEL ? "Gemini Helium" : draft, description: "Initial drafts" },
     { tier: "support", id: support, label: support === DEFAULT_GEMINI_SUPPORT_MODEL ? "Gemini 3.5 Flash-Lite" : support,
       description: "Review, refinement, follow-ups, and custom goals" }
   ];

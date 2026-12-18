@@ -5,7 +5,7 @@ IWorld is a local-first MCCQE clinical reasoning PWA. It generates one question 
 ## Local setup
 
 1. Install Node.js 22 or newer and run `npm install`.
-2. Copy `.env.example` to `.env.local` and set a Google AI Studio `GEMINI_API_KEY` with access to Gemini 4 Hydrogen and Gemini 3.5 Flash-Lite.
+2. Copy `.env.example` to `.env.local` and set a Google AI Studio `GEMINI_API_KEY` with access to Gemini Helium and Gemini 3.5 Flash-Lite.
 3. Run `npm run dev`. Vite binds to all network interfaces; open the printed **Network** URL on a phone connected to the same LAN.
 
 If the phone shows a cached page but generation cannot connect, confirm the terminal still shows the dev server running, reload the Network URL, and ensure the operating-system firewall permits incoming Node.js connections.
@@ -24,7 +24,7 @@ The server validates the assignment against `curriculum/crosswalk.json` and gene
 
 The workflow is **initial draft → clinical review → final refinement → deliver**. Three model calls are normal. An invalid initial draft can receive one structural repair before review. Clinical review can use Python and Google Search.
 
-`GEMINI_DRAFT_MODEL` defaults to Gemini 4 Hydrogen (`gemini-4-hydrogen`) for initial drafts and structural repair. `GEMINI_SUPPORT_MODEL` defaults to Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`) for clinical review, final refinement, custom-goal expansion, follow-ups, and evaluation checks. Set either override on the server. Every call uses `LOW` thinking. Saved questions record the draft model, and call logs record the model used for each stage.
+`GEMINI_DRAFT_MODEL` defaults to Gemini Helium (`gemini-helium`) for initial drafts and structural repair. `GEMINI_SUPPORT_MODEL` defaults to Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`) for clinical review, final refinement, custom-goal expansion, follow-ups, and evaluation checks. Set either override on the server. Every call uses `LOW` thinking. Saved questions record the draft model, and call logs record the model used for each stage.
 
 The final editor receives the actual draft, assignment/objective, clinical findings, structured calculation when present, advisories and review-failure diagnostics. It evaluates feedback on its merits, prioritizing clinical consistency, one defensible answer, plausible distractors and absence of wording/hint giveaways. It can make targeted improvements or preserve the draft when changes are unsupported or unnecessary. Material giveaways receive an `answer_giveaway` correction. Ordinary length variation and a clear answer with plausible alternatives remain acceptable.
 

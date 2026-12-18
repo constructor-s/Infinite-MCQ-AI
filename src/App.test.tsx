@@ -1,3 +1,4 @@
+import { DEFAULT_GEMINI_DRAFT_MODEL } from "./lib/contracts";
 import { StrictMode } from "react";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -541,7 +542,7 @@ describe("question navigation", () => {
     const question = makeQuestion({ model: "gemini-3.5-flash-lite" });
     const saved = await complete(question);
     vi.mocked(fetchModels).mockResolvedValueOnce({ models: [
-      { tier: "draft", id: "gemini-4-hydrogen", label: "Gemini 4 Hydrogen", description: "Initial drafts", available: true },
+      { tier: "draft", id: DEFAULT_GEMINI_DRAFT_MODEL, label: "Gemini Helium", description: "Initial drafts", available: true },
       { tier: "support", id: "gemini-3.5-flash-lite", label: "Gemini 3.5 Flash-Lite", description: "Review and follow-ups", available: false }
     ] });
     await studyRepository.setSetting("selectedModel", "gemini-3.8-flash");
@@ -549,7 +550,7 @@ describe("question navigation", () => {
     render(<App />);
     const input = await screen.findByRole("textbox", { name: "Ask about this question" });
     fireEvent.click(screen.getByRole("button", { name: "Open settings" }));
-    expect(await screen.findByText("Gemini 4 Hydrogen")).toBeInTheDocument();
+    expect(await screen.findByText("Gemini Helium")).toBeInTheDocument();
     expect(screen.getByText("Gemini 3.5 Flash-Lite").parentElement).toHaveTextContent("Unavailable for this API key");
     expect(screen.queryByRole("radio", { name: /Gemini/ })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Close settings" }));

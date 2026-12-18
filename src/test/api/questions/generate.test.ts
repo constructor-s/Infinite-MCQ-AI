@@ -1,3 +1,4 @@
+import { DEFAULT_GEMINI_DRAFT_MODEL } from "../../../lib/contracts.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fetch as handler, generationErrorResponse, generationSuccessResponse } from "../../../../api/questions/generate.js";
 import { GenerationError } from "../../../server/questionGeneration.js";
@@ -105,10 +106,10 @@ describe("POST /api/questions/generate", () => {
     expect((await post(refinementRequest)).status).toBe(503);
     const final = await post(refinementRequest);
     expect(final.status).toBe(200);
-    expect(await final.json()).toMatchObject({ id: generationId, model: "gemini-4-hydrogen", vignette: sample.vignette });
+    expect(await final.json()).toMatchObject({ id: generationId, model: DEFAULT_GEMINI_DRAFT_MODEL, vignette: sample.vignette });
     expect(generateContent.mock.calls[4][0].contents).toBe(generateContent.mock.calls[5][0].contents);
     expect(generateContent.mock.calls.map(([arg]) => [arg.model, arg.config.thinkingConfig.thinkingLevel])).toEqual([
-      ["gemini-4-hydrogen", "LOW"], ["gemini-4-hydrogen", "LOW"], ...Array(4).fill(["gemini-3.5-flash-lite", "LOW"])
+      [DEFAULT_GEMINI_DRAFT_MODEL, "LOW"], [DEFAULT_GEMINI_DRAFT_MODEL, "LOW"], ...Array(4).fill(["gemini-3.5-flash-lite", "LOW"])
     ]);
   });
 

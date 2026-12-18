@@ -1,3 +1,4 @@
+import { DEFAULT_GEMINI_DRAFT_MODEL } from "../../lib/contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fetch as handler } from "../../../api/models.js";
 
@@ -27,17 +28,17 @@ describe("GET /api/models", () => {
     await expect(response.json()).resolves.toMatchObject({ error: { code: "MISSING_API_KEY" } });
   });
 
-  it.each([true, false])("lists both tiers when Hydrogen availability is %s", async (available) => {
+  it.each([true, false])("lists both tiers when Helium availability is %s", async (available) => {
     process.env.GEMINI_API_KEY = "test-key";
     list.mockResolvedValue([
       { name: "models/gemini-3.5-flash-lite" },
       { name: "models/gemini-3.8-flash" },
-      ...(available ? [{ name: "models/gemini-4-hydrogen" }] : [])
+      ...(available ? [{ name: `models/${DEFAULT_GEMINI_DRAFT_MODEL}` }] : [])
     ]);
     const response = await handler(new Request("http://localhost/api/models"));
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({
-      models: [expect.objectContaining({ id: "gemini-4-hydrogen", tier: "draft", available }),
+      models: [expect.objectContaining({ id: DEFAULT_GEMINI_DRAFT_MODEL, tier: "draft", available }),
         expect.objectContaining({ id: "gemini-3.5-flash-lite", tier: "support", available: true })]
     });
   });

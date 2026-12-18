@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { clinicalQuestionSchema, generateQuestionRequestSchema, generatedQuestionSchema, type ClinicalQuestion, type GenerateQuestionRequest, type GeneratedQuestion } from "../lib/contracts";
+import { DEFAULT_GEMINI_DRAFT_MODEL, clinicalQuestionSchema, generateQuestionRequestSchema, generatedQuestionSchema, type ClinicalQuestion, type GenerateQuestionRequest, type GeneratedQuestion } from "../lib/contracts";
 import { blueprint, PROMPT_VERSION } from "../lib/blueprint";
 import { draftContent, finalContent } from "../test/questionContent";
 import { makeQuestion } from "../test/fixtures";
@@ -112,9 +112,9 @@ describe("question generation safeguards", () => {
     reviewProvider([{ ...generated(), blueprint: input.blueprint, stem: "Which treatment is most appropriate?" }]);
     const result = await generateQuestion(input, "test-key");
     expect(generateContent).toHaveBeenCalledTimes(3);
-    expect(generateContent.mock.calls.map(([arg]) => arg.model)).toEqual(["gemini-4-hydrogen", "gemini-3.5-flash-lite", "gemini-3.5-flash-lite"]);
+    expect(generateContent.mock.calls.map(([arg]) => arg.model)).toEqual([DEFAULT_GEMINI_DRAFT_MODEL, "gemini-3.5-flash-lite", "gemini-3.5-flash-lite"]);
     expect(generateContent.mock.calls.map(([arg]) => arg.config.thinkingConfig.thinkingLevel)).toEqual(["LOW", "LOW", "LOW"]);
-    expect(result.model).toBe("gemini-4-hydrogen");
+    expect(result.model).toBe(DEFAULT_GEMINI_DRAFT_MODEL);
     expect(generateContent.mock.calls.map(([arg]) => arg.config.tools)).toEqual([
       undefined,
       [{ googleSearch: {} }, { codeExecution: {} }],
@@ -349,7 +349,7 @@ describe("question generation safeguards", () => {
     const result = await generateQuestion(input, "test-key");
     expect(result.blueprint).toEqual(input.blueprint);
     expect(generateContent).toHaveBeenCalledTimes(4);
-    expect(generateContent.mock.calls.map(([arg]) => arg.model)).toEqual(["gemini-4-hydrogen", "gemini-4-hydrogen", "gemini-3.5-flash-lite", "gemini-3.5-flash-lite"]);
+    expect(generateContent.mock.calls.map(([arg]) => arg.model)).toEqual([DEFAULT_GEMINI_DRAFT_MODEL, DEFAULT_GEMINI_DRAFT_MODEL, "gemini-3.5-flash-lite", "gemini-3.5-flash-lite"]);
     expect(generateContent.mock.calls.map(([arg]) => arg.config.thinkingConfig.thinkingLevel)).toEqual(["LOW", "LOW", "LOW", "LOW"]);
     const second = JSON.parse(generateContent.mock.calls[1][0].contents);
     expect(second.correctionRequired.structuralErrors).toMatch(/distractors/);
@@ -932,7 +932,7 @@ describe("question generation safeguards", () => {
       return JSON.parse(String(line).slice("[question-generation:verbose] ".length));
     });
     const rows = allRows.filter((row) => row.event === "call_result");
-    expect(rows.map((row) => row.model)).toEqual(["gemini-4-hydrogen", "gemini-3.5-flash-lite", "gemini-3.5-flash-lite"]);
+    expect(rows.map((row) => row.model)).toEqual([DEFAULT_GEMINI_DRAFT_MODEL, "gemini-3.5-flash-lite", "gemini-3.5-flash-lite"]);
     expect(rows.map((row) => row.thinkingLevel)).toEqual(["LOW", "LOW", "LOW"]);
     const calls = events.filter((event) => event.stage === "call");
     for (const [index, stage] of ["candidate", "clinical", "refinement"].entries()) {
@@ -1025,7 +1025,7 @@ describe("question generation safeguards", () => {
     expect(call.data).toMatchObject({
       stage: "candidate", call: 1, status: "error",
       request: {
-        model: "gemini-4-hydrogen",
+        model: DEFAULT_GEMINI_DRAFT_MODEL,
         contents: expect.any(String),
         config: {
           systemInstruction: expect.any(String),
