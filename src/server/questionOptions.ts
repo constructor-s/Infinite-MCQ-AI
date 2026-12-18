@@ -10,9 +10,10 @@ export function optionLengthMetrics(question: Pick<QuestionDraft, "correctAnswer
   const distractors = question.distractors.map((text) => ({ text, words: words(text) }));
   const lengths = distractors.map(({ words }) => words).sort((a, b) => a - b);
   const distractorMedianWords = (lengths[1] + lengths[2]) / 2;
+  const maximumKeyWords = Math.floor(Math.max(5, distractorMedianWords + 2, distractorMedianWords * 115 / 100));
   return { correctWords, distractors, distractorMedianWords,
-    maximumKeyWords: Math.max(5, Math.floor(distractorMedianWords * 11 / 10)),
-    exceedsLimit: correctWords > 5 && correctWords * 10 > distractorMedianWords * 11 };
+    maximumKeyWords,
+    exceedsLimit: correctWords > maximumKeyWords };
 }
 
 export function optionLengthIssue(question: Pick<QuestionDraft, "correctAnswer" | "distractors">): string | undefined {

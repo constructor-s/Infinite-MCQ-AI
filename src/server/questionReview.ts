@@ -91,7 +91,7 @@ export function reviewFindings(question: QuestionDraft, clinical?: ClinicalRevie
   ];
   const lengthIssue = optionLengthIssue(question);
   if (lengthIssue) corrections.push({ kind: "answer_giveaway", evidence: lengthIssue,
-    correction: "Rewrite comparable near-miss distractors and their teaching to meet the 10% median word-count limit; shorten the key if useful, without filler.", reviewer: "construction" });
+    correction: "Rewrite comparable near-miss distractors and their teaching to meet the supplied word-count limit; shorten the key if useful, without filler.", reviewer: "construction" });
   const advisories = [...(clinical?.advisories ?? [])];
   if (clinical?.choiceStatus === "matched" && clinical.answerText !== question.correctAnswer) {
     advisories.push("Compare the blind reviewer's preferred option with the intended answer against the supplied case facts; clarify only a concrete deciding issue. Disagreement or uncertainty alone does not establish a defect.");

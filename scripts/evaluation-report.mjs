@@ -36,7 +36,7 @@ export function summarizeResults(results) {
     const middle = Math.floor(distractors.length / 2);
     const distractorMedianWords = distractors.length % 2 ? distractors[middle] : (distractors[middle - 1] + distractors[middle]) / 2;
     return { id: r.id, uniquelyLongestKey: longest.length === 1 && longest[0].id === r.body.correctOptionId,
-      correctWords, distractorMedianWords, exceedsLengthLimit: correctWords > 5 && correctWords * 10 > distractorMedianWords * 11 };
+      correctWords, distractorMedianWords, exceedsLengthLimit: correctWords > Math.floor(Math.max(5, distractorMedianWords + 2, distractorMedianWords * 115 / 100)) };
   });
   return {
     attempted: results.length, accepted: accepted.length, failed: results.length - accepted.length,
@@ -46,6 +46,6 @@ export function summarizeResults(results) {
     refinementSummaries, refinementChanges,
     timings: results.map((result) => ({ id: result.id, durationMs: result.durationMs,
       calls: (result.trace ?? []).filter((event) => event.stage === "call").map((event) => event.data) })),
-    correctionRequests, deliveryOutcomes, reviewIncompleteItems, advisoryItems, reviewFailures, lengthSignals, note: "Keys over five words must be at most 110% of the distractor median; production enforces this after refinement. Uniquely-longest and options-only signals remain diagnostic."
+    correctionRequests, deliveryOutcomes, reviewIncompleteItems, advisoryItems, reviewFailures, lengthSignals, note: "Keys over five words may exceed the distractor median by up to two words or 15%, whichever is greater; production enforces this after refinement. Uniquely-longest and options-only signals remain diagnostic."
   };
 }

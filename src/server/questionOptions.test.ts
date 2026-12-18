@@ -20,15 +20,18 @@ describe("option length and lean/final schemas", () => {
   it("flags the supplied failure even without either reviewer", () => {
     const question = draftContent(generatedQuestionSchema.parse(regression.question));
     expect(optionLengthIssue(question)).toContain("23 words; the distractor median is 18");
-    expect(optionLengthMetrics(question)).toMatchObject({ correctWords: 23, distractorMedianWords: 18, maximumKeyWords: 19, exceedsLimit: true,
+    expect(optionLengthMetrics(question)).toMatchObject({ correctWords: 23, distractorMedianWords: 18, maximumKeyWords: 20, exceedsLimit: true,
       distractors: [18, 14, 19, 18].map((words, index) => ({ text: question.distractors[index], words })) });
     expect(reviewFindings(question)).toMatchObject({ hasLengthGiveaway: true, hasCorrectnessDefect: false,
       corrections: [expect.objectContaining({ kind: "answer_giveaway", reviewer: "construction" })] });
   });
 
-  it("uses the four distractors' median and accepts exactly 10%", () => {
-    expect(optionLengthIssue(withLengths(11, [2, 9, 11, 30]))).toBeUndefined();
-    expect(optionLengthIssue(withLengths(12, [2, 9, 11, 30]))).toContain("at most 11 words");
+  it("allows two extra words or 15% above the median, whichever is greater", () => {
+    expect(optionLengthIssue(withLengths(12, [2, 9, 11, 30]))).toBeUndefined();
+    expect(optionLengthIssue(withLengths(13, [2, 9, 11, 30]))).toContain("at most 12 words");
+    expect(optionLengthIssue(withLengths(7, [6, 6, 6, 6]))).toBeUndefined();
+    expect(optionLengthIssue(withLengths(23, [20, 20, 20, 20]))).toBeUndefined();
+    expect(optionLengthIssue(withLengths(24, [20, 20, 20, 20]))).toContain("at most 23 words");
     expect(optionLengthIssue(withLengths(6, [5, 5, 6, 20]))).toBeUndefined();
   });
 

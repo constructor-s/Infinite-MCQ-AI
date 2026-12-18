@@ -43,8 +43,8 @@ describe('offline evaluation reports', () => {
     const words = (count) => Array(count).fill('word').join(' ');
     const row = { ...item, body: { ...item.body, options: [11, 2, 9, 11, 30].map((count, i) => ({ id: 'ABCDE'[i], text: words(count) })) } };
     expect(summarizeResults([row]).lengthSignals[0]).toMatchObject({ correctWords: 11, distractorMedianWords: 10, exceedsLengthLimit: false });
-    row.body.options[0].text = words(12);
-    expect(summarizeResults([row]).lengthSignals[0]).toMatchObject({ correctWords: 12, distractorMedianWords: 10, exceedsLengthLimit: true, uniquelyLongestKey: false });
+    row.body.options[0].text = words(13);
+    expect(summarizeResults([row]).lengthSignals[0]).toMatchObject({ correctWords: 13, distractorMedianWords: 10, exceedsLengthLimit: true, uniquelyLongestKey: false });
   });
 
   it('does not count a preserved refinement or a failed refinement as changed content', () => {
