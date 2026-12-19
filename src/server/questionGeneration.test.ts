@@ -50,17 +50,22 @@ function validateQuestionQuality(question: GeneratedQuestion, avoid: string[], a
   return issues;
 }
 
+function expectDraft(contents: string, candidate: GeneratedQuestion) {
+  const draft = draftContent(candidate);
+  expect(contents).toContain(`## Draft\nVignette: ${draft.vignette}\nStem: ${draft.stem}\nCorrect answer: ${draft.correctAnswer}\nDistractors:\n- ${draft.distractors.join("\n- ")}`);
+}
+
 function reviewProvider(candidates: GeneratedQuestion[], options: ReviewOptions = {}) {
   let round = 0;
   generateContent.mockImplementation(async (arg) => {
-    const prompt = JSON.parse(arg.contents);
-    if (prompt.draft && prompt.reviewFeedback) {
+    const prompt = arg.contents;
+    if (prompt.includes("## Draft")) {
       if (options.revisionError) throw options.revisionError;
       if (options.malformedRefinement) return { text: "PRIVATE_MODEL_CONTENT_test-key" };
       if (options.rawRefined !== undefined) return { text: JSON.stringify(options.rawRefined) };
       return { text: JSON.stringify(finalContent(options.refined ?? candidates[Math.min(round, candidates.length - 1)])) };
     }
-    if (!prompt.question) {
+    if (!prompt.includes("## Question")) {
       round += 1;
       return { text: JSON.stringify(draftContent(candidates[Math.min(round - 1, candidates.length - 1)])) };
     }
@@ -69,7 +74,7 @@ function reviewProvider(candidates: GeneratedQuestion[], options: ReviewOptions 
     if (override === "malformed") return { text: "{}" };
     const candidate = candidates[Math.min(round - 1, candidates.length - 1)];
     const answerText = candidate.options.find((o) => o.id === candidate.correctOptionId)!.text;
-    const alternativeText = prompt.question.options.find((text: string) => text !== answerText);
+    const alternativeText = prompt.split("Options:\n- ")[1].split("\n- ").find((text: string) => text !== answerText);
     const independentlySolvedAnswer = options.disagree ? alternativeText : answerText;
     return {
       text: JSON.stringify({ independentAnswerText: independentlySolvedAnswer, choiceStatus: "matched",
@@ -91,18 +96,13 @@ describe("question generation safeguards", () => {
     const result = await generateQuestion(input, "test-key");
     expect(result).toMatchObject({ topicId: input.topicId, topicTitle: customGoal.originalGoal,
       category: "custom", enablingObjectiveId: "", blueprint: input.blueprint });
-    for (const [arg] of generateContent.mock.calls) {
-      const prompt = JSON.parse(arg.contents);
-      const context = prompt.context ?? prompt;
-      expect(context.objective).toBe(customGoal.objective);
-      expect(context.taskInstruction).toBe("");
-      expect(context.careInstruction).toBe("");
-      expect(context).not.toHaveProperty("activityDefinition");
+    for (const [arg] of generateContent.mock.calls.slice(1)) {
+      expect(arg.contents.split("\n\n")[0]).toBe(`## Assignment\nObjective: ${customGoal.objective}`);
     }
-    expect(JSON.parse(generateContent.mock.calls[0][0].contents).answerInstruction).toContain("weave exactly one brief, plausible detail into the vignette");
+    expect(generateContent.mock.calls[0][0].contents).toBe(`Objective: ${customGoal.objective}`);
     expect(generateContent.mock.calls[1][0].config.systemInstruction).not.toContain("objective alignment");
-    expect(generateContent.mock.calls[1][0].config.systemInstruction).toContain("Check whether one brief vignette detail makes a competing option initially tempting");
-    expect(generateContent.mock.calls[2][0].config.systemInstruction).toContain("check the final vignette and choices for exactly one brief, plausible detail");
+    expect(generateContent.mock.calls[1][0].config.systemInstruction).toContain("exactly one brief tempting detail");
+    expect(generateContent.mock.calls[2][0].config.systemInstruction).toContain("exactly one brief, natural detail");
     await expect(generateQuestion({ ...input, customGoal: undefined }, "test-key")).rejects.toThrow(/eligible/);
     await expect(generateQuestion({ ...input, topicId: "custom:another" }, "test-key")).rejects.toThrow(/eligible/);
   });
@@ -118,25 +118,18 @@ describe("question generation safeguards", () => {
     expect(generateContent.mock.calls.map(([arg]) => arg.config.tools)).toEqual([
       undefined,
       [{ googleSearch: {} }, { codeExecution: {} }],
-      undefined
+      [{ googleSearch: {} }]
     ]);
   });
 
-  it("carries the official definitions and question-writing guidance through all preset generation stages", async () => {
-    const input = request();
+  it("shares the same concise assignment across all stages without exposing signatures", async () => {
+    const input = { ...request(), avoidSignatures: ["SIG_opaque"] };
     reviewProvider([{ ...generated(), blueprint: input.blueprint, stem: "Which treatment is most appropriate?" }]);
     await generateQuestion(input, "test-key");
-    const careInstruction = blueprint.careInstructions[input.blueprint.careDimension];
-    const [careDefinition, careGuidance] = careInstruction.split("\n\nQuestion-writing guidance\n");
-    expect(careDefinition).toMatch(/^Acute: brief episode of illness/);
-    expect(careGuidance).toContain("supply the timing or change that drives the decision");
-    for (const [arg] of generateContent.mock.calls) {
-      const prompt = JSON.parse(arg.contents);
-      const context = prompt.context ?? prompt;
-      expect(context.activityDefinition).toBe(blueprint.physicianActivityDefinitions[input.blueprint.physicianActivity]);
-      expect(context.activityInstruction).toContain("plan, organize or provide safe and effective care");
-      expect(context.optionInstruction).toContain("different kinds of actions");
-      expect(context.careInstruction).toBe(careInstruction);
+    for (const [arg] of generateContent.mock.calls.slice(1)) {
+      expect(arg.contents).toMatch(/^## Assignment/);
+      expect(arg.contents).toContain(`## Assignment\n${makePrompt(input)}\n\n`);
+      expect(arg.contents).not.toMatch(/SIG_opaque|activityDefinition|mccObjectiveIds|avoidScenarios|enabling-/);
     }
   });
 
@@ -167,11 +160,17 @@ describe("question generation safeguards", () => {
   it("grounds the prompt in the exact eligible task and enabling objective", () => {
     const entry = eligibility.find((e) => e.objectiveId === "14" && e.physicianActivity === "management")!;
     const input = { topicId: "mcc.14", blueprint: { discipline: entry.discipline, physicianActivity: entry.physicianActivity, careDimension: entry.careDimension, cognitiveTask: entry.cognitiveTasks[0], mccObjectiveIds: ["14"] }, enablingObjectiveId: entry.enablingObjectiveId, model: "gemini-4-hydrogen" as const, avoidSignatures: [] };
-    const prompt = JSON.parse(makePrompt(input));
-    expect(prompt.assignment).toEqual(input.blueprint);
-    expect(prompt.objective.enablingObjective).toEqual(sourceObjectivesById.get("14")!.enablingObjectives.find((e) => e.id === input.enablingObjectiveId));
-    expect(prompt).not.toHaveProperty("originalStyleExample");
-    expect(prompt.formatInstruction).toMatch(/schema/);
+    const prompt = makePrompt({ ...input, avoidSignatures: ["SIG_123"] });
+    const objective = sourceObjectivesById.get("14")!;
+    const enabling = objective.enablingObjectives.find((e) => e.id === input.enablingObjectiveId)!;
+    expect(prompt.split("\n")).toEqual([
+      `Objective: ${objective.title}`,
+      `Enabling objective: ${enabling.text}`,
+      `Task: ${blueprint.cognitiveTasks[input.blueprint.cognitiveTask].instruction}`,
+      expect.stringMatching(/^Discipline: .+/),
+      expect.stringMatching(/^Dimension of care: .+/)
+    ]);
+    expect(prompt).not.toMatch(/SIG_|avoidScenarios|enabling-|blueprint|formatInstruction/);
     expect(() => makePrompt({ ...input, blueprint: { ...input.blueprint, mccObjectiveIds: ["not-an-objective"] } })).toThrow(/eligible/i);
   });
 
@@ -179,8 +178,8 @@ describe("question generation safeguards", () => {
     const input = request();
     reviewProvider([{ ...generated(), blueprint: input.blueprint, stem: "Which treatment is most appropriate?" }]);
     const result = await generateQuestion(input, "test-key");
-    const prompt = JSON.parse(generateContent.mock.calls[0][0].contents);
-    expect(prompt).not.toHaveProperty("difficulty");
+    const { contents, config } = generateContent.mock.calls[0][0];
+    expect(contents).not.toMatch(/difficulty|answerInstruction|vignetteSignature/);
     expect(result).not.toHaveProperty("difficulty");
     expect(generateContent.mock.calls[0][0].config.responseJsonSchema.properties).not.toHaveProperty("difficulty");
     expect(generateContent.mock.calls[0][0].config.responseJsonSchema.properties).not.toHaveProperty("blueprint");
@@ -189,22 +188,12 @@ describe("question generation safeguards", () => {
     expect(Object.keys(generateContent.mock.calls[0][0].config.responseJsonSchema.properties).sort()).toEqual(["correctAnswer", "distractors", "stem", "vignette"]);
     expect(generateContent.mock.calls[0][0].config.responseJsonSchema.properties.distractors.items.type).toBe("string");
     expect(generateContent.mock.calls.map(([arg]) => arg.config.thinkingConfig.thinkingLevel)).toEqual(["LOW", "LOW", "LOW"]);
-    expect(prompt.objective).not.toHaveProperty("content");
-    expect(prompt.levelInstruction).toMatch(/graduating medical student entering supervised practice in Canada/);
-    expect(prompt.levelInstruction).toMatch(/application of the supplied findings/);
-    expect(prompt.levelInstruction).not.toMatch(/numeric|difficulty level/i);
-    expect(prompt.answerInstruction).toMatch(/one unambiguously best answer and four distractors/);
-    expect(prompt.optionInstruction).toContain("different kinds of actions");
-    expect(prompt.answerInstruction).toMatch(/at least one strong distractor/);
-    expect(prompt.answerInstruction).toMatch(/specific finding, timing consideration, contraindication or decision priority supplied in the case/);
-    expect(prompt.answerInstruction).toContain("weave exactly one brief, plausible detail into the vignette");
-    expect(prompt.answerInstruction).toContain("If the detail is omitted, the remaining facts must still justify the same single best answer");
-    expect(generateContent.mock.calls[0][0].config.systemInstruction).not.toContain("Include only relevant history");
-    expect(JSON.stringify(prompt)).not.toMatch(/shortExplanation|highYieldPearl|vignetteSignature|misconception hint|110%/);
-    expect(prompt.answerInstruction).toContain("application measures lengths separately");
-    expect(prompt.answerInstruction).toContain("one specific mistaken fact");
-    expect(prompt.qualityInstruction).toMatch(/If both remain defensible, revise the case, stem or options/);
-    expect(prompt.qualityInstruction).toMatch(/Do not create difficulty by omitting necessary information/);
+    expect(config.responseMimeType).toBe("application/json");
+    expect(config.systemInstruction).toContain("graduating medical student entering supervised practice");
+    expect(config.systemInstruction).toContain("one unambiguously best answer and four plausible distractors");
+    expect(config.systemInstruction).toContain("exactly one brief, plausible detail");
+    expect(config.systemInstruction).toContain("removing it must leave the same best answer");
+    expect(config.systemInstruction).toContain("closest competitor");
     expect(result.promptVersion).toBe(PROMPT_VERSION);
     const core = readQuestionDraft(questionDraftSchema.parse(draftContent(result)));
     expect(core.distractors.every((option) => typeof option === "string")).toBe(true);
@@ -351,10 +340,12 @@ describe("question generation safeguards", () => {
     expect(generateContent).toHaveBeenCalledTimes(4);
     expect(generateContent.mock.calls.map(([arg]) => arg.model)).toEqual([DEFAULT_GEMINI_DRAFT_MODEL, DEFAULT_GEMINI_DRAFT_MODEL, "gemini-3.5-flash-lite", "gemini-3.5-flash-lite"]);
     expect(generateContent.mock.calls.map(([arg]) => arg.config.thinkingConfig.thinkingLevel)).toEqual(["LOW", "LOW", "LOW", "LOW"]);
-    const second = JSON.parse(generateContent.mock.calls[1][0].contents);
+    const retry = generateContent.mock.calls[1][0];
+    expect(retry.contents).toContain(generateContent.mock.calls[0][0].contents);
+    const second = JSON.parse(retry.contents.split("\n").at(-1));
     expect(second.correctionRequired.structuralErrors).toMatch(/distractors/);
     expect(second.previousDraft).not.toHaveProperty("blueprint");
-    expect(second.answerInstruction).toContain("weave exactly one brief, plausible detail into the vignette");
+    expect(retry.config.systemInstruction).toBe(generateContent.mock.calls[0][0].config.systemInstruction);
   });
 
   it("uses three calls for valid output and at most two candidates for structural errors", async () => {
@@ -369,7 +360,7 @@ describe("question generation safeguards", () => {
     expect(generateContent).toHaveBeenCalledTimes(2);
   });
 
-  it("keeps the blind reviewer free of keys and teaching, and grounds only that reviewer", async () => {
+  it("keeps the blind reviewer free of keys and teaching, and reserves code execution for that reviewer", async () => {
     const input = request();
     const candidate = { ...generated(), blueprint: input.blueprint, stem: "Which treatment is most appropriate?" };
     const grounding = { webSearchQueries: ["optional clinical reference"], groundingChunks: [{ web: { uri: "https://example.org/reference" } }] };
@@ -377,19 +368,20 @@ describe("question generation safeguards", () => {
     vi.spyOn(Math, "random").mockReturnValue(0);
     const events: { stage: string; data: unknown }[] = [];
     const result = await generateQuestion(input, "test-key", { onTrace: (event) => events.push(event) });
-    const clinicalCall = generateContent.mock.calls.find(([arg]) => JSON.parse(arg.contents).question?.options?.[0]?.hint === undefined && JSON.parse(arg.contents).question)!;
-    const clinical = JSON.parse(clinicalCall[0].contents);
-    expect(Object.keys(clinical.question).sort()).toEqual(["options", "stem", "vignette"]);
-    expect(clinical.question.options.every((o: unknown) => typeof o === "string")).toBe(true);
+    const clinicalCall = generateContent.mock.calls[1];
+    const clinical = clinicalCall[0].contents;
+    expect(clinical).not.toMatch(/Correct answer:|Distractors:|hint:|explanation:/i);
     expect(clinicalCall[0].config.tools).toEqual([{ googleSearch: {} }, { codeExecution: {} }]);
     expect(clinicalCall[0].config.systemInstruction).toContain("If the detail makes another answer equally defensible, report an ambiguity correction");
     expect(generateContent.mock.calls[0][0].config.tools).toBeUndefined();
-    expect(generateContent.mock.calls[2][0].config.tools).toBeUndefined();
+    expect(generateContent.mock.calls[2][0].config.tools).toEqual([{ googleSearch: {} }]);
     expect(events).toHaveLength(8);
     expect(events).toContainEqual(expect.objectContaining({ stage: "clinical", data: expect.objectContaining({ grounding }) }));
-    expect(clinical.question.options).toEqual([...candidate.options.slice(1).map(({ text }) => text), candidate.options[0].text]);
-    const feedback = JSON.parse(generateContent.mock.calls[2][0].contents).reviewFeedback.clinical;
-    expect(feedback).toMatchObject({ answerText: candidate.options[0].text, strongestAlternativeText: candidate.options[1].text });
+    const shuffled = [...candidate.options.slice(1).map(({ text }) => text), candidate.options[0].text];
+    expect(clinical).toBe(`## Assignment\n${makePrompt(input)}\n\n## Question\nVignette: ${candidate.vignette}\nStem: ${candidate.stem}\nOptions:\n- ${shuffled.join("\n- ")}`);
+    const feedback = generateContent.mock.calls[2][0].contents;
+    expect(feedback).toContain(`Independent and selected answer: ${candidate.options[0].text}`);
+    expect(feedback).toContain(`Strongest alternative: ${candidate.options[1].text}`);
     expect(events).toContainEqual(expect.objectContaining({ stage: "clinical", data: expect.objectContaining({ review: expect.objectContaining({ answerText: candidate.options[0].text }) }) }));
     expect(result).not.toHaveProperty("reviews");
     expect(generateContent.mock.calls[0][0].config).not.toHaveProperty("temperature");
@@ -409,8 +401,8 @@ describe("question generation safeguards", () => {
       }
     }
     for (const [arg] of generateContent.mock.calls) {
-      const prompt = JSON.parse(arg.contents);
-      for (const key of ["question", "draft", "reviewFeedback", "lengthBudget", "previousDraft"]) assertNoAnswerIds(prompt[key]);
+      const prompt = arg.contents;
+      expect(prompt).not.toMatch(/correctOptionId|correctIndex|answerId|strongestDistractorId|blindAnswerId|^- [A-E][.)] /m);
       assertNoAnswerIds(arg.config.responseJsonSchema);
     }
     for (const event of events.filter(({ stage }) => ["candidate", "clinical", "refinement"].includes(stage))) assertNoAnswerIds(event.data);
@@ -423,10 +415,9 @@ describe("question generation safeguards", () => {
     const candidate = { ...generated(), blueprint: input.blueprint, stem: "Which treatment is most appropriate?" };
     reviewProvider([candidate], { clinical: { [field]: "A choice not supplied in the case" } });
     await generateQuestion(input, "test-key");
-    const feedback = JSON.parse(generateContent.mock.calls[2][0].contents).reviewFeedback;
-    expect(feedback.clinical).toBeNull();
-    expect(feedback.reviewFailures).toEqual(["clinical.INVALID_REVIEW"]);
-    expect(feedback.corrections).toEqual([]);
+    const feedback = generateContent.mock.calls[2][0].contents;
+    expect(feedback).toContain("## Review failures\n- clinical.INVALID_REVIEW");
+    expect(feedback).not.toMatch(/## Clinical review|## Required corrections/);
     expect(generateContent).toHaveBeenCalledTimes(3);
   });
 
@@ -436,14 +427,12 @@ describe("question generation safeguards", () => {
     reviewProvider([candidate], { clinical: { corrections: [giveaway] } });
     const result = await generateQuestion(input, "test-key");
     expect(generateContent).toHaveBeenCalledTimes(3);
-    const revision = JSON.parse(generateContent.mock.calls[2][0].contents);
-    expect(revision.draft).toEqual(readQuestionDraft(draftContent(candidate)));
-    expect(revision.draft).not.toHaveProperty("blueprint");
-    expect(revision.avoidScenarios).toEqual(input.avoidSignatures);
-    expect(revision.lengthBudget).toMatchObject({ correctWords: 3, maximumKeyWords: 5, exceedsLimit: false });
-    expect(revision.reviewFeedback.clinical).not.toHaveProperty("corrections");
-    expect(revision.reviewFeedback.corrections).toEqual([expect.objectContaining({ reviewer: "clinical", kind: "answer_giveaway" })]);
-    expect(revision.reviewFeedback.clinical.answerText).toBe(draftContent(candidate).correctAnswer);
+    const revision = generateContent.mock.calls[2][0].contents;
+    expectDraft(revision, candidate);
+    expect(revision).not.toMatch(/blueprint|avoidScenarios|Formula:|## Review failures|distractorMedianWords/);
+    expect(revision).toContain("Maximum correct answer length: 5 words");
+    expect(revision).toContain(`clinical / answer_giveaway: ${giveaway.evidence}\n  Fix: ${giveaway.correction}`);
+    expect(revision).toContain(`Independent and selected answer: ${draftContent(candidate).correctAnswer}`);
     expect(result.blueprint).toEqual(input.blueprint);
   });
 
@@ -461,10 +450,9 @@ describe("question generation safeguards", () => {
 
     const result = await generateQuestion(input, "test-key");
     const refinement = generateContent.mock.calls[2][0];
-    const feedback = JSON.parse(refinement.contents).reviewFeedback;
-    expect(feedback.clinical.calculation).toEqual(calculation);
-    expect(feedback.clinical.answerText).toBe(alternative.text);
-    expect(refinement.config.tools).toBeUndefined();
+    expect(refinement.contents).toContain(`Formula: ${calculation.formula}\nSubstitution: ${calculation.substitution}\nResult: ${calculation.result}`);
+    expect(refinement.contents).toContain(`Independent and selected answer: ${alternative.text}`);
+    expect(refinement.config.tools).toEqual([{ googleSearch: {} }]);
     expect(refinement.config.systemInstruction).toContain("correct the key and all related teaching");
     expect(result.options.find((option) => option.id === result.correctOptionId)?.text).toBe(alternative.text);
     expect(generateContent).toHaveBeenCalledTimes(3);
@@ -485,10 +473,10 @@ describe("question generation safeguards", () => {
     });
 
     const result = await generateQuestion(input, "test-key");
-    const revision = JSON.parse(generateContent.mock.calls[2][0].contents);
-    expect(revision.reviewFeedback.clinical).toMatchObject({ independentAnswerText, choiceStatus: "none_defensible", answerText: null });
-    expect(revision.reviewFeedback.corrections).toContainEqual({ ...clinicalError, reviewer: "clinical" });
-    expect(revision.reviewFeedback.clinical.choiceStatus).not.toBe("matched");
+    const revision = generateContent.mock.calls[2][0].contents;
+    expect(revision).toContain(`Choice status: none_defensible\nIndependent answer: ${independentAnswerText}`);
+    expect(revision).not.toContain("Selected answer:");
+    expect(revision).toContain(`clinical / clinical_error: ${clinicalError.evidence}\n  Fix: ${clinicalError.correction}`);
     expect(result.options).toHaveLength(5);
     expect(result.options.some((option) => /none of these/i.test(option.text))).toBe(false);
     expect(result.options.find((option) => option.id === result.correctOptionId)?.text).toBe(independentAnswerText);
@@ -508,7 +496,7 @@ describe("question generation safeguards", () => {
     const clinicalCall = generateContent.mock.calls[1][0];
     expect(clinicalCall.config.responseJsonSchema.properties).not.toHaveProperty("references");
     expect(clinicalCall.config.responseJsonSchema.properties).not.toHaveProperty("verificationCategory");
-    expect(JSON.parse(clinicalCall.contents)).not.toHaveProperty("forceVerification");
+    expect(clinicalCall.contents).not.toContain("forceVerification");
   });
 
   it("delivers a schema-valid assignment mismatch without spending a candidate repair call", async () => {
@@ -545,7 +533,7 @@ describe("question generation safeguards", () => {
     });
     await generateQuestion(input, "test-key");
     expect(generateContent).toHaveBeenCalledTimes(3);
-    expect(JSON.parse(generateContent.mock.calls[2][0].contents).reviewFeedback.corrections[0].kind).toBe("clinical_error");
+    expect(generateContent.mock.calls[2][0].contents).toContain("clinical / clinical_error:");
   });
 
   it("does not deliver a structurally invalid refinement", async () => {
@@ -672,7 +660,7 @@ describe("question generation safeguards", () => {
     reviewProvider([invalid, candidate], { clinical: { corrections: [correctness] } });
     await generateQuestion(input, "test-key");
     expect(generateContent).toHaveBeenCalledTimes(4);
-    expect(JSON.parse(generateContent.mock.calls[3][0].contents).draft).toEqual(readQuestionDraft(draftContent(candidate)));
+    expectDraft(generateContent.mock.calls[3][0].contents, candidate);
     generateContent.mockClear();
     reviewProvider([invalid, candidate, invalid], { clinical: { corrections: [correctness] } });
     await expect(generateQuestion(input, "test-key")).rejects.toMatchObject({ code: "INVALID_REFINEMENT", diagnostic: { stage: "refinement", category: "schema" } });
@@ -691,7 +679,7 @@ describe("question generation safeguards", () => {
     const input = request();
     reviewProvider([{ ...generated(), blueprint: input.blueprint, stem: "Which treatment is most appropriate?" }]);
     const provider = generateContent.getMockImplementation()!;
-    generateContent.mockImplementation((arg) => JSON.parse(arg.contents).question ? new Promise(() => {}) : provider(arg));
+    generateContent.mockImplementation((arg) => arg.contents.includes("## Question") ? new Promise(() => {}) : provider(arg));
     const reviewTimeout = new AbortController();
     const timeout = vi.spyOn(AbortSignal, "timeout").mockReturnValue(reviewTimeout.signal);
     const pending = generateQuestion(input, "test-key");
@@ -726,9 +714,9 @@ describe("question generation safeguards", () => {
     reviewProvider([candidate], { clinical: { corrections: [correction], advisories: [advisory] }, refined });
     const result = await generateQuestion(input, "test-key");
     expect(generateContent).toHaveBeenCalledTimes(3);
-    const editor = JSON.parse(generateContent.mock.calls[2][0].contents);
-    expect(editor.reviewFeedback.corrections).toContainEqual({ ...correction, reviewer: "clinical" });
-    expect(editor.reviewFeedback.advisories).toContain(advisory);
+    const editor = generateContent.mock.calls[2][0].contents;
+    expect(editor).toContain(`clinical / ${correction.kind}: ${correction.evidence}\n  Fix: ${correction.correction}`);
+    expect(editor).toContain(advisory);
     expect(result.options.find((o) => o.text === replacement.text)).toMatchObject({ text: replacement.text, hint: replacement.hint, explanation: replacement.explanation });
     expect(result.correctOptionId).toBe(result.options.find((o) => o.text === refined.options.find((o) => o.id === refined.correctOptionId)!.text)!.id);
     expect(clinicalQuestionSchema.safeParse(result).success).toBe(true);
@@ -739,12 +727,11 @@ describe("question generation safeguards", () => {
     const candidate = { ...generated(), blueprint: input.blueprint, stem: "Which treatment is most appropriate?" };
     reviewProvider([candidate], { clinical: { advisories: ["The explanation assumes a condition is stable although the case never says so.", "Consider replacing the ambiguous competing option."] } });
     await generateQuestion(input, "test-key");
-    const editor = JSON.parse(generateContent.mock.calls[2][0].contents);
-    expect(editor.reviewFeedback.advisories).toHaveLength(2);
-    expect(editor.reviewFeedback.corrections).toEqual([]);
-    expect(editor.reviewFeedback.clinical.answerText).toBe(draftContent(candidate).correctAnswer);
-    expect(editor.context.assignment).toEqual(input.blueprint);
-    expect(editor.context.objective.enablingObjective.id).toBe(input.enablingObjectiveId);
+    const editor = generateContent.mock.calls[2][0].contents;
+    expect(editor).toContain("## Advisory findings\n- The explanation assumes a condition is stable although the case never says so.\n- Consider replacing the ambiguous competing option.");
+    expect(editor).not.toContain("## Required corrections");
+    expect(editor).toContain(`Independent and selected answer: ${draftContent(candidate).correctAnswer}`);
+    expect(editor).toContain(makePrompt(input));
   });
 
   it("always writes full final teaching with no findings and no model summary", async () => {
@@ -759,9 +746,9 @@ describe("question generation safeguards", () => {
     expect(result).not.toHaveProperty("summary");
     expect(result).not.toHaveProperty("question");
     const finalCall = generateContent.mock.calls[2][0];
-    expect(JSON.parse(finalCall.contents).reviewFeedback.advisories).toEqual([]);
+    expect(finalCall.contents).not.toMatch(/## Advisory findings|## Required corrections/);
     expect(finalCall.config.systemInstruction).toContain("Independently audit the actual draft");
-    expect(finalCall.config.systemInstruction).toContain("reviewer agreement is not proof of quality");
+    expect(finalCall.config.systemInstruction).toContain("Verify corrections against the case");
     expect(finalCall.config.systemInstruction).toContain("omitting the clue still leaves the same single best answer");
   });
 
@@ -792,7 +779,7 @@ describe("question generation safeguards", () => {
       expect(result.options.find(({ text }) => text === original.text)).toMatchObject({ text: original.text, hint: original.hint, explanation: original.explanation });
     }
     expect(events.at(-1)?.data).toMatchObject({ outcome: "refined_changed", changedFields: ["correctAnswer", "distractors"] });
-    expect(JSON.parse(generateContent.mock.calls[2][0].contents).reviewFeedback.clinical.answerText).toBe(draftContent(candidate).correctAnswer);
+    expect(generateContent.mock.calls[2][0].contents).toContain(`Independent and selected answer: ${draftContent(candidate).correctAnswer}`);
   });
 
   it("delivers duplicate scenarios and answer-leaking hints while retaining diagnostics", async () => {
@@ -824,7 +811,7 @@ describe("question generation safeguards", () => {
     reviewProvider([candidate], { refined, clinical: unavailable ? "unavailable" : { advisories: [] } });
     const result = await generateQuestion(input, "test-key");
     expect(generateContent).toHaveBeenCalledTimes(3);
-    expect(JSON.parse(generateContent.mock.calls[2][0].contents).reviewFeedback.corrections).toContainEqual(expect.objectContaining({ reviewer: "construction", kind: "answer_giveaway", evidence: expect.stringContaining("23 words") }));
+    expect(generateContent.mock.calls[2][0].contents).toContain("construction / answer_giveaway: The correct answer has 23 words");
     expect(optionLengthIssue(draftContent(result))).toBeUndefined();
   });
 
@@ -862,10 +849,9 @@ describe("question generation safeguards", () => {
     reviewProvider([{ ...generated(), blueprint: input.blueprint, stem: "Which treatment is most appropriate?" }], { clinical: "malformed" });
     await generateQuestion(input, "test-key");
     const finalCall = generateContent.mock.calls[2][0];
-    const editor = JSON.parse(finalCall.contents);
-    expect(editor.reviewFeedback.reviewFailures).toEqual(["clinical.INVALID_REVIEW"]);
-    expect(editor.reviewFeedback.clinical).toBeNull();
-    expect(finalCall.config.systemInstruction).toContain("Keep a clue that still fits the revised case, add one if missing");
+    expect(finalCall.contents).toContain("## Review failures\n- clinical.INVALID_REVIEW");
+    expect(finalCall.contents).not.toContain("## Clinical review");
+    expect(finalCall.config.systemInstruction).toContain("Ensure stronger evidence outweighs it");
   });
 
   it.each([false, true])("does not recursively repair a malformed final question (known defect=%s)", async (knownDefect) => {
@@ -883,7 +869,7 @@ describe("question generation safeguards", () => {
     const provider = generateContent.getMockImplementation()!;
     const controller = new AbortController();
     generateContent.mockImplementation((arg) => {
-      if (JSON.parse(arg.contents).draft) { controller.abort(); return new Promise(() => {}); }
+      if (arg.contents.includes("## Draft")) { controller.abort(); return new Promise(() => {}); }
       return provider(arg);
     });
     await expect(generateQuestion(input, "test-key", { signal: controller.signal })).rejects.toMatchObject({ code: "GENERATION_TIMEOUT" });
@@ -1009,7 +995,7 @@ describe("question generation safeguards", () => {
     const clinicalCall = (callTraces[1].data as { request: { config: Record<string, unknown> } }).request;
     expect(clinicalCall.config.tools).toEqual([{ googleSearch: {} }, { codeExecution: {} }]);
     expect((callTraces[0].data as { request: { config: Record<string, unknown> } }).request.config).not.toHaveProperty("tools");
-    expect((callTraces[2].data as { request: { config: Record<string, unknown> } }).request.config).not.toHaveProperty("tools");
+    expect((callTraces[2].data as { request: { config: Record<string, unknown> } }).request.config.tools).toEqual([{ googleSearch: {} }]);
     expect(JSON.stringify(callTraces)).not.toContain("private-test-credential");
     expect(JSON.stringify(callTraces)).not.toContain("headers");
   });
@@ -1049,8 +1035,8 @@ describe("question generation safeguards", () => {
     reviewProvider([{ ...generated(), blueprint: input.blueprint, stem: "Which treatment is most appropriate?" }], { clinical: "unavailable" });
     const provider = generateContent.getMockImplementation()!;
     generateContent.mockImplementation((arg) => {
-      const prompt = JSON.parse(arg.contents);
-      return prompt.question ? Promise.resolve({ text: "{broken JSON" }) : provider(arg);
+      const prompt = arg.contents;
+      return prompt.includes("## Question") ? Promise.resolve({ text: "{broken JSON" }) : provider(arg);
     });
     await generateQuestion(input, "test-key");
     const rows = debug.mock.calls.map(([line]) => JSON.parse(String(line).slice("[question-generation:verbose] ".length))).filter((row) => row.event === "call_result");

@@ -32,7 +32,9 @@ The final editor independently checks option plausibility and wording clues even
 
 Final output is the complete validated question; refinement does not return a separate summary. Changed/unchanged is computed from validated question content, ignoring its internal scenario signature. The refined question receives deterministic schema, assignment, paragraph, duplication and leakage checks without another model review.
 
-Clinical review and follow-ups request Google Search by default. When Gemini explicitly rejects Search for the model or credential, the server retries the same call once with Python and remembers the rejection for the life of that server instance. Set `GEMINI_ENABLE_GOOGLE_SEARCH=false` to disable Search at startup. Available grounding metadata is retained in private evaluation traces.
+Google Search is available by default for clinical review, final refinement and follow-ups. Review verifies time-sensitive or jurisdiction-specific decisions. Refinement can search for unresolved disputes and new teaching claims. Up to three short review claims linked to web sources can appear in the saved refinement prompt. Raw grounding metadata stays in evaluation traces and opt-in verbose logs. When Gemini explicitly rejects Search for a model or credential, the server retries once without Search and remembers the rejection for that server instance. Clinical review and follow-ups retain Python. Refinement never uses Python. Set `GEMINI_ENABLE_GOOGLE_SEARCH=false` to disable Search.
+
+The staged queue needs a valid draft, clinical review and final question. A valid review can report uncertainty or no defensible option. Quality findings and missing source links never trigger regeneration or prevent delivery.
 
 The app saves an encrypted continuation in IndexedDB after the draft and again after clinical review. A failed stage resumes from the last successful stage, including after reloads or focus changes. The queue receives a question only after its final refinement passes validation. The one-shot evaluation interface still accepts the original request format and can refine after a best-effort review failure. It stops on quota exhaustion.
 

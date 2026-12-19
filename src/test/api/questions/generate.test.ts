@@ -80,7 +80,11 @@ describe("POST /api/questions/generate", () => {
       details: [{ "@type": "type.googleapis.com/google.rpc.RetryInfo", retryDelay: "75.5s" }] } })), { status: 429 });
     const unavailable = Object.assign(new Error("Provider unavailable"), { status: 503 });
     generateContent.mockRejectedValueOnce(unavailable).mockResolvedValueOnce({ text: JSON.stringify(draft) })
-      .mockRejectedValueOnce(quota).mockResolvedValueOnce({ text: JSON.stringify(clinical) })
+      .mockRejectedValueOnce(quota).mockResolvedValueOnce({ text: JSON.stringify(clinical), candidates: [{ groundingMetadata: {
+        webSearchQueries: ["private query"],
+        groundingChunks: [{ web: { uri: "https://example.org/unused" } }, { web: { title: "Guidance", uri: "https://example.org/source" } }],
+        groundingSupports: [{ segment: { text: "A supported claim." }, groundingChunkIndices: [1] }]
+      } }] })
       .mockRejectedValueOnce(unavailable).mockResolvedValueOnce({ text: JSON.stringify(refined) });
 
     expect((await post(initial)).status).toBe(503);
@@ -117,6 +121,8 @@ describe("POST /api/questions/generate", () => {
       });
     }));
     expect(generateContent.mock.calls[4][0].contents).toBe(generateContent.mock.calls[5][0].contents);
+    expect(generateContent.mock.calls[5][0].contents).toContain("Guidance https://example.org/source — A supported claim.");
+    expect(generateContent.mock.calls[5][0].contents).not.toMatch(/private query|unused/);
     expect(generateContent.mock.calls.map(([arg]) => [arg.model, arg.config.thinkingConfig.thinkingLevel])).toEqual([
       [DEFAULT_GEMINI_DRAFT_MODEL, "LOW"], [DEFAULT_GEMINI_DRAFT_MODEL, "LOW"], ...Array(4).fill(["gemini-3.5-flash-lite", "LOW"])
     ]);
@@ -141,6 +147,23 @@ describe("POST /api/questions/generate", () => {
       ["configured-support", "LOW", [{ codeExecution: {} }]],
       ["configured-support", "LOW", [{ codeExecution: {} }]]
     ]);
+  });
+
+  it.each([true, false])("keeps refinement deliverable when search is rejected or disabled (enabled=%s)", async (enabled) => {
+    process.env.GEMINI_API_KEY = `refinement-search-${enabled}`;
+    vi.stubEnv("GEMINI_ENABLE_GOOGLE_SEARCH", String(enabled));
+    generateContent.mockResolvedValueOnce({ text: JSON.stringify(draft) }).mockResolvedValueOnce({ text: JSON.stringify(clinical) });
+    if (enabled) generateContent.mockRejectedValueOnce(Object.assign(new Error("Google Search is not supported"), { status: 400 }));
+    generateContent.mockResolvedValueOnce({ text: JSON.stringify(refined) });
+    const initial = await (await post({ ...evaluation.cases[0].request, mode: "staged", generationId: crypto.randomUUID() })).json();
+    const reviewed = await (await post({ mode: "staged", continuation: initial.continuation })).json();
+    expect((await post({ mode: "staged", continuation: reviewed.continuation })).status).toBe(200);
+    const calls = generateContent.mock.calls.map(([arg]) => arg.config);
+    expect(calls).toHaveLength(enabled ? 4 : 3);
+    if (enabled) expect(calls[2].tools).toEqual([{ googleSearch: {} }]);
+    else expect(calls[1].tools).toEqual([{ codeExecution: {} }]);
+    expect(calls.at(-1).tools).toBeUndefined();
+    expect(calls.at(-1).systemInstruction).not.toContain("Search only");
   });
 
   it("rejects altered continuations before any provider call", async () => {

@@ -42,6 +42,7 @@ try {
   report.lengthIssueBefore = optionLengthIssue(draft) ?? null;
   report.callMetrics = [];
   const ai = new GoogleGenAI({ apiKey });
+  let evidence;
   async function call(stage, contents, schema, instruction) {
     report.stage = stage;
     const signal = AbortSignal.timeout(90_000);
@@ -50,19 +51,20 @@ try {
       console.log(`Review fixture ${fixture.id}: ${stage} call=${report.calls} model=${model} thinkingLevel=${thinkingLevel}`);
       const startedAt = Date.now();
       const response = await ai.models.generateContent({ model, contents, config: {
-        systemInstruction: instruction, responseMimeType: "application/json", responseJsonSchema: z.toJSONSchema(schema),
-        thinkingConfig: { thinkingLevel }, ...(stage === "clinical" ? { tools: clinicalTools(useSearch) } : {}),
+        systemInstruction: instruction(Boolean(input.customGoal), useSearch), responseMimeType: "application/json", responseJsonSchema: z.toJSONSchema(schema),
+        thinkingConfig: { thinkingLevel }, ...(stage === "clinical" ? { tools: clinicalTools(useSearch) } : useSearch ? { tools: [{ googleSearch: {} }] } : {}),
         abortSignal: signal, httpOptions: { timeout: 90_000 }
       } });
       report.callMetrics.push({ stage, call: report.calls, thinkingLevel, durationMs: Date.now() - startedAt, usage: response.usageMetadata });
       return response;
     }
-    const response = stage === "clinical" ? await withOptionalGoogleSearch(apiKey, model, send, signal, env) : await send(false);
+    const response = await withOptionalGoogleSearch(apiKey, model, send, signal, env);
+    if (stage === "clinical") evidence = review.reviewEvidence(response.candidates?.[0]?.groundingMetadata);
     return schema.parse(JSON.parse(response.text ?? ""));
   }
   const blindQuestion = { vignette: draft.vignette, stem: draft.stem,
     options: shuffleValues([draft.correctAnswer, ...draft.distractors]) };
-  report.clinical = review.readClinicalReview(await call("clinical", JSON.stringify({ context: review.reviewContext(input), question: blindQuestion }), review.clinicalReviewSchema, review.CLINICAL_REVIEW_INSTRUCTION), blindQuestion.options);
+  report.clinical = review.readClinicalReview(await call("clinical", review.clinicalPrompt(input, blindQuestion), review.clinicalReviewSchema, review.clinicalInstruction), blindQuestion.options);
   report.distractorExpectedFindingDetected = report.clinical.corrections.some((finding) => finding.kind === fixture.expected.correctionKind);
   report.constructionLengthIssueDetected = Boolean(report.lengthIssueBefore);
   report.expectedFindingDetected = report.distractorExpectedFindingDetected;
@@ -70,8 +72,8 @@ try {
   report.reviewFeedback = { corrections: findings.corrections, advisories: findings.advisories,
     clinical: { independentAnswerText: report.clinical.independentAnswerText, choiceStatus: report.clinical.choiceStatus,
       answerText: report.clinical.answerText, strongestAlternativeText: report.clinical.strongestAlternativeText,
-      decisiveCaseFact: report.clinical.decisiveCaseFact, calculation: report.clinical.calculation }, reviewFailures: [] };
-  const final = await call("refinement", review.refinementPrompt(input, draft, report.reviewFeedback), review.refinementSchema, review.REFINEMENT_INSTRUCTION);
+      decisiveCaseFact: report.clinical.decisiveCaseFact, calculation: report.clinical.calculation }, reviewFailures: [], evidence };
+  const final = await call("refinement", review.refinementPrompt(input, draft, report.reviewFeedback), review.refinementSchema, review.refinementInstruction);
   report.refinement = { question: review.readRefinedQuestion(final) };
   report.lengthIssueAfter = optionLengthIssue(draftTools.questionCoreContent(report.refinement.question)) ?? null;
   validateQuestionQuality(report.refinement.question, [], tags);

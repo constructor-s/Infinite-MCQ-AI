@@ -266,3 +266,30 @@ Only `toGeneratedQuestion` at the final delivery boundary shuffles complete choi
 Three calls are normal: candidate, clinical review and refinement. One structural candidate repair raises the maximum to four. Removing the separate editorial request saves one model call per valid question; the exact token savings depend on prompt and response lengths. Models, thinking levels, cancellation and final quality checks remain unchanged. No live calls or database migration were performed. The prompt version invalidates reuse of prior evaluation results; this work does not establish improved clinical or distractor quality.
 
 Validation: TypeScript typecheck passes. All 85 focused tests across generation, review, debug-bench traces and evaluation reporting pass; the offline regression script passes `node --check`, and `git diff --check` is clean. No live Gemini calls were made. Coverage checks the three-call tool policy, structured calculation handoff, independent answer and choice-status validation, none-defensible repair through refinement, single-review failure handling, blind answer selections, and immutable five-choice final conversion.
+
+## Draft prompt v23 — December 18, 2026
+
+The initial draft uses labelled plain text for the objective, enabling objective, task, discipline and dimension of care. Custom drafts receive only the objective. Shared writing rules live in the system instruction. Correction attempts append feedback and the prior draft as JSON. Clinical review and refinement retain their structured context, including the full care guidance. Recent signatures remain available to refinement and the application duplicate check.
+
+For the generation test fixture using objective 14, medicine, acute care and initial stabilization with no recent signatures, the user prompt fell from 5,265 to 389 characters. Combined system and user text fell from 5,756 to 1,898 characters (67% shorter). These counts exclude the unchanged response schema. They measure text size only. The historical clinical evaluation above predates v23.
+
+## Review and refinement prompts v24 — December 18, 2026
+
+All three stages share the same plain-text assignment. Clinical review sees only the vignette, stem and shuffled options alongside that assignment. Refinement receives the keyed draft, available review evidence, corrections, advisories, failure diagnostics and maximum key length. Recent signatures stay in application-side duplicate checks. The response schemas are unchanged.
+
+| Combined system and user characters | v23 | v24 |
+| --- | ---: | ---: |
+| Initial draft | 1,898 | 1,898 |
+| Blind clinical review | 7,917 | 2,882 |
+| Final refinement | 8,575 | 3,700 |
+| Total | 18,390 | 8,480 |
+
+This synthetic comparison uses the v23 assignment above, a 400-character vignette, a 50-character stem and five single-word choices of 25 characters each. The independent and selected answers match the key, with one alternative, a 60-character decisive fact and no calculations, findings or failures. The 54% reduction excludes schemas, tools, responses and retries. It does not measure tokens or clinical quality.
+
+## Selective grounding v25 — December 18, 2026
+
+Drafting stays tool-free. Blind review can use Search for current clinical or jurisdiction-specific decisions and Python for calculations. Refinement can use Search for unresolved disputes or new teaching claims. The three normal passes and warning-only quality checks remain unchanged. A specific provider rejection of Search can add a fallback request without Search.
+
+The refinement checkpoint can carry up to three distinct claims linked by the provider to web sources. Each claim is limited to 260 characters. Longer claims are omitted to avoid cutting off qualifiers. Long redirect links are represented by the source title when available. Unlinked chunks and search queries are excluded. Identical independent and selected answers are shown once.
+
+Mocked tests cover evidence transfer across staged retries, disabled and unsupported Search, and warning-only delivery. The v24 size comparison predates these changes. Live query usage, cost and clinical quality have not been measured for v25.

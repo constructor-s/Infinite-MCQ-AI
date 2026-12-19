@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clinicalReviewSchema, readClinicalReview, reviewFindings, CLINICAL_REVIEW_INSTRUCTION, type ClinicalReview } from "./questionReview";
+import { clinicalReviewSchema, readClinicalReview, reviewFindings, reviewEvidence, clinicalInstruction, type ClinicalReview } from "./questionReview";
 import { draftContent } from "../test/questionContent";
 import { makeQuestion } from "../test/fixtures";
 
@@ -17,6 +17,16 @@ function review(): ClinicalReview {
 }
 
 describe("clinical review findings", () => {
+  it("bounds and deduplicates linked evidence without truncating claims", () => {
+    const groundingChunks = [{ web: { title: "Guideline", uri: "https://example.org/" + "x".repeat(300) } }];
+    const groundingSupports = ["x".repeat(261), "First", "First", "Second", "Third", "Fourth"].map(text =>
+      ({ segment: { text }, groundingChunkIndices: [99, 0] }));
+    expect(reviewEvidence({ groundingChunks, groundingSupports })).toEqual([
+      "Guideline — First", "Guideline — Second", "Guideline — Third"
+    ]);
+    expect(reviewEvidence({ groundingChunks })).toEqual([]);
+  });
+
   it("keeps disagreement and a missing strong distractor advisory", () => {
     const clinical = review();
     clinical.answerText = makeQuestion().options[1].text;
@@ -89,13 +99,13 @@ describe("clinical review findings", () => {
   });
 
   it("asks the single reviewer to check distractors and calculate material arithmetic", () => {
-    expect(CLINICAL_REVIEW_INSTRUCTION).toContain("First solve the vignette and stem without using the options");
-    expect(CLINICAL_REVIEW_INSTRUCTION).toContain("none_defensible");
-    expect(CLINICAL_REVIEW_INSTRUCTION).toContain("as if the vignette were hidden");
-    expect(CLINICAL_REVIEW_INSTRUCTION).toContain("use Python to calculate");
-    expect(CLINICAL_REVIEW_INSTRUCTION).toContain("answer_giveaway");
-    expect(CLINICAL_REVIEW_INSTRUCTION).toContain("Return empty corrections and advisories");
-    expect(CLINICAL_REVIEW_INSTRUCTION).toContain("Do not put praise");
+    expect(clinicalInstruction(false)).toContain("First solve the vignette and stem without using the options");
+    expect(clinicalInstruction(false)).toContain("none_defensible");
+    expect(clinicalInstruction(false)).toContain("as if the vignette were hidden");
+    expect(clinicalInstruction(false)).toContain("use Python to calculate");
+    expect(clinicalInstruction(false)).toContain("answer_giveaway");
+    expect(clinicalInstruction(false)).toContain("Return empty corrections and advisories");
+    expect(clinicalInstruction(false)).toContain("Do not put praise");
   });
 
   it("requires explicit, actionable corrections and tolerates an unavailable reviewer", () => {

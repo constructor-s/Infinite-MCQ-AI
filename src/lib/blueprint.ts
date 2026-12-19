@@ -27,7 +27,7 @@ export const blueprintTagsSchema = z.union([presetBlueprintTagsSchema, customBlu
 export type PresetBlueprintTags = z.infer<typeof presetBlueprintTagsSchema>;
 export type BlueprintTags = z.infer<typeof blueprintTagsSchema>;
 export const blueprint = config;
-export const PROMPT_VERSION = "mccqe-text-review-v22";
+export const PROMPT_VERSION = "mccqe-text-review-v25";
 
 export function sameBlueprint(a: BlueprintTags, b: BlueprintTags): boolean {
   return a.discipline === b.discipline && a.physicianActivity === b.physicianActivity &&

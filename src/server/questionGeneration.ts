@@ -14,17 +14,10 @@ import {
   type QuestionQualityWarning
 } from "../lib/contracts.js";
 import { shuffleValues } from "../lib/shuffleQuestion.js";
-import { clinicalReviewSchema, readClinicalReview, CLINICAL_REVIEW_INSTRUCTION, reviewContext, reviewFindings, refinementSchema, readRefinedQuestion, changedQuestionFields, refinementPrompt, REFINEMENT_INSTRUCTION, type ClinicalReview } from "./questionReview.js";
+import { clinicalReviewSchema, readClinicalReview, clinicalInstruction, clinicalPrompt, reviewEvidence, reviewEvidenceSchema, reviewFindings, refinementSchema, readRefinedQuestion, changedQuestionFields, refinementPrompt, refinementInstruction, type ClinicalReview } from "./questionReview.js";
 import { questionDraftSchema, readQuestionDraft, questionCoreContent, toGeneratedQuestion, type QuestionDraft, type RefinedQuestion } from "./questionDraft.js";
 import { optionLengthIssue } from "./questionOptions.js";
 import { clinicalTools, GEMINI_THINKING_LEVEL, geminiFailure, geminiModel, withOptionalGoogleSearch } from "./geminiConfig.js";
-
-const CUSTOM_CLINICAL_INSTRUCTION = CLINICAL_REVIEW_INSTRUCTION.replace("objective alignment and ", "")
-  + " Do not evaluate adherence to the custom objective; activity, care dimension and task are unassigned.";
-const CUSTOM_REFINEMENT_INSTRUCTION = REFINEMENT_INSTRUCTION.replace(
-  "Preserve the assigned objective/task, one-paragraph format, Canadian context and SI units.",
-  "Use the supplied objective as guidance without checking goal adherence. No activity, care dimension or task is assigned. Preserve one-paragraph format, Canadian context and SI units."
-);
 
 export function makePrompt(input: GenerateQuestionRequest, feedback?: unknown, previousDraft?: unknown): string {
   if (!assignmentIsEligible(input)) throw new GenerationError("INELIGIBLE_BLUEPRINT", "The objective, enabling objective and blueprint task are not an eligible combination", 400);
@@ -98,7 +91,7 @@ const savedDraftFields = {
 
 export const generationStepSchema = z.discriminatedUnion("stage", [
   z.object({ stage: z.literal("clinical"), ...savedDraftFields }),
-  z.object({ stage: z.literal("refinement"), ...savedDraftFields, clinical: clinicalReviewSchema })
+  z.object({ stage: z.literal("refinement"), ...savedDraftFields, clinical: clinicalReviewSchema, evidence: reviewEvidenceSchema.optional() })
 ]);
 type GenerationStep = z.infer<typeof generationStepSchema>;
 
@@ -167,7 +160,7 @@ async function runQuestionGeneration(rawInput: unknown, apiKey: string | undefin
       systemInstruction: debugText(instruction), prompt: debugText(contents)
     };
     const callStarted = Date.now();
-    const tools = stage === "clinical" ? clinicalTools(useSearch) : undefined;
+    const tools = stage === "clinical" ? clinicalTools(useSearch) : useSearch ? [{ googleSearch: {} }] : undefined;
     const requestPayload = {
       model,
       contents,
@@ -316,16 +309,17 @@ async function runQuestionGeneration(rawInput: unknown, apiKey: string | undefin
     if (staged && !resume) return { stage: "clinical", ...savedDraft, calls };
 
     let clinical: ClinicalReview | undefined = resume?.stage === "refinement" ? resume.clinical : undefined;
+    let evidence = resume?.stage === "refinement" ? resume.evidence : undefined;
     const reviewFailures: string[] = [];
     if (resume?.stage !== "refinement") {
       const blindDraft = { vignette: original.vignette, stem: original.stem, options: blindOptions };
-      const contents = JSON.stringify({ context: reviewContext(input), question: blindDraft });
-      const instruction = input.customGoal ? CUSTOM_CLINICAL_INSTRUCTION : CLINICAL_REVIEW_INSTRUCTION;
+      const contents = clinicalPrompt(input, blindDraft);
       const reviewSignal = AbortSignal.any([signal, AbortSignal.timeout(REVIEW_DEADLINE_MS)]);
       try {
         const result = await withOptionalGoogleSearch(apiKey, supportModel, (useSearch) =>
-          call("clinical", candidateCalls, contents, clinicalReviewSchema, instruction, reviewSignal, useSearch), reviewSignal);
+          call("clinical", candidateCalls, contents, clinicalReviewSchema, clinicalInstruction(Boolean(input.customGoal), useSearch), reviewSignal, useSearch), reviewSignal);
         clinical = readClinicalReview(JSON.parse(result.text ?? ""), blindDraft.options);
+        evidence = reviewEvidence(result.candidates?.[0]?.groundingMetadata);
         trace("clinical", candidateCalls, { review: clinical, blindQuestion: blindDraft, grounding: result.candidates?.[0]?.groundingMetadata });
       } catch (error) {
         if (signal.aborted) throw error;
@@ -340,7 +334,7 @@ async function runQuestionGeneration(rawInput: unknown, apiKey: string | undefin
       }
       if (staged && clinical) {
         signal.throwIfAborted();
-        return { stage: "refinement", ...savedDraft, clinical, calls };
+        return { stage: "refinement", ...savedDraft, clinical, evidence, calls };
       }
     }
     signal.throwIfAborted();
@@ -353,13 +347,15 @@ async function runQuestionGeneration(rawInput: unknown, apiKey: string | undefin
       clinical: clinical ? { independentAnswerText: clinical.independentAnswerText, choiceStatus: clinical.choiceStatus,
         answerText: clinical.answerText, strongestAlternativeText: clinical.strongestAlternativeText,
         decisiveCaseFact: clinical.decisiveCaseFact, calculation: clinical.calculation } : null,
-      reviewFailures
+      reviewFailures, evidence
     };
     trace("decision", candidateCalls, { accepted: false, outcome: "refinement_requested", issues, advisories: findings.advisories, reviewFailures, calls });
     let final: RefinedQuestion;
     let changedFields: ReturnType<typeof changedQuestionFields>;
     try {
-      const response = await call("refinement", refinementRound, refinementPrompt(input, original, reviewFeedback), refinementSchema, input.customGoal ? CUSTOM_REFINEMENT_INSTRUCTION : REFINEMENT_INSTRUCTION);
+      const contents = refinementPrompt(input, original, reviewFeedback);
+      const response = await withOptionalGoogleSearch(apiKey, supportModel, (useSearch) =>
+        call("refinement", refinementRound, contents, refinementSchema, refinementInstruction(Boolean(input.customGoal), useSearch), signal, useSearch), signal);
       final = readRefinedQuestion(JSON.parse(response.text ?? ""));
       reportQualityIssues("refinement", refinementRound, validateQuestionQuality(final, input.avoidSignatures, input.blueprint));
       changedFields = changedQuestionFields(original, final);
