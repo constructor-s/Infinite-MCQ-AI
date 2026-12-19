@@ -150,13 +150,12 @@ export class QuestionQueueService {
       }
       if (!pending) {
         const recentQuestions = await this.repository.getRecentGeneratedQuestions(5);
-        const context = await this.repository.getSamplingContext(focus);
         if (!sameStudyFocus(focus, await this.repository.getStudyFocus())) continue;
         const selection = focus?.discipline === "custom"
           ? { topicId: `custom:${focus.goalId}`, enablingObjectiveId: "",
             blueprint: { discipline: "custom" as const, physicianActivity: "" as const, careDimension: "" as const,
               cognitiveTask: "" as const, mccObjectiveIds: [] } }
-          : selectBlueprint(context, Math.random, Date.now(), focusCombinations(focus));
+          : selectBlueprint(focusCombinations(focus));
         pending = await this.repository.beginGeneration(focus, {
           ...selection,
           ...(focus?.discipline === "custom" ? { customGoal: focus } : {}),

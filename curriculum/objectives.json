@@ -1,5 +1,5 @@
 {
-  "version": "mcc-en-2026-10-16-e00d8aecfed7",
+  "version": "mcc-en-2026-10-16-1bd027577a59",
   "retrievedAt": "2026-10-16",
   "sources": [
     "https://mcc.ca/wp-json/mcc/medical-expert/en/?type=json&content=true",
@@ -9542,6 +9542,62 @@
         {
           "id": "enabling-4",
           "text": "Confirm the presence or absence of patient and/or substitute decision-maker’s consent for organ donation"
+        },
+        {
+          "id": "enabling-5",
+          "text": "list and interpret critical clinical findings, including those derived from a history aimed at determining if the head injury was severe or associated with complication (e.g., mechanism of injury, loss of consciousness); perform a physical examination aimed at determining if the head injury was severe or associated with complication (e.g., ecchymosis behind ear, Glasgow Coma Scale); repeat history and/or physical examination aimed at detecting evolving pathology; identify clinical signs concerning for death by neurologic criteria;"
+        },
+        {
+          "id": "enabling-6",
+          "text": "a history aimed at determining if the head injury was severe or associated with complication (e.g., mechanism of injury, loss of consciousness);"
+        },
+        {
+          "id": "enabling-7",
+          "text": "perform a physical examination aimed at determining if the head injury was severe or associated with complication (e.g., ecchymosis behind ear, Glasgow Coma Scale);"
+        },
+        {
+          "id": "enabling-8",
+          "text": "repeat history and/or physical examination aimed at detecting evolving pathology;"
+        },
+        {
+          "id": "enabling-9",
+          "text": "identify clinical signs concerning for death by neurologic criteria;"
+        },
+        {
+          "id": "enabling-10",
+          "text": "list critical investigations and interpret their results, including urgent brain imaging if required; confirmation of brain death with appropriate investigations;"
+        },
+        {
+          "id": "enabling-11",
+          "text": "urgent brain imaging if required;"
+        },
+        {
+          "id": "enabling-12",
+          "text": "confirmation of brain death with appropriate investigations;"
+        },
+        {
+          "id": "enabling-13",
+          "text": "conduct an effective initial management plan, including initiation of resuscitation measures aimed at reducing increased intracranial pressure initial management of increased intracranial pressure management of concussion"
+        },
+        {
+          "id": "enabling-14",
+          "text": "initiation of resuscitation measures aimed at reducing increased intracranial pressure"
+        },
+        {
+          "id": "enabling-15",
+          "text": "initial management of increased intracranial pressure"
+        },
+        {
+          "id": "enabling-16",
+          "text": "management of concussion"
+        },
+        {
+          "id": "enabling-17",
+          "text": "determine if the patient requires specialized or urgent care (e.g., craniotomy, ICP probe)"
+        },
+        {
+          "id": "enabling-18",
+          "text": "counsel the patient and/or substitute decision-makers on the natural history of traumatic brain injury and concussion."
         }
       ]
     },

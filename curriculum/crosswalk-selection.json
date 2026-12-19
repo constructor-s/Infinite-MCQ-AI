@@ -1,5 +1,5 @@
 {
-  "curriculumVersion": "mcc-en-2026-10-16-e00d8aecfed7",
+  "curriculumVersion": "mcc-en-2026-10-16-1bd027577a59",
   "objectives": {
     "1": {
       "mappings": [
@@ -42,7 +42,7 @@
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "diagnostic_investigation", "placements": {"surgery":["acute"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "disposition_escalation", "placements": {"surgery":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-8", "cognitiveTask": "patient_counselling", "placements": {"surgery":["chronic"]} },
-        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "patient_counselling", "placements": {"surgery":["chronic"]} },
+        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "patient_counselling", "placements": {"surgery":["chronic","prevention"]} },
         { "enablingObjectiveId": "enabling-10", "cognitiveTask": "diagnostic_investigation", "placements": {"surgery":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-11", "cognitiveTask": "disposition_escalation", "placements": {"surgery":["acute","chronic"]} }
       ],
@@ -59,7 +59,8 @@
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "physical_exam_interpretation", "placements": {"surgery":["acute","chronic"],"pediatrics":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "differential_diagnosis", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "procedural_intervention", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
-        { "enablingObjectiveId": "enabling-8", "cognitiveTask": "differential_diagnosis", "placements": {"surgery":["chronic"],"pediatrics":["chronic"]} },
+        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "most_likely_diagnosis", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-8", "cognitiveTask": "differential_diagnosis", "placements": {"pediatrics":["chronic","psychosocial"]} },
         { "enablingObjectiveId": "enabling-9", "cognitiveTask": "imaging_interpretation", "placements": {"surgery":["acute","chronic"],"pediatrics":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-10", "cognitiveTask": "laboratory_interpretation", "placements": {"surgery":["acute","chronic"],"pediatrics":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-12", "cognitiveTask": "initial_stabilization", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
@@ -78,12 +79,14 @@
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute"],"surgery":["acute"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute"],"surgery":["acute"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "physical_exam_interpretation", "placements": {"medicine":["acute"],"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "most_likely_diagnosis", "placements": {"medicine":["acute"],"surgery":["acute"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "physical_exam_interpretation", "placements": {"medicine":["acute"],"surgery":["acute"]} },
         { "enablingObjectiveId": "enabling-8", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute"],"surgery":["acute"]} },
         { "enablingObjectiveId": "enabling-8", "cognitiveTask": "laboratory_interpretation", "placements": {"medicine":["acute"],"surgery":["acute"]} },
         { "enablingObjectiveId": "enabling-8", "cognitiveTask": "imaging_interpretation", "placements": {"medicine":["acute"],"surgery":["acute"]} },
         { "enablingObjectiveId": "enabling-10", "cognitiveTask": "procedural_intervention", "placements": {"medicine":["acute"],"surgery":["acute"]} },
         { "enablingObjectiveId": "enabling-10", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["acute"],"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-10", "cognitiveTask": "initial_stabilization", "placements": {"medicine":["acute"],"surgery":["acute"]} },
         { "enablingObjectiveId": "enabling-11", "cognitiveTask": "treatment_choice", "placements": {"medicine":["acute"],"surgery":["acute"]} },
         { "enablingObjectiveId": "enabling-12", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["acute"],"surgery":["acute"]} },
         { "enablingObjectiveId": "enabling-12", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute"],"surgery":["acute"]} }
@@ -104,8 +107,8 @@
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "treatment_choice", "placements": {"medicine":["chronic"],"surgery":["chronic"],"psychiatry":["chronic"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "procedural_intervention", "placements": {"medicine":["chronic"],"surgery":["chronic"],"psychiatry":["chronic"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "follow_up_monitoring", "placements": {"medicine":["chronic"],"surgery":["chronic"],"psychiatry":["chronic"]} },
-        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "history_priorities", "placements": {"medicine":["chronic"],"surgery":["chronic"],"psychiatry":["chronic"]} },
-        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "differential_diagnosis", "placements": {"medicine":["chronic"],"surgery":["chronic"],"psychiatry":["chronic"]} }
+        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "history_priorities", "placements": {"medicine":["chronic","psychosocial"],"surgery":["chronic","psychosocial"],"psychiatry":["chronic","psychosocial"]} },
+        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "differential_diagnosis", "placements": {"medicine":["chronic","psychosocial"],"surgery":["chronic","psychosocial"],"psychiatry":["chronic","psychosocial"]} }
       ],
       "omitted": {
         "overlap": ["enabling-3"],
@@ -120,16 +123,18 @@
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "diagnostic_investigation", "placements": {"surgery":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-8", "cognitiveTask": "procedural_intervention", "placements": {"surgery":["acute"]} },
         { "enablingObjectiveId": "enabling-9", "cognitiveTask": "patient_counselling", "placements": {"surgery":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-10", "cognitiveTask": "patient_counselling", "placements": {"surgery":["prevention"]} },
         { "enablingObjectiveId": "enabling-11", "cognitiveTask": "disposition_escalation", "placements": {"surgery":["acute","chronic"]} }
       ],
       "omitted": {
         "overlap": ["enabling-1","enabling-4","enabling-7"],
-        "outsideScope": ["enabling-10"]
+        "outsideScope": []
       }
     },
     "4": {
       "mappings": [
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "most_likely_diagnosis", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "physical_exam_interpretation", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "initial_stabilization", "placements": {"medicine":["acute"],"pediatrics":["acute"]} },
@@ -173,17 +178,19 @@
         { "enablingObjectiveId": "enabling-8", "cognitiveTask": "initial_stabilization", "placements": {"medicine":["acute"],"surgery":["acute"]} },
         { "enablingObjectiveId": "enabling-9", "cognitiveTask": "treatment_choice", "placements": {"medicine":["acute"],"surgery":["acute"]} },
         { "enablingObjectiveId": "enabling-10", "cognitiveTask": "procedural_intervention", "placements": {"medicine":["acute"],"surgery":["acute"]} },
-        { "enablingObjectiveId": "enabling-11", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["acute"],"surgery":["acute"]} }
+        { "enablingObjectiveId": "enabling-11", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["acute"],"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-12", "cognitiveTask": "treatment_choice", "placements": {"medicine":["prevention"],"surgery":["prevention"]} }
       ],
       "omitted": {
         "overlap": ["enabling-1","enabling-7"],
-        "outsideScope": ["enabling-12"]
+        "outsideScope": []
       }
     },
     "6-2": {
       "mappings": [
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "history_priorities", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "physical_exam_interpretation", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "most_likely_diagnosis", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "risk_stratification", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "diagnostic_investigation", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "laboratory_interpretation", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
@@ -236,8 +243,9 @@
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "diagnostic_criteria", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute","chronic"],"obgyn":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "history_priorities", "placements": {"medicine":["chronic","prevention"],"pediatrics":["chronic","prevention"],"obgyn":["chronic","prevention"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "physical_exam_interpretation", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute","chronic"],"obgyn":["acute","chronic"]} },
-        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute","chronic"],"obgyn":["acute","chronic"]} },
-        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "risk_stratification", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute","chronic"],"obgyn":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "most_likely_diagnosis", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute","chronic"],"obgyn":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "history_priorities", "placements": {"obgyn":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "risk_stratification", "placements": {"obgyn":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "laboratory_interpretation", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute","chronic"],"obgyn":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-8", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["chronic","prevention"],"pediatrics":["chronic","prevention"],"obgyn":["chronic","prevention"]} },
         { "enablingObjectiveId": "enabling-9", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["chronic"],"pediatrics":["chronic"],"obgyn":["chronic"]} },
@@ -264,6 +272,8 @@
       "mappings": [
         { "enablingObjectiveId": "enabling-1", "cognitiveTask": "physical_exam_interpretation", "placements": {"medicine":["acute"],"pediatrics":["acute"],"obgyn":["acute"]} },
         { "enablingObjectiveId": "enabling-1", "cognitiveTask": "differential_diagnosis", "placements": {"medicine":["acute"],"pediatrics":["acute"],"obgyn":["acute"]} },
+        { "enablingObjectiveId": "enabling-1", "cognitiveTask": "most_likely_diagnosis", "placements": {"medicine":["acute"],"pediatrics":["acute"],"obgyn":["acute"]} },
+        { "enablingObjectiveId": "enabling-1", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute"],"pediatrics":["acute"],"obgyn":["acute"]} },
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute"],"pediatrics":["acute"],"obgyn":["acute"]} },
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "laboratory_interpretation", "placements": {"medicine":["acute"],"pediatrics":["acute"],"obgyn":["acute"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "initial_stabilization", "placements": {"medicine":["acute"],"pediatrics":["acute"],"obgyn":["acute"]} },
@@ -278,6 +288,7 @@
       "mappings": [
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "physical_exam_interpretation", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "most_likely_diagnosis", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "risk_stratification", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "imaging_interpretation", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"]} },
@@ -368,21 +379,23 @@
     "14": {
       "mappings": [
         { "enablingObjectiveId": "enabling-1", "cognitiveTask": "initial_stabilization", "placements": {"medicine":["acute"]} },
-        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute"]} },
-        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "physical_exam_interpretation", "placements": {"medicine":["acute"]} },
-        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "differential_diagnosis", "placements": {"medicine":["acute"]} },
-        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "risk_stratification", "placements": {"medicine":["acute"]} },
-        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "ecg_interpretation", "placements": {"medicine":["acute"]} },
-        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "imaging_interpretation", "placements": {"medicine":["acute"]} },
-        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "laboratory_interpretation", "placements": {"medicine":["acute"]} },
-        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute"]} },
+        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "physical_exam_interpretation", "placements": {"medicine":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "differential_diagnosis", "placements": {"medicine":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "most_likely_diagnosis", "placements": {"medicine":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "risk_stratification", "placements": {"medicine":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "ecg_interpretation", "placements": {"medicine":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "imaging_interpretation", "placements": {"medicine":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "laboratory_interpretation", "placements": {"medicine":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-9", "cognitiveTask": "risk_stratification", "placements": {"medicine":["acute"]} },
         { "enablingObjectiveId": "enabling-10", "cognitiveTask": "treatment_choice", "placements": {"medicine":["acute"]} },
-        { "enablingObjectiveId": "enabling-11", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["acute"]} }
+        { "enablingObjectiveId": "enabling-11", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["acute"]} },
+        { "enablingObjectiveId": "enabling-12", "cognitiveTask": "treatment_choice", "placements": {"medicine":["prevention"]} }
       ],
       "omitted": {
         "overlap": ["enabling-5","enabling-8"],
-        "outsideScope": ["enabling-12"]
+        "outsideScope": []
       }
     },
     "15-1": {
@@ -396,22 +409,23 @@
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "initial_stabilization", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "procedural_intervention", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "pharmacology_contraindications", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-8", "cognitiveTask": "patient_counselling", "placements": {"medicine":["prevention"],"pediatrics":["prevention"]} },
         { "enablingObjectiveId": "enabling-9", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"]} }
       ],
       "omitted": {
         "overlap": ["enabling-1","enabling-6"],
-        "outsideScope": ["enabling-8"]
+        "outsideScope": []
       }
     },
     "15-2": {
       "mappings": [
-        { "enablingObjectiveId": "enabling-1", "cognitiveTask": "history_priorities", "placements": {"medicine":["prevention"]} },
-        { "enablingObjectiveId": "enabling-1", "cognitiveTask": "physical_exam_interpretation", "placements": {"medicine":["prevention"]} },
-        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "laboratory_interpretation", "placements": {"medicine":["prevention"]} },
-        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["prevention"]} },
-        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "pharmacology_contraindications", "placements": {"medicine":["prevention"]} },
-        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "treatment_choice", "placements": {"medicine":["prevention"]} },
-        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "patient_safety", "placements": {"medicine":["prevention"]} }
+        { "enablingObjectiveId": "enabling-1", "cognitiveTask": "history_priorities", "placements": {"medicine":["prevention"],"surgery":["prevention"],"obgyn":["prevention"]} },
+        { "enablingObjectiveId": "enabling-1", "cognitiveTask": "physical_exam_interpretation", "placements": {"medicine":["prevention"],"surgery":["prevention"],"obgyn":["prevention"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "laboratory_interpretation", "placements": {"medicine":["prevention"],"surgery":["prevention"],"obgyn":["prevention"]} },
+        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["prevention"],"surgery":["prevention"],"obgyn":["prevention"]} },
+        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "pharmacology_contraindications", "placements": {"medicine":["prevention"],"surgery":["prevention"],"obgyn":["prevention"]} },
+        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "treatment_choice", "placements": {"medicine":["prevention"],"surgery":["prevention"],"obgyn":["prevention"]} },
+        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "patient_safety", "placements": {"medicine":["prevention"],"surgery":["prevention"],"obgyn":["prevention"]} }
       ],
       "omitted": {
         "overlap": ["enabling-2"],
@@ -427,11 +441,12 @@
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "treatment_choice", "placements": {"medicine":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "long_term_management", "placements": {"medicine":["chronic"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "pharmacology_contraindications", "placements": {"medicine":["chronic"]} },
-        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["acute","chronic"]} }
+        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "treatment_choice", "placements": {"medicine":["prevention"]} }
       ],
       "omitted": {
         "overlap": ["enabling-3"],
-        "outsideScope": ["enabling-7"]
+        "outsideScope": []
       }
     },
     "16-2": {
@@ -474,11 +489,13 @@
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "differential_diagnosis", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "risk_stratification", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "most_likely_diagnosis", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "imaging_interpretation", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["chronic"],"surgery":["chronic"],"pediatrics":["chronic"]} },
         { "enablingObjectiveId": "enabling-9", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-10", "cognitiveTask": "pharmacology_contraindications", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-10", "cognitiveTask": "treatment_choice", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-11", "cognitiveTask": "patient_counselling", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-12", "cognitiveTask": "shared_decision_making", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-13", "cognitiveTask": "patient_counselling", "placements": {"medicine":["chronic"],"surgery":["chronic"],"pediatrics":["chronic"]} }
@@ -490,18 +507,20 @@
     },
     "19": {
       "mappings": [
-        { "enablingObjectiveId": "enabling-1", "cognitiveTask": "history_priorities", "placements": {"pediatrics":["acute"]} },
-        { "enablingObjectiveId": "enabling-1", "cognitiveTask": "physical_exam_interpretation", "placements": {"pediatrics":["acute"]} },
-        { "enablingObjectiveId": "enabling-1", "cognitiveTask": "differential_diagnosis", "placements": {"pediatrics":["acute"]} },
-        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "laboratory_interpretation", "placements": {"pediatrics":["acute"]} },
-        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "diagnostic_investigation", "placements": {"pediatrics":["acute"]} },
-        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "initial_stabilization", "placements": {"pediatrics":["acute"]} },
-        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "treatment_choice", "placements": {"pediatrics":["acute"]} },
-        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "disposition_escalation", "placements": {"pediatrics":["acute"]} }
+        { "enablingObjectiveId": "enabling-1", "cognitiveTask": "history_priorities", "placements": {"pediatrics":["acute","chronic"],"medicine":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-1", "cognitiveTask": "physical_exam_interpretation", "placements": {"pediatrics":["acute","chronic"],"medicine":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-1", "cognitiveTask": "differential_diagnosis", "placements": {"pediatrics":["acute","chronic"],"medicine":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-1", "cognitiveTask": "most_likely_diagnosis", "placements": {"pediatrics":["acute","chronic"],"medicine":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "laboratory_interpretation", "placements": {"pediatrics":["acute","chronic"],"medicine":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "diagnostic_investigation", "placements": {"pediatrics":["acute","chronic"],"medicine":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "initial_stabilization", "placements": {"pediatrics":["acute"],"medicine":["acute"]} },
+        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "treatment_choice", "placements": {"pediatrics":["acute","chronic"],"medicine":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "disposition_escalation", "placements": {"pediatrics":["acute","chronic"],"medicine":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "patient_counselling", "placements": {"medicine":["prevention"],"pediatrics":["prevention"]} }
       ],
       "omitted": {
         "overlap": ["enabling-3"],
-        "outsideScope": ["enabling-7"]
+        "outsideScope": []
       }
     },
     "20": {
@@ -531,14 +550,15 @@
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "diagnostic_investigation", "placements": {"pediatrics":["chronic","prevention"],"psychiatry":["chronic","prevention"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "history_priorities", "placements": {"pediatrics":["chronic"],"psychiatry":["chronic"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "physical_exam_interpretation", "placements": {"pediatrics":["chronic"],"psychiatry":["chronic"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "most_likely_diagnosis", "placements": {"pediatrics":["chronic"],"psychiatry":["chronic"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "diagnostic_investigation", "placements": {"pediatrics":["chronic"],"psychiatry":["chronic"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "diagnostic_investigation", "placements": {"pediatrics":["chronic"],"psychiatry":["chronic"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "imaging_interpretation", "placements": {"pediatrics":["chronic"],"psychiatry":["chronic"]} },
         { "enablingObjectiveId": "enabling-8", "cognitiveTask": "disposition_escalation", "placements": {"pediatrics":["chronic"],"psychiatry":["chronic"]} },
-        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "disposition_escalation", "placements": {"pediatrics":["chronic"],"psychiatry":["chronic"]} },
+        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "disposition_escalation", "placements": {"pediatrics":["chronic","prevention"],"psychiatry":["chronic","prevention"]} },
         { "enablingObjectiveId": "enabling-10", "cognitiveTask": "disposition_escalation", "placements": {"pediatrics":["chronic"],"psychiatry":["chronic"]} },
         { "enablingObjectiveId": "enabling-11", "cognitiveTask": "treatment_barriers", "placements": {"pediatrics":["psychosocial"],"psychiatry":["psychosocial"]} },
-        { "enablingObjectiveId": "enabling-12", "cognitiveTask": "patient_counselling", "placements": {"pediatrics":["chronic","psychosocial"],"psychiatry":["chronic","psychosocial"]} }
+        { "enablingObjectiveId": "enabling-12", "cognitiveTask": "patient_counselling", "placements": {"pediatrics":["chronic","psychosocial","prevention"],"psychiatry":["chronic","psychosocial","prevention"]} }
       ],
       "omitted": {
         "overlap": ["enabling-1","enabling-4","enabling-7"],
@@ -612,15 +632,21 @@
     "22-3": {
       "mappings": [
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "history_priorities", "placements": {"pediatrics":["acute"]} },
-        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "physical_exam_interpretation", "placements": {"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "history_priorities", "placements": {"pediatrics":["chronic"]} },
+        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "physical_exam_interpretation", "placements": {"pediatrics":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "most_likely_diagnosis", "placements": {"pediatrics":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "risk_stratification", "placements": {"pediatrics":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "diagnostic_investigation", "placements": {"pediatrics":["chronic"]} },
+        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "diagnostic_investigation", "placements": {"pediatrics":["chronic"]} },
+        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "diagnostic_investigation", "placements": {"pediatrics":["chronic"]} },
         { "enablingObjectiveId": "enabling-9", "cognitiveTask": "initial_stabilization", "placements": {"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-10", "cognitiveTask": "patient_safety", "placements": {"pediatrics":["acute"]} },
-        { "enablingObjectiveId": "enabling-11", "cognitiveTask": "disposition_escalation", "placements": {"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-11", "cognitiveTask": "disposition_escalation", "placements": {"pediatrics":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-12", "cognitiveTask": "canadian_obligations", "placements": {"pediatrics":["acute"]} }
       ],
       "omitted": {
         "overlap": ["enabling-1","enabling-8"],
-        "outsideScope": ["enabling-3","enabling-5","enabling-6","enabling-7"]
+        "outsideScope": []
       }
     },
     "23": {
@@ -657,8 +683,8 @@
         { "enablingObjectiveId": "enabling-1", "cognitiveTask": "capacity_consent", "placements": {"medicine":["chronic","psychosocial"],"surgery":["chronic","psychosocial"],"phelo":["chronic","psychosocial"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "shared_decision_making", "placements": {"medicine":["chronic","psychosocial"],"surgery":["chronic","psychosocial"],"phelo":["chronic","psychosocial"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "informed_consent_discussion", "placements": {"medicine":["chronic","psychosocial"],"surgery":["chronic","psychosocial"],"phelo":["chronic","psychosocial"]} },
-        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "treatment_choice", "placements": {"medicine":["chronic","psychosocial"],"surgery":["chronic","psychosocial"],"phelo":["chronic","psychosocial"]} },
-        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "long_term_management", "placements": {"medicine":["chronic"],"surgery":["chronic"],"phelo":["chronic"]} },
+        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "treatment_choice", "placements": {"medicine":["chronic","psychosocial"],"surgery":["chronic","psychosocial"]} },
+        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "long_term_management", "placements": {"medicine":["chronic"],"surgery":["chronic"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "patient_counselling", "placements": {"medicine":["chronic","psychosocial"],"surgery":["chronic","psychosocial"],"phelo":["chronic","psychosocial"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "ethics", "placements": {"medicine":["chronic","psychosocial"],"surgery":["chronic","psychosocial"],"phelo":["chronic","psychosocial"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "difficult_news", "placements": {"medicine":["acute"],"surgery":["acute"],"phelo":["acute"]} },
@@ -693,6 +719,7 @@
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "physical_exam_interpretation", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "differential_diagnosis", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "most_likely_diagnosis", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "history_priorities", "placements": {"medicine":["chronic"],"surgery":["chronic"],"pediatrics":["chronic"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "ecg_interpretation", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "laboratory_interpretation", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"]} },
@@ -712,15 +739,20 @@
       "mappings": [
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "risk_stratification", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "initial_stabilization", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "history_priorities", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "physical_exam_interpretation", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "differential_diagnosis", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "most_likely_diagnosis", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "laboratory_interpretation", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "imaging_interpretation", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "diagnostic_investigation", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
-        { "enablingObjectiveId": "enabling-8", "cognitiveTask": "disposition_escalation", "placements": {"surgery":["acute"],"pediatrics":["acute"]} }
+        { "enablingObjectiveId": "enabling-8", "cognitiveTask": "disposition_escalation", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-8", "cognitiveTask": "treatment_choice", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "long_term_management", "placements": {"pediatrics":["chronic"]} }
       ],
       "omitted": {
         "overlap": ["enabling-1","enabling-5","enabling-7"],
-        "outsideScope": ["enabling-9"]
+        "outsideScope": []
       }
     },
     "28": {
@@ -793,24 +825,24 @@
     },
     "31-1": {
       "mappings": [
-        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "history_priorities", "placements": {"medicine":["psychosocial"],"psychiatry":["psychosocial"]} },
+        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "history_priorities", "placements": {"medicine":["psychosocial"],"psychiatry":["psychosocial"],"surgery":["prevention","psychosocial"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "history_priorities", "placements": {"medicine":["chronic"],"psychiatry":["chronic"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "history_priorities", "placements": {"medicine":["chronic"],"psychiatry":["chronic"]} },
-        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["prevention"],"psychiatry":["prevention"]} },
+        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["prevention"],"psychiatry":["prevention"],"surgery":["prevention"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "physical_exam_interpretation", "placements": {"medicine":["chronic"],"psychiatry":["chronic"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "physical_exam_interpretation", "placements": {"medicine":["chronic"],"psychiatry":["chronic"]} },
         { "enablingObjectiveId": "enabling-8", "cognitiveTask": "physical_exam_interpretation", "placements": {"medicine":["chronic"],"psychiatry":["chronic"]} },
         { "enablingObjectiveId": "enabling-8", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["chronic"],"psychiatry":["chronic"]} },
-        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "risk_stratification", "placements": {"medicine":["chronic"],"psychiatry":["chronic"]} },
+        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "risk_stratification", "placements": {"medicine":["chronic"],"psychiatry":["chronic"],"surgery":["prevention"]} },
         { "enablingObjectiveId": "enabling-10", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["chronic"],"psychiatry":["chronic"]} },
         { "enablingObjectiveId": "enabling-12", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["chronic"],"psychiatry":["chronic"]} },
         { "enablingObjectiveId": "enabling-13", "cognitiveTask": "treatment_choice", "placements": {"medicine":["chronic"],"psychiatry":["chronic"]} },
         { "enablingObjectiveId": "enabling-14", "cognitiveTask": "long_term_management", "placements": {"medicine":["chronic"],"psychiatry":["chronic"]} },
         { "enablingObjectiveId": "enabling-16", "cognitiveTask": "pharmacology_contraindications", "placements": {"medicine":["chronic"],"psychiatry":["chronic"]} },
         { "enablingObjectiveId": "enabling-18", "cognitiveTask": "treatment_barriers", "placements": {"medicine":["psychosocial"],"psychiatry":["psychosocial"]} },
-        { "enablingObjectiveId": "enabling-20", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["psychosocial"],"psychiatry":["psychosocial"]} },
+        { "enablingObjectiveId": "enabling-20", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["psychosocial"],"psychiatry":["psychosocial"],"surgery":["psychosocial"]} },
         { "enablingObjectiveId": "enabling-21", "cognitiveTask": "history_priorities", "placements": {"medicine":["psychosocial"],"psychiatry":["psychosocial"]} },
-        { "enablingObjectiveId": "enabling-22", "cognitiveTask": "patient_counselling", "placements": {"medicine":["psychosocial"],"psychiatry":["psychosocial"]} }
+        { "enablingObjectiveId": "enabling-22", "cognitiveTask": "patient_counselling", "placements": {"medicine":["psychosocial"],"psychiatry":["psychosocial"],"surgery":["psychosocial"]} }
       ],
       "omitted": {
         "overlap": ["enabling-1","enabling-11","enabling-15","enabling-17","enabling-19"],
@@ -838,10 +870,11 @@
     "32": {
       "mappings": [
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"psychiatry":["acute","chronic"]} },
-        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"psychiatry":["acute","chronic"]} },
-        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "risk_stratification", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"psychiatry":["acute","chronic"]} },
-        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "risk_stratification", "placements": {"medicine":["psychosocial"],"surgery":["psychosocial"],"psychiatry":["psychosocial"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute","chronic","psychosocial"],"surgery":["acute","chronic"],"psychiatry":["acute","chronic","psychosocial"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "risk_stratification", "placements": {"medicine":["acute","chronic","prevention"],"surgery":["acute","chronic","prevention"],"psychiatry":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "risk_stratification", "placements": {"medicine":["prevention"],"psychiatry":["prevention"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "physical_exam_interpretation", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"psychiatry":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "most_likely_diagnosis", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"psychiatry":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"psychiatry":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-8", "cognitiveTask": "pharmacology_contraindications", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"psychiatry":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-9", "cognitiveTask": "treatment_choice", "placements": {"medicine":["prevention"],"surgery":["prevention"],"psychiatry":["prevention"]} },
@@ -849,7 +882,7 @@
         { "enablingObjectiveId": "enabling-10", "cognitiveTask": "patient_safety", "placements": {"medicine":["prevention"],"surgery":["prevention"],"psychiatry":["prevention"]} },
         { "enablingObjectiveId": "enabling-10", "cognitiveTask": "treatment_choice", "placements": {"medicine":["prevention"],"surgery":["prevention"],"psychiatry":["prevention"]} },
         { "enablingObjectiveId": "enabling-11", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"psychiatry":["acute","chronic"]} },
-        { "enablingObjectiveId": "enabling-12", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["psychosocial"],"surgery":["psychosocial"],"psychiatry":["psychosocial"]} }
+        { "enablingObjectiveId": "enabling-12", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["psychosocial"],"psychiatry":["psychosocial"]} }
       ],
       "omitted": {
         "overlap": ["enabling-1","enabling-7"],
@@ -925,23 +958,26 @@
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"],"obgyn":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "physical_exam_interpretation", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"],"obgyn":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "differential_diagnosis", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"],"obgyn":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "most_likely_diagnosis", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"],"obgyn":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"],"obgyn":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"],"obgyn":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "laboratory_interpretation", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"],"obgyn":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "imaging_interpretation", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"],"obgyn":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"],"obgyn":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-8", "cognitiveTask": "pharmacology_contraindications", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"],"obgyn":["acute","chronic"]} },
-        { "enablingObjectiveId": "enabling-8", "cognitiveTask": "treatment_choice", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"],"obgyn":["acute","chronic"]} }
+        { "enablingObjectiveId": "enabling-8", "cognitiveTask": "treatment_choice", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"],"obgyn":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "patient_counselling", "placements": {"medicine":["prevention"],"pediatrics":["prevention"]} }
       ],
       "omitted": {
         "overlap": ["enabling-1","enabling-4"],
-        "outsideScope": ["enabling-9"]
+        "outsideScope": []
       }
     },
     "39": {
       "mappings": [
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "differential_diagnosis", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "most_likely_diagnosis", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "risk_stratification", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"]} },
@@ -964,10 +1000,11 @@
       "mappings": [
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "risk_stratification", "placements": {"medicine":["chronic"],"surgery":["chronic"],"pediatrics":["chronic"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "physical_exam_interpretation", "placements": {"medicine":["chronic"],"surgery":["chronic"],"pediatrics":["chronic"]} },
+        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "diagnostic_investigation", "placements": {"pediatrics":["prevention"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "differential_diagnosis", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-8", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"]} },
-        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "patient_counselling", "placements": {"medicine":["chronic"],"surgery":["chronic"],"pediatrics":["chronic"]} },
+        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "patient_counselling", "placements": {"medicine":["chronic","prevention"],"surgery":["chronic"],"pediatrics":["chronic","prevention"]} },
         { "enablingObjectiveId": "enabling-10", "cognitiveTask": "follow_up_monitoring", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-10", "cognitiveTask": "pharmacology_contraindications", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-11", "cognitiveTask": "patient_counselling", "placements": {"medicine":["chronic"],"surgery":["chronic"],"pediatrics":["chronic"]} },
@@ -975,7 +1012,7 @@
       ],
       "omitted": {
         "overlap": ["enabling-1","enabling-4","enabling-7"],
-        "outsideScope": ["enabling-5"]
+        "outsideScope": []
       }
     },
     "41": {
@@ -984,13 +1021,15 @@
         { "enablingObjectiveId": "enabling-1", "cognitiveTask": "physical_exam_interpretation", "placements": {"medicine":["acute"],"surgery":["acute"]} },
         { "enablingObjectiveId": "enabling-1", "cognitiveTask": "differential_diagnosis", "placements": {"medicine":["acute"],"surgery":["acute"]} },
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "differential_diagnosis", "placements": {"medicine":["acute"],"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "most_likely_diagnosis", "placements": {"medicine":["acute"],"surgery":["acute"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "imaging_interpretation", "placements": {"medicine":["acute"],"surgery":["acute"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute"],"surgery":["acute"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "laboratory_interpretation", "placements": {"medicine":["acute"],"surgery":["acute"]} },
-        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "treatment_choice", "placements": {"medicine":["acute","prevention"],"surgery":["acute","prevention"]} },
+        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "treatment_choice", "placements": {"medicine":["acute","prevention","chronic"],"surgery":["acute","prevention"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "procedural_intervention", "placements": {"medicine":["acute","prevention"],"surgery":["acute","prevention"]} },
-        { "enablingObjectiveId": "enabling-8", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["acute"],"surgery":["acute"]} },
-        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "follow_up_monitoring", "placements": {"medicine":["acute"],"surgery":["acute"]} }
+        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "long_term_management", "placements": {"medicine":["chronic"]} },
+        { "enablingObjectiveId": "enabling-8", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["acute","chronic"],"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "follow_up_monitoring", "placements": {"medicine":["chronic","psychosocial"],"surgery":["chronic","psychosocial"]} }
       ],
       "omitted": {
         "overlap": ["enabling-3","enabling-6"],
@@ -1003,7 +1042,7 @@
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "risk_stratification", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "laboratory_interpretation", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute","chronic"]} },
-        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "patient_counselling", "placements": {"medicine":["chronic"],"pediatrics":["chronic"]} },
+        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "patient_counselling", "placements": {"medicine":["chronic","prevention"],"pediatrics":["chronic","prevention"]} },
         { "enablingObjectiveId": "enabling-8", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute","chronic"]} }
       ],
       "omitted": {
@@ -1042,13 +1081,13 @@
     },
     "45": {
       "mappings": [
-        { "enablingObjectiveId": "enabling-1", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute"]} },
-        { "enablingObjectiveId": "enabling-1", "cognitiveTask": "most_likely_diagnosis", "placements": {"medicine":["acute"]} },
-        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "laboratory_interpretation", "placements": {"medicine":["acute"]} },
-        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute"]} },
-        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "initial_stabilization", "placements": {"medicine":["acute"]} },
-        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "treatment_choice", "placements": {"medicine":["acute"]} },
-        { "enablingObjectiveId": "enabling-8", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["acute"]} }
+        { "enablingObjectiveId": "enabling-1", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-1", "cognitiveTask": "most_likely_diagnosis", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "laboratory_interpretation", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "initial_stabilization", "placements": {"medicine":["acute"],"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "treatment_choice", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-8", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute","chronic"]} }
       ],
       "omitted": {
         "overlap": ["enabling-2","enabling-5"],
@@ -1128,6 +1167,7 @@
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "physical_exam_interpretation", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "differential_diagnosis", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "most_likely_diagnosis", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "imaging_interpretation", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "laboratory_interpretation", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute","chronic"]} },
@@ -1225,14 +1265,15 @@
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute"],"surgery":["acute"]} },
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "physical_exam_interpretation", "placements": {"medicine":["acute"],"surgery":["acute"]} },
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "risk_stratification", "placements": {"medicine":["acute"],"surgery":["acute"]} },
-        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "most_likely_diagnosis", "placements": {"medicine":["acute"],"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute","chronic","psychosocial"],"surgery":["acute","chronic","psychosocial"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "laboratory_interpretation", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "imaging_interpretation", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-8", "cognitiveTask": "treatment_choice", "placements": {"medicine":["acute"],"surgery":["acute"]} },
         { "enablingObjectiveId": "enabling-8", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["acute"],"surgery":["acute"]} },
-        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "patient_counselling", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"]} },
-        { "enablingObjectiveId": "enabling-10", "cognitiveTask": "follow_up_monitoring", "placements": {"medicine":["chronic"],"surgery":["chronic"]} },
+        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "patient_counselling", "placements": {"medicine":["acute","chronic","psychosocial"],"surgery":["acute","chronic","psychosocial"]} },
+        { "enablingObjectiveId": "enabling-10", "cognitiveTask": "follow_up_monitoring", "placements": {"medicine":["chronic","psychosocial"],"surgery":["chronic","psychosocial"]} },
         { "enablingObjectiveId": "enabling-11", "cognitiveTask": "pharmacology_contraindications", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"]} }
       ],
       "omitted": {
@@ -1272,7 +1313,7 @@
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "pharmacology_contraindications", "placements": {"medicine":["chronic"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "treatment_choice", "placements": {"medicine":["chronic"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "shared_decision_making", "placements": {"medicine":["chronic"]} },
-        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "patient_counselling", "placements": {"medicine":["chronic"]} },
+        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "patient_counselling", "placements": {"medicine":["chronic","prevention"]} },
         { "enablingObjectiveId": "enabling-8", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["chronic"]} }
       ],
       "omitted": {
@@ -1292,7 +1333,7 @@
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute","chronic"],"obgyn":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-9", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["acute"],"obgyn":["acute"]} },
         { "enablingObjectiveId": "enabling-10", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["chronic"],"obgyn":["chronic"]} },
-        { "enablingObjectiveId": "enabling-11", "cognitiveTask": "patient_counselling", "placements": {"medicine":["chronic"],"obgyn":["chronic"]} },
+        { "enablingObjectiveId": "enabling-11", "cognitiveTask": "patient_counselling", "placements": {"medicine":["chronic","prevention"],"obgyn":["chronic"]} },
         { "enablingObjectiveId": "enabling-12", "cognitiveTask": "canadian_obligations", "placements": {"medicine":["acute"],"obgyn":["acute"]} }
       ],
       "omitted": {
@@ -1417,7 +1458,7 @@
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "diagnostic_investigation", "placements": {"obgyn":["chronic"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "patient_counselling", "placements": {"obgyn":["chronic"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "patient_counselling", "placements": {"obgyn":["chronic"]} },
-        { "enablingObjectiveId": "enabling-8", "cognitiveTask": "patient_counselling", "placements": {"obgyn":["chronic"]} },
+        { "enablingObjectiveId": "enabling-8", "cognitiveTask": "patient_counselling", "placements": {"obgyn":["chronic","prevention"]} },
         { "enablingObjectiveId": "enabling-9", "cognitiveTask": "shared_decision_making", "placements": {"obgyn":["chronic"]} },
         { "enablingObjectiveId": "enabling-9", "cognitiveTask": "pharmacology_contraindications", "placements": {"obgyn":["chronic"]} },
         { "enablingObjectiveId": "enabling-10", "cognitiveTask": "treatment_choice", "placements": {"obgyn":["chronic"]} },
@@ -1430,16 +1471,17 @@
     },
     "58-1": {
       "mappings": [
-        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute"]} },
-        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "physical_exam_interpretation", "placements": {"medicine":["acute"]} },
-        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "differential_diagnosis", "placements": {"medicine":["acute"]} },
-        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "risk_stratification", "placements": {"medicine":["acute"]} },
-        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "laboratory_interpretation", "placements": {"medicine":["acute"]} },
-        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "imaging_interpretation", "placements": {"medicine":["acute"]} },
-        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute"]} },
-        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "initial_stabilization", "placements": {"medicine":["acute"]} },
-        { "enablingObjectiveId": "enabling-8", "cognitiveTask": "treatment_choice", "placements": {"medicine":["acute"]} },
-        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["acute"]} },
+        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute"],"pediatrics":["acute"],"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "physical_exam_interpretation", "placements": {"medicine":["acute"],"pediatrics":["acute"],"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "differential_diagnosis", "placements": {"medicine":["acute"],"pediatrics":["acute"],"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "most_likely_diagnosis", "placements": {"medicine":["acute"],"pediatrics":["acute"],"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "risk_stratification", "placements": {"medicine":["acute"],"pediatrics":["acute"],"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "laboratory_interpretation", "placements": {"medicine":["acute"],"pediatrics":["acute"],"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "imaging_interpretation", "placements": {"medicine":["acute"],"pediatrics":["acute"],"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute"],"pediatrics":["acute"],"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "initial_stabilization", "placements": {"medicine":["acute"],"pediatrics":["acute"],"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-8", "cognitiveTask": "treatment_choice", "placements": {"medicine":["acute"],"pediatrics":["acute"],"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["acute"],"pediatrics":["acute"],"surgery":["acute"]} },
         { "enablingObjectiveId": "enabling-10", "cognitiveTask": "capacity_consent", "placements": {"medicine":["acute"]} }
       ],
       "omitted": {
@@ -1453,11 +1495,12 @@
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "diagnostic_criteria", "placements": {"medicine":["acute"],"psychiatry":["acute"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute"],"psychiatry":["acute"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "physical_exam_interpretation", "placements": {"medicine":["acute"],"psychiatry":["acute"]} },
+        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "most_likely_diagnosis", "placements": {"medicine":["acute"],"psychiatry":["acute"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute"],"psychiatry":["acute"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "laboratory_interpretation", "placements": {"medicine":["acute"],"psychiatry":["acute"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "imaging_interpretation", "placements": {"medicine":["acute"],"psychiatry":["acute"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "treatment_choice", "placements": {"medicine":["acute"],"psychiatry":["acute"]} },
-        { "enablingObjectiveId": "enabling-8", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["acute"],"psychiatry":["acute"]} },
+        { "enablingObjectiveId": "enabling-8", "cognitiveTask": "treatment_choice", "placements": {"medicine":["acute"],"psychiatry":["acute"]} },
         { "enablingObjectiveId": "enabling-9", "cognitiveTask": "treatment_choice", "placements": {"medicine":["acute"],"psychiatry":["acute"]} },
         { "enablingObjectiveId": "enabling-10", "cognitiveTask": "capacity_consent", "placements": {"medicine":["acute"],"psychiatry":["acute"]} }
       ],
@@ -1470,6 +1513,7 @@
       "mappings": [
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "history_priorities", "placements": {"psychiatry":["chronic"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "differential_diagnosis", "placements": {"psychiatry":["chronic"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "most_likely_diagnosis", "placements": {"psychiatry":["chronic"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "physical_exam_interpretation", "placements": {"psychiatry":["chronic"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "diagnostic_criteria", "placements": {"psychiatry":["chronic"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "diagnostic_investigation", "placements": {"psychiatry":["chronic"]} },
@@ -1487,18 +1531,20 @@
     },
     "59-1": {
       "mappings": [
-        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "history_priorities", "placements": {"psychiatry":["acute","chronic","psychosocial"]} },
+        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "history_priorities", "placements": {"psychiatry":["acute","chronic","psychosocial"],"obgyn":["psychosocial"]} },
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "physical_exam_interpretation", "placements": {"psychiatry":["acute","chronic","psychosocial"]} },
-        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "differential_diagnosis", "placements": {"psychiatry":["acute","chronic","psychosocial"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "differential_diagnosis", "placements": {"psychiatry":["acute","chronic","psychosocial"],"obgyn":["psychosocial"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "diagnostic_criteria", "placements": {"psychiatry":["acute","chronic","psychosocial"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "most_likely_diagnosis", "placements": {"psychiatry":["acute","chronic","psychosocial"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "risk_stratification", "placements": {"psychiatry":["acute"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "diagnostic_investigation", "placements": {"psychiatry":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "laboratory_interpretation", "placements": {"psychiatry":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "patient_safety", "placements": {"psychiatry":["acute"]} },
-        { "enablingObjectiveId": "enabling-8", "cognitiveTask": "patient_counselling", "placements": {"psychiatry":["chronic","psychosocial"]} },
+        { "enablingObjectiveId": "enabling-8", "cognitiveTask": "patient_counselling", "placements": {"psychiatry":["chronic","psychosocial","prevention"],"obgyn":["psychosocial"]} },
         { "enablingObjectiveId": "enabling-9", "cognitiveTask": "pharmacology_contraindications", "placements": {"psychiatry":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "treatment_choice", "placements": {"psychiatry":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-10", "cognitiveTask": "treatment_barriers", "placements": {"psychiatry":["psychosocial"]} },
-        { "enablingObjectiveId": "enabling-11", "cognitiveTask": "disposition_escalation", "placements": {"psychiatry":["acute","chronic","psychosocial"]} }
+        { "enablingObjectiveId": "enabling-11", "cognitiveTask": "disposition_escalation", "placements": {"psychiatry":["acute","chronic","psychosocial"],"obgyn":["psychosocial"]} }
       ],
       "omitted": {
         "overlap": ["enabling-1","enabling-6"],
@@ -1511,12 +1557,14 @@
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "physical_exam_interpretation", "placements": {"psychiatry":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "history_priorities", "placements": {"psychiatry":["acute","chronic","psychosocial"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "differential_diagnosis", "placements": {"psychiatry":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "most_likely_diagnosis", "placements": {"psychiatry":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "risk_stratification", "placements": {"psychiatry":["acute"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "diagnostic_investigation", "placements": {"psychiatry":["acute"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "laboratory_interpretation", "placements": {"psychiatry":["acute"]} },
         { "enablingObjectiveId": "enabling-8", "cognitiveTask": "patient_safety", "placements": {"psychiatry":["acute"]} },
         { "enablingObjectiveId": "enabling-9", "cognitiveTask": "pharmacology_contraindications", "placements": {"psychiatry":["acute","chronic"]} },
-        { "enablingObjectiveId": "enabling-10", "cognitiveTask": "treatment_barriers", "placements": {"psychiatry":["psychosocial"]} },
+        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "treatment_choice", "placements": {"psychiatry":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-10", "cognitiveTask": "treatment_barriers", "placements": {"psychiatry":["psychosocial","acute"]} },
         { "enablingObjectiveId": "enabling-11", "cognitiveTask": "disposition_escalation", "placements": {"psychiatry":["acute"]} }
       ],
       "omitted": {
@@ -1569,7 +1617,7 @@
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "imaging_interpretation", "placements": {"medicine":["chronic"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["chronic"]} },
         { "enablingObjectiveId": "enabling-8", "cognitiveTask": "treatment_choice", "placements": {"medicine":["chronic"]} },
-        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "pharmacology_contraindications", "placements": {"medicine":["chronic"]} },
+        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "pharmacology_contraindications", "placements": {"medicine":["chronic","prevention"]} },
         { "enablingObjectiveId": "enabling-10", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["chronic"]} }
       ],
       "omitted": {
@@ -1583,6 +1631,7 @@
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "physical_exam_interpretation", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "differential_diagnosis", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "most_likely_diagnosis", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "laboratory_interpretation", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"]} },
@@ -1684,7 +1733,7 @@
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "laboratory_interpretation", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "imaging_interpretation", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-9", "cognitiveTask": "initial_stabilization", "placements": {"medicine":["acute"],"surgery":["acute"]} },
-        { "enablingObjectiveId": "enabling-10", "cognitiveTask": "pharmacology_contraindications", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-10", "cognitiveTask": "pharmacology_contraindications", "placements": {"medicine":["acute","chronic","prevention"],"surgery":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-11", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-12", "cognitiveTask": "patient_counselling", "placements": {"medicine":["chronic"],"surgery":["chronic"]} }
       ],
@@ -1754,6 +1803,7 @@
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "history_priorities", "placements": {"obgyn":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "physical_exam_interpretation", "placements": {"obgyn":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "differential_diagnosis", "placements": {"obgyn":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "most_likely_diagnosis", "placements": {"obgyn":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "diagnostic_investigation", "placements": {"obgyn":["acute"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "laboratory_interpretation", "placements": {"obgyn":["acute"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "imaging_interpretation", "placements": {"obgyn":["acute","chronic"]} },
@@ -1763,21 +1813,22 @@
         { "enablingObjectiveId": "enabling-9", "cognitiveTask": "treatment_choice", "placements": {"obgyn":["acute"]} },
         { "enablingObjectiveId": "enabling-10", "cognitiveTask": "long_term_management", "placements": {"obgyn":["chronic"]} },
         { "enablingObjectiveId": "enabling-10", "cognitiveTask": "pharmacology_contraindications", "placements": {"obgyn":["chronic"]} },
+        { "enablingObjectiveId": "enabling-11", "cognitiveTask": "patient_counselling", "placements": {"obgyn":["prevention"]} },
         { "enablingObjectiveId": "enabling-12", "cognitiveTask": "disposition_escalation", "placements": {"obgyn":["acute","chronic"]} }
       ],
       "omitted": {
         "overlap": ["enabling-1","enabling-4","enabling-7"],
-        "outsideScope": ["enabling-11"]
+        "outsideScope": []
       }
     },
     "74": {
       "mappings": [
         { "enablingObjectiveId": "enabling-1", "cognitiveTask": "history_priorities", "placements": {"medicine":["prevention"],"pediatrics":["prevention"],"phelo":["prevention"]} },
         { "enablingObjectiveId": "enabling-1", "cognitiveTask": "physical_exam_interpretation", "placements": {"medicine":["prevention"],"pediatrics":["prevention"],"phelo":["prevention"]} },
-        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["prevention"],"pediatrics":["prevention"],"phelo":["prevention"]} },
-        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "laboratory_interpretation", "placements": {"medicine":["prevention"],"pediatrics":["prevention"],"phelo":["prevention"]} },
-        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "shared_decision_making", "placements": {"medicine":["prevention"],"pediatrics":["prevention"],"phelo":["prevention"]} },
-        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "patient_counselling", "placements": {"medicine":["prevention"],"pediatrics":["prevention"],"phelo":["prevention"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["prevention"],"pediatrics":["prevention"],"phelo":["prevention"],"obgyn":["prevention"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "laboratory_interpretation", "placements": {"medicine":["prevention"],"pediatrics":["prevention"],"phelo":["prevention"],"obgyn":["prevention"]} },
+        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "shared_decision_making", "placements": {"medicine":["prevention"],"pediatrics":["prevention"],"phelo":["prevention"],"obgyn":["prevention"]} },
+        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "patient_counselling", "placements": {"medicine":["prevention"],"pediatrics":["prevention"],"phelo":["prevention"],"obgyn":["prevention"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "treatment_choice", "placements": {"medicine":["prevention"],"pediatrics":["prevention"],"phelo":["prevention"]} }
       ],
       "omitted": {
@@ -1814,15 +1865,16 @@
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "history_priorities", "placements": {"pediatrics":["prevention"],"phelo":["prevention"]} },
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "pharmacology_contraindications", "placements": {"pediatrics":["prevention"],"phelo":["prevention"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "patient_counselling", "placements": {"pediatrics":["prevention"],"phelo":["prevention"]} },
-        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "informed_consent_discussion", "placements": {"pediatrics":["prevention"],"phelo":["prevention"]} },
-        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "patient_counselling", "placements": {"pediatrics":["prevention"],"phelo":["prevention"]} },
-        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "pharmacology_contraindications", "placements": {"pediatrics":["prevention"],"phelo":["prevention"]} },
+        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "informed_consent_discussion", "placements": {"pediatrics":["prevention"],"phelo":["prevention"],"medicine":["prevention"],"obgyn":["prevention"],"surgery":["prevention"]} },
+        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "health_literacy", "placements": {"pediatrics":["prevention"],"medicine":["prevention"],"obgyn":["prevention"],"phelo":["prevention"]} },
+        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "patient_counselling", "placements": {"pediatrics":["prevention"],"phelo":["prevention"],"surgery":["prevention"]} },
+        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "pharmacology_contraindications", "placements": {"pediatrics":["prevention"],"phelo":["prevention"],"medicine":["prevention"],"obgyn":["prevention"],"surgery":["prevention"]} },
         { "enablingObjectiveId": "enabling-8", "cognitiveTask": "shared_decision_making", "placements": {"pediatrics":["prevention"],"phelo":["prevention"]} },
-        { "enablingObjectiveId": "enabling-8", "cognitiveTask": "patient_counselling", "placements": {"pediatrics":["prevention"],"phelo":["prevention"]} },
-        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "canadian_obligations", "placements": {"pediatrics":["prevention"],"phelo":["prevention"]} },
+        { "enablingObjectiveId": "enabling-8", "cognitiveTask": "patient_counselling", "placements": {"pediatrics":["prevention"],"phelo":["prevention"],"medicine":["prevention"],"obgyn":["prevention"]} },
+        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "canadian_obligations", "placements": {"pediatrics":["prevention"],"phelo":["prevention"],"medicine":["prevention"],"obgyn":["prevention"]} },
         { "enablingObjectiveId": "enabling-9", "cognitiveTask": "patient_safety", "placements": {"pediatrics":["prevention"],"phelo":["prevention"]} },
         { "enablingObjectiveId": "enabling-10", "cognitiveTask": "treatment_barriers", "placements": {"pediatrics":["prevention"],"phelo":["prevention"]} },
-        { "enablingObjectiveId": "enabling-11", "cognitiveTask": "patient_safety", "placements": {"pediatrics":["prevention"],"phelo":["prevention"]} }
+        { "enablingObjectiveId": "enabling-11", "cognitiveTask": "patient_safety", "placements": {"pediatrics":["prevention"],"phelo":["prevention"],"medicine":["prevention"],"obgyn":["prevention"]} }
       ],
       "omitted": {
         "overlap": ["enabling-1","enabling-3"],
@@ -1840,8 +1892,10 @@
         { "enablingObjectiveId": "enabling-8", "cognitiveTask": "treatment_choice", "placements": {"medicine":["prevention"],"surgery":["prevention"],"pediatrics":["prevention"]} },
         { "enablingObjectiveId": "enabling-9", "cognitiveTask": "patient_counselling", "placements": {"medicine":["prevention"],"surgery":["prevention"],"pediatrics":["prevention"]} },
         { "enablingObjectiveId": "enabling-9", "cognitiveTask": "shared_decision_making", "placements": {"medicine":["prevention"],"surgery":["prevention"],"pediatrics":["prevention"]} },
+        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "informed_consent_discussion", "placements": {"surgery":["prevention"],"medicine":["prevention"],"pediatrics":["prevention"]} },
         { "enablingObjectiveId": "enabling-10", "cognitiveTask": "pharmacology_contraindications", "placements": {"medicine":["prevention"],"surgery":["prevention"],"pediatrics":["prevention"]} },
-        { "enablingObjectiveId": "enabling-10", "cognitiveTask": "patient_counselling", "placements": {"medicine":["prevention"],"surgery":["prevention"],"pediatrics":["prevention"]} }
+        { "enablingObjectiveId": "enabling-10", "cognitiveTask": "patient_counselling", "placements": {"medicine":["prevention"],"surgery":["prevention"],"pediatrics":["prevention"]} },
+        { "enablingObjectiveId": "enabling-10", "cognitiveTask": "health_literacy", "placements": {"surgery":["prevention"],"medicine":["prevention"],"pediatrics":["prevention"]} }
       ],
       "omitted": {
         "overlap": ["enabling-1","enabling-4","enabling-7"],
@@ -1850,12 +1904,12 @@
     },
     "74-5": {
       "mappings": [
-        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "history_priorities", "placements": {"pediatrics":["prevention"],"psychiatry":["prevention"]} },
-        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "physical_exam_interpretation", "placements": {"pediatrics":["prevention"],"psychiatry":["prevention"]} },
-        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "follow_up_monitoring", "placements": {"pediatrics":["prevention"],"psychiatry":["prevention"]} },
-        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "diagnostic_investigation", "placements": {"pediatrics":["prevention"],"psychiatry":["prevention"]} },
-        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "patient_counselling", "placements": {"pediatrics":["prevention"],"psychiatry":["prevention"]} },
-        { "enablingObjectiveId": "enabling-8", "cognitiveTask": "disposition_escalation", "placements": {"pediatrics":["prevention"],"psychiatry":["prevention"]} }
+        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "history_priorities", "placements": {"pediatrics":["prevention"],"psychiatry":["prevention","psychosocial"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "physical_exam_interpretation", "placements": {"pediatrics":["prevention"]} },
+        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "follow_up_monitoring", "placements": {"pediatrics":["prevention"]} },
+        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "diagnostic_investigation", "placements": {"pediatrics":["prevention"]} },
+        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "patient_counselling", "placements": {"pediatrics":["prevention"],"psychiatry":["prevention","psychosocial"]} },
+        { "enablingObjectiveId": "enabling-8", "cognitiveTask": "disposition_escalation", "placements": {"pediatrics":["prevention"],"psychiatry":["psychosocial"]} }
       ],
       "omitted": {
         "overlap": ["enabling-1","enabling-6"],
@@ -1903,6 +1957,7 @@
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "risk_stratification", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "physical_exam_interpretation", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "differential_diagnosis", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "most_likely_diagnosis", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "laboratory_interpretation", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "laboratory_interpretation", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
@@ -1923,13 +1978,13 @@
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "history_priorities", "placements": {"phelo":["prevention","psychosocial"]} },
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "risk_stratification", "placements": {"phelo":["prevention","psychosocial"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "treatment_barriers", "placements": {"phelo":["psychosocial"]} },
-        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "treatment_barriers", "placements": {"phelo":["psychosocial"]} },
+        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "treatment_barriers", "placements": {"phelo":["psychosocial","chronic"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "risk_stratification", "placements": {"phelo":["prevention","psychosocial"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "treatment_barriers", "placements": {"phelo":["psychosocial"]} },
         { "enablingObjectiveId": "enabling-8", "cognitiveTask": "evidence_statistical_interpretation", "placements": {"phelo":["prevention","psychosocial"]} },
-        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "risk_stratification", "placements": {"phelo":["prevention","psychosocial"]} },
+        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "risk_stratification", "placements": {"phelo":["prevention","psychosocial","chronic"]} },
         { "enablingObjectiveId": "enabling-10", "cognitiveTask": "risk_stratification", "placements": {"phelo":["prevention"]} },
-        { "enablingObjectiveId": "enabling-11", "cognitiveTask": "treatment_barriers", "placements": {"phelo":["psychosocial"]} },
+        { "enablingObjectiveId": "enabling-11", "cognitiveTask": "treatment_barriers", "placements": {"phelo":["psychosocial","chronic"]} },
         { "enablingObjectiveId": "enabling-12", "cognitiveTask": "patient_counselling", "placements": {"phelo":["psychosocial"]} },
         { "enablingObjectiveId": "enabling-12", "cognitiveTask": "ethics", "placements": {"phelo":["psychosocial"]} }
       ],
@@ -1940,19 +1995,19 @@
     },
     "78-2": {
       "mappings": [
-        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "evidence_statistical_interpretation", "placements": {"phelo":["prevention"]} },
-        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "evidence_statistical_interpretation", "placements": {"phelo":["prevention"]} },
-        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "evidence_statistical_interpretation", "placements": {"phelo":["prevention"]} },
-        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "evidence_statistical_interpretation", "placements": {"phelo":["prevention"]} },
-        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "evidence_statistical_interpretation", "placements": {"phelo":["prevention"]} },
-        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "evidence_statistical_interpretation", "placements": {"phelo":["prevention"]} },
-        { "enablingObjectiveId": "enabling-10", "cognitiveTask": "evidence_statistical_interpretation", "placements": {"phelo":["prevention"]} },
-        { "enablingObjectiveId": "enabling-12", "cognitiveTask": "evidence_statistical_interpretation", "placements": {"phelo":["prevention"]} },
-        { "enablingObjectiveId": "enabling-13", "cognitiveTask": "evidence_statistical_interpretation", "placements": {"phelo":["prevention"]} },
+        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "evidence_statistical_interpretation", "placements": {"phelo":["prevention","chronic"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "evidence_statistical_interpretation", "placements": {"phelo":["prevention","chronic"]} },
+        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "evidence_statistical_interpretation", "placements": {"phelo":["prevention","chronic"]} },
+        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "evidence_statistical_interpretation", "placements": {"phelo":["prevention","acute"]} },
+        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "evidence_statistical_interpretation", "placements": {"phelo":["prevention","acute"]} },
+        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "evidence_statistical_interpretation", "placements": {"phelo":["prevention","acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-10", "cognitiveTask": "evidence_statistical_interpretation", "placements": {"phelo":["prevention","chronic"]} },
+        { "enablingObjectiveId": "enabling-12", "cognitiveTask": "evidence_statistical_interpretation", "placements": {"phelo":["prevention","chronic"]} },
+        { "enablingObjectiveId": "enabling-13", "cognitiveTask": "evidence_statistical_interpretation", "placements": {"phelo":["prevention","acute","chronic"]} },
         { "enablingObjectiveId": "enabling-14", "cognitiveTask": "evidence_statistical_interpretation", "placements": {"phelo":["prevention"]} },
         { "enablingObjectiveId": "enabling-16", "cognitiveTask": "evidence_statistical_interpretation", "placements": {"phelo":["prevention"]} },
         { "enablingObjectiveId": "enabling-17", "cognitiveTask": "evidence_statistical_interpretation", "placements": {"phelo":["prevention"]} },
-        { "enablingObjectiveId": "enabling-18", "cognitiveTask": "evidence_statistical_interpretation", "placements": {"phelo":["prevention"]} }
+        { "enablingObjectiveId": "enabling-18", "cognitiveTask": "evidence_statistical_interpretation", "placements": {"phelo":["prevention","acute","chronic"]} }
       ],
       "omitted": {
         "overlap": ["enabling-1","enabling-7","enabling-8","enabling-11","enabling-15","enabling-19"],
@@ -2007,11 +2062,11 @@
       "mappings": [
         { "enablingObjectiveId": "enabling-1", "cognitiveTask": "evidence_statistical_interpretation", "placements": {"phelo":["acute","prevention"]} },
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "treatment_choice", "placements": {"phelo":["acute","prevention"]} },
-        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "treatment_choice", "placements": {"phelo":["acute","prevention"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "patient_safety", "placements": {"phelo":["acute","prevention"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "pharmacology_contraindications", "placements": {"phelo":["acute","prevention"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "patient_safety", "placements": {"phelo":["acute","prevention"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "patient_counselling", "placements": {"phelo":["acute","prevention"]} },
-        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "treatment_choice", "placements": {"phelo":["prevention"]} }
+        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "patient_safety", "placements": {"phelo":["prevention"]} }
       ],
       "omitted": {
         "overlap": [],
@@ -2022,13 +2077,13 @@
       "mappings": [
         { "enablingObjectiveId": "enabling-1", "cognitiveTask": "risk_stratification", "placements": {"pediatrics":["prevention"],"phelo":["prevention"]} },
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "history_priorities", "placements": {"pediatrics":["prevention"],"phelo":["prevention"]} },
-        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "risk_stratification", "placements": {"pediatrics":["prevention"],"phelo":["prevention"]} },
-        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "evidence_statistical_interpretation", "placements": {"pediatrics":["prevention"],"phelo":["prevention"]} },
-        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "history_priorities", "placements": {"pediatrics":["prevention"],"phelo":["prevention"]} },
-        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "differential_diagnosis", "placements": {"pediatrics":["prevention"],"phelo":["prevention"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "risk_stratification", "placements": {"pediatrics":["prevention"],"phelo":["prevention","acute"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "evidence_statistical_interpretation", "placements": {"pediatrics":["prevention"],"phelo":["prevention","acute"]} },
+        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "history_priorities", "placements": {"pediatrics":["prevention"],"phelo":["prevention","chronic","acute"]} },
+        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "differential_diagnosis", "placements": {"pediatrics":["prevention"],"phelo":["prevention","chronic","acute"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "canadian_obligations", "placements": {"pediatrics":["prevention"],"phelo":["prevention"]} },
-        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "treatment_choice", "placements": {"pediatrics":["prevention"],"phelo":["prevention"]} },
-        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "patient_counselling", "placements": {"pediatrics":["prevention"],"phelo":["prevention"]} }
+        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "treatment_choice", "placements": {"pediatrics":["prevention"],"phelo":["prevention","chronic","acute"]} },
+        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "patient_counselling", "placements": {"pediatrics":["prevention"],"phelo":["prevention","acute"]} }
       ],
       "omitted": {
         "overlap": [],
@@ -2037,24 +2092,24 @@
     },
     "78-8": {
       "mappings": [
-        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "history_priorities", "placements": {"phelo":["chronic"]} },
-        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "physical_exam_interpretation", "placements": {"phelo":["chronic"]} },
-        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "risk_stratification", "placements": {"phelo":["chronic"]} },
-        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "history_priorities", "placements": {"phelo":["chronic"]} },
+        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "history_priorities", "placements": {"phelo":["chronic","acute"]} },
+        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "physical_exam_interpretation", "placements": {"phelo":["chronic","acute"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "risk_stratification", "placements": {"phelo":["chronic","prevention","acute"]} },
+        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "history_priorities", "placements": {"phelo":["chronic","prevention","acute"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "differential_diagnosis", "placements": {"phelo":["chronic"]} },
-        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "diagnostic_investigation", "placements": {"phelo":["chronic"]} },
-        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "imaging_interpretation", "placements": {"phelo":["chronic"]} },
-        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "laboratory_interpretation", "placements": {"phelo":["chronic"]} },
+        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "diagnostic_investigation", "placements": {"phelo":["chronic","acute"]} },
+        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "imaging_interpretation", "placements": {"phelo":["chronic","acute"]} },
+        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "laboratory_interpretation", "placements": {"phelo":["chronic","acute"]} },
         { "enablingObjectiveId": "enabling-8", "cognitiveTask": "diagnostic_investigation", "placements": {"phelo":["chronic"]} },
         { "enablingObjectiveId": "enabling-8", "cognitiveTask": "physical_exam_interpretation", "placements": {"phelo":["chronic"]} },
-        { "enablingObjectiveId": "enabling-10", "cognitiveTask": "treatment_choice", "placements": {"phelo":["chronic"]} },
-        { "enablingObjectiveId": "enabling-11", "cognitiveTask": "treatment_choice", "placements": {"phelo":["chronic"]} },
-        { "enablingObjectiveId": "enabling-11", "cognitiveTask": "patient_counselling", "placements": {"phelo":["chronic"]} },
-        { "enablingObjectiveId": "enabling-12", "cognitiveTask": "follow_up_monitoring", "placements": {"phelo":["chronic"]} },
-        { "enablingObjectiveId": "enabling-12", "cognitiveTask": "disposition_escalation", "placements": {"phelo":["chronic"]} },
-        { "enablingObjectiveId": "enabling-13", "cognitiveTask": "patient_counselling", "placements": {"phelo":["chronic"]} },
+        { "enablingObjectiveId": "enabling-10", "cognitiveTask": "treatment_choice", "placements": {"phelo":["chronic","acute"]} },
+        { "enablingObjectiveId": "enabling-11", "cognitiveTask": "treatment_choice", "placements": {"phelo":["chronic","psychosocial","acute"]} },
+        { "enablingObjectiveId": "enabling-11", "cognitiveTask": "patient_counselling", "placements": {"phelo":["chronic","prevention","psychosocial","acute"]} },
+        { "enablingObjectiveId": "enabling-12", "cognitiveTask": "follow_up_monitoring", "placements": {"phelo":["chronic","acute"]} },
+        { "enablingObjectiveId": "enabling-12", "cognitiveTask": "disposition_escalation", "placements": {"phelo":["chronic","acute"]} },
+        { "enablingObjectiveId": "enabling-13", "cognitiveTask": "patient_counselling", "placements": {"phelo":["chronic","psychosocial"]} },
         { "enablingObjectiveId": "enabling-13", "cognitiveTask": "canadian_obligations", "placements": {"phelo":["chronic"]} },
-        { "enablingObjectiveId": "enabling-14", "cognitiveTask": "canadian_obligations", "placements": {"phelo":["chronic"]} }
+        { "enablingObjectiveId": "enabling-14", "cognitiveTask": "canadian_obligations", "placements": {"phelo":["chronic","prevention"]} }
       ],
       "omitted": {
         "overlap": ["enabling-1","enabling-6","enabling-9"],
@@ -2068,13 +2123,12 @@
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "canadian_obligations", "placements": {"phelo":["chronic","prevention","psychosocial"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "treatment_barriers", "placements": {"phelo":["psychosocial"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "patient_counselling", "placements": {"phelo":["psychosocial"]} },
-        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "ethics", "placements": {"phelo":["psychosocial"]} },
-        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "patient_counselling", "placements": {"phelo":["psychosocial"]} },
+        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "ethics", "placements": {"phelo":["psychosocial"],"obgyn":["psychosocial"],"medicine":["psychosocial"],"surgery":["psychosocial"],"psychiatry":["psychosocial"],"pediatrics":["psychosocial"]} },
+        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "patient_counselling", "placements": {"phelo":["psychosocial"],"obgyn":["psychosocial"],"medicine":["psychosocial"],"surgery":["psychosocial"],"psychiatry":["psychosocial"],"pediatrics":["psychosocial"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "treatment_barriers", "placements": {"phelo":["psychosocial"]} },
         { "enablingObjectiveId": "enabling-9", "cognitiveTask": "ethics", "placements": {"phelo":["psychosocial"]} },
-        { "enablingObjectiveId": "enabling-10", "cognitiveTask": "shared_decision_making", "placements": {"phelo":["psychosocial"]} },
+        { "enablingObjectiveId": "enabling-10", "cognitiveTask": "shared_decision_making", "placements": {"phelo":["psychosocial"],"obgyn":["psychosocial"],"medicine":["psychosocial"],"surgery":["psychosocial"],"psychiatry":["psychosocial"],"pediatrics":["psychosocial"]} },
         { "enablingObjectiveId": "enabling-11", "cognitiveTask": "treatment_barriers", "placements": {"phelo":["psychosocial"]} },
-        { "enablingObjectiveId": "enabling-11", "cognitiveTask": "disposition_escalation", "placements": {"phelo":["psychosocial"]} },
         { "enablingObjectiveId": "enabling-13", "cognitiveTask": "treatment_barriers", "placements": {"phelo":["chronic","prevention","psychosocial"]} },
         { "enablingObjectiveId": "enabling-14", "cognitiveTask": "treatment_barriers", "placements": {"phelo":["prevention","psychosocial"]} },
         { "enablingObjectiveId": "enabling-15", "cognitiveTask": "patient_safety", "placements": {"phelo":["chronic","prevention","psychosocial"]} },
@@ -2118,12 +2172,12 @@
     },
     "78-11": {
       "mappings": [
-        { "enablingObjectiveId": "enabling-1", "cognitiveTask": "risk_stratification", "placements": {"phelo":["prevention","chronic"]} },
-        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "treatment_choice", "placements": {"phelo":["chronic"]} },
+        { "enablingObjectiveId": "enabling-1", "cognitiveTask": "risk_stratification", "placements": {"phelo":["prevention","chronic","acute"]} },
+        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "treatment_choice", "placements": {"phelo":["chronic","acute"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "treatment_choice", "placements": {"phelo":["prevention"]} },
-        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "patient_safety", "placements": {"phelo":["prevention"]} },
-        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "risk_stratification", "placements": {"phelo":["prevention"]} },
-        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "treatment_barriers", "placements": {"phelo":["prevention"]} }
+        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "ethics", "placements": {"phelo":["prevention"]} },
+        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "risk_stratification", "placements": {"phelo":["prevention","acute"]} },
+        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "treatment_barriers", "placements": {"phelo":["prevention","acute"]} }
       ],
       "omitted": {
         "overlap": [],
@@ -2138,12 +2192,12 @@
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "shared_decision_making", "placements": {"phelo":["prevention"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "patient_safety", "placements": {"phelo":["prevention"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "patient_safety", "placements": {"phelo":["prevention"]} },
-        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "patient_safety", "placements": {"phelo":["prevention"]} },
-        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "patient_safety", "placements": {"phelo":["prevention"]} },
-        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "error_disclosure", "placements": {"phelo":["prevention"]} },
+        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "patient_safety", "placements": {"phelo":["prevention"],"medicine":["acute","chronic"],"surgery":["acute","chronic"],"obgyn":["acute","chronic"],"psychiatry":["acute","chronic"],"pediatrics":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "patient_safety", "placements": {"phelo":["prevention"],"medicine":["prevention"],"surgery":["prevention"],"obgyn":["prevention"],"pediatrics":["prevention"],"psychiatry":["prevention"]} },
+        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "error_disclosure", "placements": {"phelo":["prevention","acute","chronic"],"medicine":["prevention"],"surgery":["prevention"],"obgyn":["prevention"],"pediatrics":["prevention"],"psychiatry":["prevention"]} },
         { "enablingObjectiveId": "enabling-10", "cognitiveTask": "error_disclosure", "placements": {"phelo":["prevention"]} },
         { "enablingObjectiveId": "enabling-11", "cognitiveTask": "patient_safety", "placements": {"phelo":["prevention"]} },
-        { "enablingObjectiveId": "enabling-12", "cognitiveTask": "patient_safety", "placements": {"phelo":["prevention"]} }
+        { "enablingObjectiveId": "enabling-12", "cognitiveTask": "patient_safety", "placements": {"phelo":["prevention"],"medicine":["prevention"],"surgery":["prevention"],"obgyn":["prevention"],"pediatrics":["prevention"],"psychiatry":["prevention"]} }
       ],
       "omitted": {
         "overlap": [],
@@ -2159,11 +2213,10 @@
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "treatment_choice", "placements": {"phelo":["prevention"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "risk_stratification", "placements": {"phelo":["psychosocial"]} },
         { "enablingObjectiveId": "enabling-8", "cognitiveTask": "shared_decision_making", "placements": {"phelo":["prevention","psychosocial"]} },
-        { "enablingObjectiveId": "enabling-8", "cognitiveTask": "treatment_choice", "placements": {"phelo":["prevention","psychosocial"]} },
-        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "most_likely_diagnosis", "placements": {"phelo":["psychosocial"]} },
+        { "enablingObjectiveId": "enabling-8", "cognitiveTask": "patient_safety", "placements": {"phelo":["prevention","psychosocial"]} },
         { "enablingObjectiveId": "enabling-9", "cognitiveTask": "patient_counselling", "placements": {"phelo":["psychosocial"]} },
         { "enablingObjectiveId": "enabling-10", "cognitiveTask": "ethics", "placements": {"phelo":["psychosocial"]} },
-        { "enablingObjectiveId": "enabling-11", "cognitiveTask": "evidence_statistical_interpretation", "placements": {"phelo":["psychosocial"]} },
+        { "enablingObjectiveId": "enabling-11", "cognitiveTask": "risk_stratification", "placements": {"phelo":["psychosocial"]} },
         { "enablingObjectiveId": "enabling-12", "cognitiveTask": "evidence_statistical_interpretation", "placements": {"phelo":["prevention","psychosocial"]} }
       ],
       "omitted": {
@@ -2173,16 +2226,18 @@
     },
     "79-1": {
       "mappings": [
-        { "enablingObjectiveId": "enabling-1", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute"],"pediatrics":["acute"]} },
-        { "enablingObjectiveId": "enabling-1", "cognitiveTask": "physical_exam_interpretation", "placements": {"medicine":["acute"],"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-1", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-1", "cognitiveTask": "physical_exam_interpretation", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "laboratory_interpretation", "placements": {"medicine":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "differential_diagnosis", "placements": {"medicine":["acute"],"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "most_likely_diagnosis", "placements": {"medicine":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "ecg_interpretation", "placements": {"medicine":["acute"],"pediatrics":["acute"]} },
-        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute"],"pediatrics":["acute"]} },
-        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "laboratory_interpretation", "placements": {"medicine":["acute"],"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "laboratory_interpretation", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "initial_stabilization", "placements": {"medicine":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "pharmacology_contraindications", "placements": {"medicine":["acute"],"pediatrics":["acute"]} },
-        { "enablingObjectiveId": "enabling-8", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["acute"],"pediatrics":["acute"]} }
+        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "treatment_choice", "placements": {"medicine":["acute"],"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-8", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute"]} }
       ],
       "omitted": {
         "overlap": ["enabling-2","enabling-6"],
@@ -2208,7 +2263,7 @@
     },
     "80-1": {
       "mappings": [
-        { "enablingObjectiveId": "enabling-1", "cognitiveTask": "shared_decision_making", "placements": {"obgyn":["prevention"]} },
+        { "enablingObjectiveId": "enabling-1", "cognitiveTask": "shared_decision_making", "placements": {"obgyn":["prevention","psychosocial"]} },
         { "enablingObjectiveId": "enabling-1", "cognitiveTask": "informed_consent_discussion", "placements": {"obgyn":["prevention"]} },
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "patient_counselling", "placements": {"obgyn":["prevention"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "shared_decision_making", "placements": {"obgyn":["prevention"]} },
@@ -2224,8 +2279,8 @@
         { "enablingObjectiveId": "enabling-12", "cognitiveTask": "informed_consent_discussion", "placements": {"obgyn":["prevention"]} },
         { "enablingObjectiveId": "enabling-12", "cognitiveTask": "patient_counselling", "placements": {"obgyn":["prevention"]} },
         { "enablingObjectiveId": "enabling-13", "cognitiveTask": "risk_stratification", "placements": {"obgyn":["prevention"]} },
-        { "enablingObjectiveId": "enabling-14", "cognitiveTask": "history_priorities", "placements": {"obgyn":["prevention"]} },
-        { "enablingObjectiveId": "enabling-14", "cognitiveTask": "risk_stratification", "placements": {"obgyn":["prevention"]} },
+        { "enablingObjectiveId": "enabling-14", "cognitiveTask": "history_priorities", "placements": {"obgyn":["prevention","psychosocial"]} },
+        { "enablingObjectiveId": "enabling-14", "cognitiveTask": "risk_stratification", "placements": {"obgyn":["prevention","psychosocial"]} },
         { "enablingObjectiveId": "enabling-15", "cognitiveTask": "physical_exam_interpretation", "placements": {"obgyn":["prevention"]} },
         { "enablingObjectiveId": "enabling-15", "cognitiveTask": "differential_diagnosis", "placements": {"obgyn":["prevention"]} },
         { "enablingObjectiveId": "enabling-17", "cognitiveTask": "follow_up_monitoring", "placements": {"obgyn":["prevention"]} },
@@ -2242,8 +2297,8 @@
         { "enablingObjectiveId": "enabling-27", "cognitiveTask": "diagnostic_investigation", "placements": {"obgyn":["prevention"]} },
         { "enablingObjectiveId": "enabling-27", "cognitiveTask": "pharmacology_contraindications", "placements": {"obgyn":["prevention"]} },
         { "enablingObjectiveId": "enabling-28", "cognitiveTask": "diagnostic_investigation", "placements": {"obgyn":["prevention"]} },
-        { "enablingObjectiveId": "enabling-30", "cognitiveTask": "patient_counselling", "placements": {"obgyn":["prevention"]} },
-        { "enablingObjectiveId": "enabling-30", "cognitiveTask": "treatment_barriers", "placements": {"obgyn":["prevention"]} },
+        { "enablingObjectiveId": "enabling-30", "cognitiveTask": "patient_counselling", "placements": {"obgyn":["prevention","psychosocial"]} },
+        { "enablingObjectiveId": "enabling-30", "cognitiveTask": "treatment_barriers", "placements": {"obgyn":["prevention","psychosocial"]} },
         { "enablingObjectiveId": "enabling-32", "cognitiveTask": "patient_counselling", "placements": {"obgyn":["prevention"]} },
         { "enablingObjectiveId": "enabling-33", "cognitiveTask": "patient_counselling", "placements": {"obgyn":["prevention"]} },
         { "enablingObjectiveId": "enabling-34", "cognitiveTask": "patient_counselling", "placements": {"obgyn":["prevention"]} },
@@ -2306,6 +2361,7 @@
       "mappings": [
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "history_priorities", "placements": {"obgyn":["acute"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "physical_exam_interpretation", "placements": {"obgyn":["acute"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "most_likely_diagnosis", "placements": {"obgyn":["acute"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "risk_stratification", "placements": {"obgyn":["acute"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "diagnostic_investigation", "placements": {"obgyn":["acute"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "imaging_interpretation", "placements": {"obgyn":["acute"]} },
@@ -2405,6 +2461,7 @@
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "history_priorities", "placements": {"psychiatry":["acute","chronic","psychosocial"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "physical_exam_interpretation", "placements": {"psychiatry":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "differential_diagnosis", "placements": {"psychiatry":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "most_likely_diagnosis", "placements": {"psychiatry":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "diagnostic_investigation", "placements": {"psychiatry":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "laboratory_interpretation", "placements": {"psychiatry":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "imaging_interpretation", "placements": {"psychiatry":["acute","chronic"]} },
@@ -2415,7 +2472,7 @@
         { "enablingObjectiveId": "enabling-10", "cognitiveTask": "long_term_management", "placements": {"psychiatry":["chronic"]} },
         { "enablingObjectiveId": "enabling-11", "cognitiveTask": "treatment_barriers", "placements": {"psychiatry":["psychosocial"]} },
         { "enablingObjectiveId": "enabling-12", "cognitiveTask": "treatment_choice", "placements": {"psychiatry":["acute","chronic"]} },
-        { "enablingObjectiveId": "enabling-13", "cognitiveTask": "patient_counselling", "placements": {"psychiatry":["chronic","psychosocial"]} },
+        { "enablingObjectiveId": "enabling-13", "cognitiveTask": "patient_counselling", "placements": {"psychiatry":["chronic","psychosocial","acute"]} },
         { "enablingObjectiveId": "enabling-14", "cognitiveTask": "disposition_escalation", "placements": {"psychiatry":["acute","chronic"]} }
       ],
       "omitted": {
@@ -2425,17 +2482,18 @@
     },
     "89-1": {
       "mappings": [
-        { "enablingObjectiveId": "enabling-1", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute"]} },
-        { "enablingObjectiveId": "enabling-1", "cognitiveTask": "physical_exam_interpretation", "placements": {"medicine":["acute"]} },
-        { "enablingObjectiveId": "enabling-1", "cognitiveTask": "differential_diagnosis", "placements": {"medicine":["acute"]} },
-        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute"]} },
-        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "laboratory_interpretation", "placements": {"medicine":["acute"]} },
-        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "imaging_interpretation", "placements": {"medicine":["acute"]} },
-        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute"]} },
-        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "initial_stabilization", "placements": {"medicine":["acute"]} },
-        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "procedural_intervention", "placements": {"medicine":["acute"]} },
-        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "treatment_choice", "placements": {"medicine":["acute"]} },
-        { "enablingObjectiveId": "enabling-8", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["acute"]} }
+        { "enablingObjectiveId": "enabling-1", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute"],"pediatrics":["acute"],"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-1", "cognitiveTask": "physical_exam_interpretation", "placements": {"medicine":["acute"],"pediatrics":["acute"],"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-1", "cognitiveTask": "differential_diagnosis", "placements": {"medicine":["acute"],"pediatrics":["acute"],"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-1", "cognitiveTask": "most_likely_diagnosis", "placements": {"medicine":["acute"],"pediatrics":["acute"],"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute"],"pediatrics":["acute"],"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "laboratory_interpretation", "placements": {"medicine":["acute"],"pediatrics":["acute"],"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "imaging_interpretation", "placements": {"medicine":["acute"],"pediatrics":["acute"],"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute"],"pediatrics":["acute"],"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "initial_stabilization", "placements": {"medicine":["acute"],"pediatrics":["acute"],"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "procedural_intervention", "placements": {"medicine":["acute"],"pediatrics":["acute"],"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "treatment_choice", "placements": {"medicine":["acute"],"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-8", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["acute"],"pediatrics":["acute"]} }
       ],
       "omitted": {
         "overlap": ["enabling-2","enabling-5"],
@@ -2447,13 +2505,14 @@
         { "enablingObjectiveId": "enabling-1", "cognitiveTask": "history_priorities", "placements": {"medicine":["chronic"],"pediatrics":["chronic"]} },
         { "enablingObjectiveId": "enabling-1", "cognitiveTask": "physical_exam_interpretation", "placements": {"medicine":["chronic"],"pediatrics":["chronic"]} },
         { "enablingObjectiveId": "enabling-1", "cognitiveTask": "differential_diagnosis", "placements": {"medicine":["chronic"],"pediatrics":["chronic"]} },
+        { "enablingObjectiveId": "enabling-1", "cognitiveTask": "most_likely_diagnosis", "placements": {"medicine":["chronic"],"pediatrics":["chronic"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["chronic"],"pediatrics":["chronic"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "imaging_interpretation", "placements": {"medicine":["chronic"],"pediatrics":["chronic"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "laboratory_interpretation", "placements": {"medicine":["chronic"],"pediatrics":["chronic"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["chronic"],"pediatrics":["chronic"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "follow_up_monitoring", "placements": {"medicine":["chronic"],"pediatrics":["chronic"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "treatment_choice", "placements": {"medicine":["chronic"],"pediatrics":["chronic"]} },
-        { "enablingObjectiveId": "enabling-8", "cognitiveTask": "pharmacology_contraindications", "placements": {"medicine":["chronic"],"pediatrics":["chronic"]} },
+        { "enablingObjectiveId": "enabling-8", "cognitiveTask": "pharmacology_contraindications", "placements": {"medicine":["chronic","prevention"],"pediatrics":["chronic","prevention"]} },
         { "enablingObjectiveId": "enabling-8", "cognitiveTask": "long_term_management", "placements": {"medicine":["chronic"],"pediatrics":["chronic"]} },
         { "enablingObjectiveId": "enabling-9", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["chronic"],"pediatrics":["chronic"]} },
         { "enablingObjectiveId": "enabling-10", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["chronic"],"pediatrics":["chronic"]} },
@@ -2686,20 +2745,22 @@
     },
     "103": {
       "mappings": [
-        { "enablingObjectiveId": "enabling-1", "cognitiveTask": "risk_stratification", "placements": {"psychiatry":["chronic"]} },
+        { "enablingObjectiveId": "enabling-1", "cognitiveTask": "risk_stratification", "placements": {"psychiatry":["chronic"],"obgyn":["psychosocial"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "pharmacology_contraindications", "placements": {"psychiatry":["chronic"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "pharmacology_contraindications", "placements": {"psychiatry":["chronic"]} },
-        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "history_priorities", "placements": {"psychiatry":["acute","chronic","psychosocial"]} },
+        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "history_priorities", "placements": {"psychiatry":["acute","chronic","psychosocial"],"obgyn":["psychosocial"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "physical_exam_interpretation", "placements": {"psychiatry":["acute"]} },
+        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "most_likely_diagnosis", "placements": {"psychiatry":["acute"]} },
         { "enablingObjectiveId": "enabling-8", "cognitiveTask": "diagnostic_investigation", "placements": {"psychiatry":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-8", "cognitiveTask": "laboratory_interpretation", "placements": {"psychiatry":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-8", "cognitiveTask": "imaging_interpretation", "placements": {"psychiatry":["acute","chronic"]} },
-        { "enablingObjectiveId": "enabling-10", "cognitiveTask": "shared_decision_making", "placements": {"psychiatry":["chronic","psychosocial"]} },
+        { "enablingObjectiveId": "enabling-10", "cognitiveTask": "shared_decision_making", "placements": {"psychiatry":["chronic","psychosocial"],"obgyn":["psychosocial"]} },
         { "enablingObjectiveId": "enabling-10", "cognitiveTask": "pharmacology_contraindications", "placements": {"psychiatry":["chronic","psychosocial"]} },
-        { "enablingObjectiveId": "enabling-11", "cognitiveTask": "disposition_escalation", "placements": {"psychiatry":["psychosocial"]} },
+        { "enablingObjectiveId": "enabling-11", "cognitiveTask": "disposition_escalation", "placements": {"psychiatry":["psychosocial"],"obgyn":["psychosocial"]} },
         { "enablingObjectiveId": "enabling-12", "cognitiveTask": "follow_up_monitoring", "placements": {"psychiatry":["chronic"]} },
-        { "enablingObjectiveId": "enabling-13", "cognitiveTask": "patient_counselling", "placements": {"psychiatry":["prevention"]} },
+        { "enablingObjectiveId": "enabling-13", "cognitiveTask": "patient_counselling", "placements": {"psychiatry":["prevention"],"medicine":["prevention"]} },
         { "enablingObjectiveId": "enabling-13", "cognitiveTask": "treatment_choice", "placements": {"psychiatry":["prevention"]} },
+        { "enablingObjectiveId": "enabling-13", "cognitiveTask": "health_literacy", "placements": {"phelo":["prevention"],"medicine":["prevention"],"psychiatry":["prevention"]} },
         { "enablingObjectiveId": "enabling-15", "cognitiveTask": "history_priorities", "placements": {"psychiatry":["chronic","psychosocial"]} },
         { "enablingObjectiveId": "enabling-16", "cognitiveTask": "physical_exam_interpretation", "placements": {"psychiatry":["chronic"]} },
         { "enablingObjectiveId": "enabling-18", "cognitiveTask": "shared_decision_making", "placements": {"psychiatry":["chronic","psychosocial"]} },
@@ -2717,14 +2778,16 @@
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "history_priorities", "placements": {"pediatrics":["acute"],"psychiatry":["acute"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "history_priorities", "placements": {"pediatrics":["acute"],"psychiatry":["acute"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "physical_exam_interpretation", "placements": {"pediatrics":["acute"],"psychiatry":["acute"]} },
+        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "most_likely_diagnosis", "placements": {"pediatrics":["acute"],"psychiatry":["acute"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "diagnostic_investigation", "placements": {"pediatrics":["acute"],"psychiatry":["acute"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "risk_stratification", "placements": {"pediatrics":["acute"],"psychiatry":["acute"]} },
-        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "diagnostic_criteria", "placements": {"pediatrics":["acute"],"psychiatry":["acute"]} },
+        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "diagnostic_investigation", "placements": {"pediatrics":["acute"],"psychiatry":["acute"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "diagnostic_investigation", "placements": {"pediatrics":["acute"],"psychiatry":["acute"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "laboratory_interpretation", "placements": {"pediatrics":["acute"],"psychiatry":["acute"]} },
         { "enablingObjectiveId": "enabling-9", "cognitiveTask": "initial_stabilization", "placements": {"pediatrics":["acute"],"psychiatry":["acute"]} },
         { "enablingObjectiveId": "enabling-10", "cognitiveTask": "disposition_escalation", "placements": {"pediatrics":["acute"],"psychiatry":["acute"]} },
-        { "enablingObjectiveId": "enabling-11", "cognitiveTask": "pharmacology_contraindications", "placements": {"pediatrics":["acute"],"psychiatry":["acute"]} },
+        { "enablingObjectiveId": "enabling-11", "cognitiveTask": "pharmacology_contraindications", "placements": {"pediatrics":["acute"],"psychiatry":["acute"],"medicine":["acute"]} },
+        { "enablingObjectiveId": "enabling-11", "cognitiveTask": "treatment_choice", "placements": {"medicine":["acute"],"psychiatry":["acute"]} },
         { "enablingObjectiveId": "enabling-12", "cognitiveTask": "disposition_escalation", "placements": {"pediatrics":["acute"],"psychiatry":["acute"]} }
       ],
       "omitted": {
@@ -2749,15 +2812,16 @@
     },
     "104-1": {
       "mappings": [
-        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "history_priorities", "placements": {"phelo":["acute"]} },
-        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "risk_stratification", "placements": {"phelo":["acute"]} },
-        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "physical_exam_interpretation", "placements": {"phelo":["acute"]} },
-        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "diagnostic_investigation", "placements": {"phelo":["acute"]} },
-        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "disposition_escalation", "placements": {"phelo":["acute"]} },
-        { "enablingObjectiveId": "enabling-8", "cognitiveTask": "patient_counselling", "placements": {"phelo":["acute"]} },
-        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "disposition_escalation", "placements": {"phelo":["acute"]} },
-        { "enablingObjectiveId": "enabling-10", "cognitiveTask": "diagnostic_investigation", "placements": {"phelo":["acute"]} },
-        { "enablingObjectiveId": "enabling-10", "cognitiveTask": "disposition_escalation", "placements": {"phelo":["acute"]} }
+        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "history_priorities", "placements": {"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "risk_stratification", "placements": {"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "physical_exam_interpretation", "placements": {"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "diagnostic_investigation", "placements": {"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "disposition_escalation", "placements": {"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-8", "cognitiveTask": "patient_counselling", "placements": {"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-8", "cognitiveTask": "health_literacy", "placements": {"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "disposition_escalation", "placements": {"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-10", "cognitiveTask": "diagnostic_investigation", "placements": {"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-10", "cognitiveTask": "disposition_escalation", "placements": {"pediatrics":["acute"]} }
       ],
       "omitted": {
         "overlap": ["enabling-1","enabling-6"],
@@ -2789,6 +2853,7 @@
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "physical_exam_interpretation", "placements": {"medicine":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "differential_diagnosis", "placements": {"medicine":["acute"],"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "most_likely_diagnosis", "placements": {"medicine":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "ecg_interpretation", "placements": {"medicine":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "pharmacology_contraindications", "placements": {"medicine":["acute"],"pediatrics":["acute"]} },
@@ -2804,26 +2869,28 @@
     },
     "107-1": {
       "mappings": [
-        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"],"psychiatry":["acute"]} },
-        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"],"psychiatry":["acute"]} },
-        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "risk_stratification", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"],"psychiatry":["acute"]} },
-        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"],"psychiatry":["acute"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute"],"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "risk_stratification", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"],"psychiatry":["acute"]} },
         { "enablingObjectiveId": "enabling-8", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"],"psychiatry":["acute"]} },
         { "enablingObjectiveId": "enabling-9", "cognitiveTask": "physical_exam_interpretation", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"],"psychiatry":["acute"]} },
+        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "most_likely_diagnosis", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"],"psychiatry":["acute"]} },
         { "enablingObjectiveId": "enabling-11", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"],"psychiatry":["acute"]} },
         { "enablingObjectiveId": "enabling-11", "cognitiveTask": "laboratory_interpretation", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"],"psychiatry":["acute"]} },
-        { "enablingObjectiveId": "enabling-11", "cognitiveTask": "imaging_interpretation", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"],"psychiatry":["acute"]} },
-        { "enablingObjectiveId": "enabling-12", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"],"psychiatry":["acute"]} },
+        { "enablingObjectiveId": "enabling-11", "cognitiveTask": "imaging_interpretation", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-12", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-14", "cognitiveTask": "treatment_choice", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"],"psychiatry":["acute"]} },
         { "enablingObjectiveId": "enabling-15", "cognitiveTask": "pharmacology_contraindications", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"],"psychiatry":["acute"]} },
         { "enablingObjectiveId": "enabling-15", "cognitiveTask": "treatment_choice", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"],"psychiatry":["acute"]} },
-        { "enablingObjectiveId": "enabling-16", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"],"psychiatry":["acute"]} },
-        { "enablingObjectiveId": "enabling-16", "cognitiveTask": "patient_safety", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"],"psychiatry":["acute"]} }
+        { "enablingObjectiveId": "enabling-16", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-16", "cognitiveTask": "patient_safety", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-17", "cognitiveTask": "treatment_choice", "placements": {"medicine":["prevention"],"pediatrics":["prevention"]} }
       ],
       "omitted": {
         "overlap": ["enabling-1","enabling-2","enabling-10","enabling-13"],
-        "outsideScope": ["enabling-17"]
+        "outsideScope": []
       }
     },
     "107-4": {
@@ -2834,7 +2901,7 @@
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "risk_stratification", "placements": {"medicine":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "laboratory_interpretation", "placements": {"medicine":["acute"],"pediatrics":["acute"]} },
-        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "pharmacology_contraindications", "placements": {"medicine":["chronic"],"pediatrics":["chronic"]} },
+        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "pharmacology_contraindications", "placements": {"medicine":["chronic","prevention"],"pediatrics":["chronic","prevention"]} },
         { "enablingObjectiveId": "enabling-8", "cognitiveTask": "treatment_choice", "placements": {"medicine":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-9", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["acute"],"pediatrics":["acute"]} }
       ],
@@ -2881,6 +2948,7 @@
       "mappings": [
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "history_priorities", "placements": {"surgery":["acute"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "physical_exam_interpretation", "placements": {"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "most_likely_diagnosis", "placements": {"surgery":["acute"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "initial_stabilization", "placements": {"surgery":["acute"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "patient_safety", "placements": {"surgery":["prevention","acute"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "disposition_escalation", "placements": {"surgery":["acute"]} },
@@ -2915,25 +2983,26 @@
       "mappings": [
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "history_priorities", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "physical_exam_interpretation", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
-        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "risk_stratification", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
-        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "history_priorities", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
-        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "risk_stratification", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "risk_stratification", "placements": {"surgery":["acute","psychosocial"],"pediatrics":["acute","psychosocial"]} },
+        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "history_priorities", "placements": {"surgery":["acute","prevention"],"pediatrics":["acute","prevention"]} },
+        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "risk_stratification", "placements": {"surgery":["acute","prevention"],"pediatrics":["acute","prevention"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "differential_diagnosis", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-9", "cognitiveTask": "imaging_interpretation", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-9", "cognitiveTask": "diagnostic_investigation", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
-        { "enablingObjectiveId": "enabling-10", "cognitiveTask": "diagnostic_investigation", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
-        { "enablingObjectiveId": "enabling-10", "cognitiveTask": "laboratory_interpretation", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-10", "cognitiveTask": "diagnostic_investigation", "placements": {"surgery":["acute","prevention"],"pediatrics":["acute","prevention"]} },
+        { "enablingObjectiveId": "enabling-10", "cognitiveTask": "laboratory_interpretation", "placements": {"surgery":["acute","prevention"],"pediatrics":["acute","prevention"]} },
         { "enablingObjectiveId": "enabling-12", "cognitiveTask": "procedural_intervention", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-13", "cognitiveTask": "treatment_choice", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-14", "cognitiveTask": "pharmacology_contraindications", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-15", "cognitiveTask": "disposition_escalation", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
-        { "enablingObjectiveId": "enabling-16", "cognitiveTask": "treatment_choice", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-16", "cognitiveTask": "treatment_choice", "placements": {"pediatrics":["prevention"],"surgery":["prevention"]} },
+        { "enablingObjectiveId": "enabling-16", "cognitiveTask": "pharmacology_contraindications", "placements": {"surgery":["prevention"]} },
         { "enablingObjectiveId": "enabling-18", "cognitiveTask": "follow_up_monitoring", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
-        { "enablingObjectiveId": "enabling-19", "cognitiveTask": "patient_counselling", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
-        { "enablingObjectiveId": "enabling-20", "cognitiveTask": "disposition_escalation", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-19", "cognitiveTask": "patient_counselling", "placements": {"surgery":["acute","psychosocial","prevention"],"pediatrics":["acute","psychosocial","prevention"]} },
+        { "enablingObjectiveId": "enabling-20", "cognitiveTask": "disposition_escalation", "placements": {"surgery":["acute","psychosocial"],"pediatrics":["acute","psychosocial"]} },
         { "enablingObjectiveId": "enabling-21", "cognitiveTask": "follow_up_monitoring", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-21", "cognitiveTask": "disposition_escalation", "placements": {"surgery":["acute"],"pediatrics":["acute"]} },
-        { "enablingObjectiveId": "enabling-22", "cognitiveTask": "history_priorities", "placements": {"surgery":["acute"],"pediatrics":["acute"]} }
+        { "enablingObjectiveId": "enabling-22", "cognitiveTask": "history_priorities", "placements": {"surgery":["acute","psychosocial"],"pediatrics":["acute","psychosocial"]} }
       ],
       "omitted": {
         "overlap": ["enabling-1","enabling-8","enabling-11","enabling-17"],
@@ -2997,12 +3066,26 @@
         { "enablingObjectiveId": "enabling-1", "cognitiveTask": "physical_exam_interpretation", "placements": {"surgery":["acute"]} },
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "diagnostic_investigation", "placements": {"surgery":["acute"]} },
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "imaging_interpretation", "placements": {"surgery":["acute"]} },
-        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "shared_decision_making", "placements": {"surgery":["acute"]} },
-        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "capacity_consent", "placements": {"surgery":["acute"]} }
+        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "capacity_consent", "placements": {"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "history_priorities", "placements": {"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-6", "cognitiveTask": "risk_stratification", "placements": {"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "physical_exam_interpretation", "placements": {"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "risk_stratification", "placements": {"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "most_likely_diagnosis", "placements": {"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-8", "cognitiveTask": "follow_up_monitoring", "placements": {"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-11", "cognitiveTask": "diagnostic_investigation", "placements": {"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-11", "cognitiveTask": "imaging_interpretation", "placements": {"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-12", "cognitiveTask": "diagnostic_investigation", "placements": {"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-14", "cognitiveTask": "initial_stabilization", "placements": {"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-15", "cognitiveTask": "treatment_choice", "placements": {"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-16", "cognitiveTask": "treatment_choice", "placements": {"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-17", "cognitiveTask": "disposition_escalation", "placements": {"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-17", "cognitiveTask": "procedural_intervention", "placements": {"surgery":["acute"]} },
+        { "enablingObjectiveId": "enabling-18", "cognitiveTask": "patient_counselling", "placements": {"surgery":["acute"]} }
       ],
       "omitted": {
-        "overlap": [],
-        "outsideScope": []
+        "overlap": ["enabling-5","enabling-9","enabling-10","enabling-13"],
+        "outsideScope": ["enabling-3"]
       }
     },
     "109-11": {
@@ -3027,8 +3110,8 @@
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "physical_exam_interpretation", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "differential_diagnosis", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "physical_exam_interpretation", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
-        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "risk_stratification", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
-        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "risk_stratification", "placements": {"medicine":["acute","prevention"],"surgery":["acute","prevention"],"pediatrics":["acute","prevention"]} },
+        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute","prevention"],"surgery":["acute","prevention"],"pediatrics":["acute","prevention"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-8", "cognitiveTask": "imaging_interpretation", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-8", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
@@ -3036,8 +3119,9 @@
         { "enablingObjectiveId": "enabling-11", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-12", "cognitiveTask": "treatment_choice", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-12", "cognitiveTask": "procedural_intervention", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
-        { "enablingObjectiveId": "enabling-13", "cognitiveTask": "pharmacology_contraindications", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
-        { "enablingObjectiveId": "enabling-14", "cognitiveTask": "treatment_choice", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} }
+        { "enablingObjectiveId": "enabling-13", "cognitiveTask": "pharmacology_contraindications", "placements": {"medicine":["acute","prevention"],"surgery":["acute","prevention"],"pediatrics":["acute","prevention"]} },
+        { "enablingObjectiveId": "enabling-14", "cognitiveTask": "treatment_choice", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-14", "cognitiveTask": "canadian_obligations", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} }
       ],
       "omitted": {
         "overlap": ["enabling-1","enabling-6","enabling-9"],
@@ -3115,11 +3199,12 @@
         { "enablingObjectiveId": "enabling-10", "cognitiveTask": "pharmacology_contraindications", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"],"obgyn":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-11", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"],"obgyn":["acute"]} },
         { "enablingObjectiveId": "enabling-12", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["chronic"],"surgery":["chronic"],"pediatrics":["chronic"],"obgyn":["chronic"]} },
-        { "enablingObjectiveId": "enabling-12", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["chronic"],"surgery":["chronic"],"pediatrics":["chronic"],"obgyn":["chronic"]} }
+        { "enablingObjectiveId": "enabling-12", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["chronic"],"surgery":["chronic"],"pediatrics":["chronic"],"obgyn":["chronic"]} },
+        { "enablingObjectiveId": "enabling-13", "cognitiveTask": "treatment_choice", "placements": {"medicine":["prevention"],"pediatrics":["prevention"],"obgyn":["prevention"]} }
       ],
       "omitted": {
         "overlap": ["enabling-1","enabling-9"],
-        "outsideScope": ["enabling-13"]
+        "outsideScope": []
       }
     },
     "110-2": {
@@ -3157,7 +3242,7 @@
         { "enablingObjectiveId": "enabling-13", "cognitiveTask": "treatment_choice", "placements": {"medicine":["chronic"],"surgery":["chronic"]} },
         { "enablingObjectiveId": "enabling-13", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["chronic"],"surgery":["chronic"]} },
         { "enablingObjectiveId": "enabling-14", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["chronic"],"surgery":["chronic"]} },
-        { "enablingObjectiveId": "enabling-14", "cognitiveTask": "shared_decision_making", "placements": {"medicine":["chronic"],"surgery":["chronic"]} },
+        { "enablingObjectiveId": "enabling-14", "cognitiveTask": "shared_decision_making", "placements": {"medicine":["chronic","prevention"],"surgery":["chronic"]} },
         { "enablingObjectiveId": "enabling-15", "cognitiveTask": "pharmacology_contraindications", "placements": {"medicine":["acute","chronic"],"surgery":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-16", "cognitiveTask": "history_priorities", "placements": {"medicine":["chronic"],"surgery":["chronic"]} },
         { "enablingObjectiveId": "enabling-17", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["chronic"],"surgery":["chronic"]} }
@@ -3173,6 +3258,7 @@
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "differential_diagnosis", "placements": {"obgyn":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "diagnostic_investigation", "placements": {"obgyn":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "history_priorities", "placements": {"obgyn":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "most_likely_diagnosis", "placements": {"obgyn":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "physical_exam_interpretation", "placements": {"obgyn":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "laboratory_interpretation", "placements": {"obgyn":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "diagnostic_investigation", "placements": {"obgyn":["acute","chronic"]} },
@@ -3184,8 +3270,7 @@
         { "enablingObjectiveId": "enabling-12", "cognitiveTask": "treatment_choice", "placements": {"obgyn":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-13", "cognitiveTask": "disposition_escalation", "placements": {"obgyn":["acute"]} },
         { "enablingObjectiveId": "enabling-14", "cognitiveTask": "canadian_obligations", "placements": {"obgyn":["acute","chronic"]} },
-        { "enablingObjectiveId": "enabling-15", "cognitiveTask": "difficult_news", "placements": {"obgyn":["acute","chronic"]} },
-        { "enablingObjectiveId": "enabling-15", "cognitiveTask": "disposition_escalation", "placements": {"obgyn":["acute","chronic"]} }
+        { "enablingObjectiveId": "enabling-15", "cognitiveTask": "patient_counselling", "placements": {"obgyn":["acute","chronic"]} }
       ],
       "omitted": {
         "overlap": ["enabling-1","enabling-6","enabling-10"],
@@ -3214,14 +3299,14 @@
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "physical_exam_interpretation", "placements": {"pediatrics":["acute","psychosocial"],"psychiatry":["acute","psychosocial"],"phelo":["acute","psychosocial"]} },
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "risk_stratification", "placements": {"pediatrics":["acute","psychosocial"],"psychiatry":["acute","psychosocial"],"phelo":["acute","psychosocial"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "history_priorities", "placements": {"pediatrics":["psychosocial"],"psychiatry":["psychosocial"],"phelo":["psychosocial"]} },
-        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "most_likely_diagnosis", "placements": {"pediatrics":["acute","psychosocial"],"psychiatry":["acute","psychosocial"],"phelo":["acute","psychosocial"]} },
+        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "most_likely_diagnosis", "placements": {"pediatrics":["acute","psychosocial"],"psychiatry":["acute","psychosocial"],"medicine":["acute"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "risk_stratification", "placements": {"pediatrics":["psychosocial"],"psychiatry":["psychosocial"],"phelo":["psychosocial"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "history_priorities", "placements": {"pediatrics":["psychosocial"],"psychiatry":["psychosocial"],"phelo":["psychosocial"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "differential_diagnosis", "placements": {"pediatrics":["acute","psychosocial"],"psychiatry":["acute","psychosocial"],"phelo":["acute","psychosocial"]} },
-        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "diagnostic_investigation", "placements": {"pediatrics":["acute"],"psychiatry":["acute"],"phelo":["acute"]} },
-        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "imaging_interpretation", "placements": {"pediatrics":["acute"],"psychiatry":["acute"],"phelo":["acute"]} },
-        { "enablingObjectiveId": "enabling-10", "cognitiveTask": "diagnostic_investigation", "placements": {"pediatrics":["acute"],"psychiatry":["acute"],"phelo":["acute"]} },
-        { "enablingObjectiveId": "enabling-10", "cognitiveTask": "laboratory_interpretation", "placements": {"pediatrics":["acute"],"psychiatry":["acute"],"phelo":["acute"]} },
+        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "diagnostic_investigation", "placements": {"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "imaging_interpretation", "placements": {"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-10", "cognitiveTask": "diagnostic_investigation", "placements": {"pediatrics":["acute"],"psychiatry":["acute"]} },
+        { "enablingObjectiveId": "enabling-10", "cognitiveTask": "laboratory_interpretation", "placements": {"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-11", "cognitiveTask": "canadian_obligations", "placements": {"pediatrics":["acute","psychosocial"],"psychiatry":["acute","psychosocial"],"phelo":["acute","psychosocial"]} },
         { "enablingObjectiveId": "enabling-12", "cognitiveTask": "patient_safety", "placements": {"pediatrics":["acute","psychosocial"],"psychiatry":["acute","psychosocial"],"phelo":["acute","psychosocial"]} },
         { "enablingObjectiveId": "enabling-13", "cognitiveTask": "canadian_obligations", "placements": {"pediatrics":["acute","psychosocial"],"psychiatry":["acute","psychosocial"],"phelo":["acute","psychosocial"]} },
@@ -3238,16 +3323,16 @@
     },
     "114-2": {
       "mappings": [
-        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "most_likely_diagnosis", "placements": {"psychiatry":["acute","psychosocial"],"phelo":["acute","psychosocial"]} },
-        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "physical_exam_interpretation", "placements": {"psychiatry":["acute","psychosocial"],"phelo":["acute","psychosocial"]} },
-        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "history_priorities", "placements": {"psychiatry":["psychosocial"],"phelo":["psychosocial"]} },
+        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "most_likely_diagnosis", "placements": {"psychiatry":["acute","psychosocial"],"medicine":["psychosocial"]} },
+        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "physical_exam_interpretation", "placements": {"psychiatry":["acute","psychosocial"],"phelo":["acute","psychosocial"],"medicine":["psychosocial"],"surgery":["psychosocial"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "history_priorities", "placements": {"psychiatry":["psychosocial"],"phelo":["psychosocial"],"medicine":["psychosocial"],"surgery":["psychosocial"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "risk_stratification", "placements": {"psychiatry":["psychosocial"],"phelo":["psychosocial"]} },
-        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "capacity_consent", "placements": {"psychiatry":["acute","psychosocial"],"phelo":["acute","psychosocial"]} },
-        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "patient_safety", "placements": {"psychiatry":["acute","psychosocial"],"phelo":["acute","psychosocial"]} },
-        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "disposition_escalation", "placements": {"psychiatry":["acute","psychosocial"],"phelo":["acute","psychosocial"]} },
+        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "capacity_consent", "placements": {"psychiatry":["acute","psychosocial"],"phelo":["acute","psychosocial"],"medicine":["psychosocial"],"surgery":["psychosocial"]} },
+        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "patient_safety", "placements": {"psychiatry":["acute","psychosocial"],"phelo":["acute","psychosocial"],"medicine":["psychosocial"],"surgery":["psychosocial"]} },
+        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "disposition_escalation", "placements": {"psychiatry":["acute","psychosocial"],"phelo":["acute","psychosocial"],"medicine":["psychosocial"],"surgery":["psychosocial"]} },
         { "enablingObjectiveId": "enabling-8", "cognitiveTask": "shared_decision_making", "placements": {"psychiatry":["psychosocial"],"phelo":["psychosocial"]} },
         { "enablingObjectiveId": "enabling-8", "cognitiveTask": "disposition_escalation", "placements": {"psychiatry":["psychosocial"],"phelo":["psychosocial"]} },
-        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "patient_counselling", "placements": {"psychiatry":["psychosocial"],"phelo":["psychosocial"]} }
+        { "enablingObjectiveId": "enabling-9", "cognitiveTask": "patient_counselling", "placements": {"psychiatry":["psychosocial"],"phelo":["psychosocial"],"medicine":["psychosocial"],"surgery":["psychosocial"]} }
       ],
       "omitted": {
         "overlap": ["enabling-1","enabling-6"],
@@ -3258,16 +3343,16 @@
       "mappings": [
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "risk_stratification", "placements": {"obgyn":["psychosocial"],"psychiatry":["psychosocial"],"phelo":["psychosocial"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "risk_stratification", "placements": {"obgyn":["psychosocial"],"psychiatry":["psychosocial"],"phelo":["psychosocial"]} },
-        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "most_likely_diagnosis", "placements": {"obgyn":["acute","psychosocial"],"psychiatry":["acute","psychosocial"],"phelo":["acute","psychosocial"]} },
+        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "most_likely_diagnosis", "placements": {"obgyn":["acute","psychosocial"],"psychiatry":["acute","psychosocial"],"medicine":["psychosocial"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "physical_exam_interpretation", "placements": {"obgyn":["acute","psychosocial"],"psychiatry":["acute","psychosocial"],"phelo":["acute","psychosocial"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "history_priorities", "placements": {"obgyn":["psychosocial"],"psychiatry":["psychosocial"],"phelo":["psychosocial"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "risk_stratification", "placements": {"obgyn":["acute","psychosocial"],"psychiatry":["acute","psychosocial"],"phelo":["acute","psychosocial"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "canadian_obligations", "placements": {"obgyn":["acute","psychosocial"],"psychiatry":["acute","psychosocial"],"phelo":["acute","psychosocial"]} },
         { "enablingObjectiveId": "enabling-9", "cognitiveTask": "patient_counselling", "placements": {"obgyn":["psychosocial"],"psychiatry":["psychosocial"],"phelo":["psychosocial"]} },
-        { "enablingObjectiveId": "enabling-10", "cognitiveTask": "confidentiality", "placements": {"obgyn":["acute","psychosocial"],"psychiatry":["acute","psychosocial"],"phelo":["acute","psychosocial"]} },
+        { "enablingObjectiveId": "enabling-10", "cognitiveTask": "confidentiality", "placements": {"obgyn":["acute","psychosocial"],"psychiatry":["acute","psychosocial"],"phelo":["acute","psychosocial"],"medicine":["psychosocial"],"surgery":["psychosocial"]} },
         { "enablingObjectiveId": "enabling-11", "cognitiveTask": "patient_safety", "placements": {"obgyn":["acute","psychosocial"],"psychiatry":["acute","psychosocial"],"phelo":["acute","psychosocial"]} },
         { "enablingObjectiveId": "enabling-11", "cognitiveTask": "treatment_choice", "placements": {"obgyn":["acute","psychosocial"],"psychiatry":["acute","psychosocial"],"phelo":["acute","psychosocial"]} },
-        { "enablingObjectiveId": "enabling-12", "cognitiveTask": "treatment_barriers", "placements": {"obgyn":["acute","psychosocial"],"psychiatry":["acute","psychosocial"],"phelo":["acute","psychosocial"]} },
+        { "enablingObjectiveId": "enabling-12", "cognitiveTask": "treatment_barriers", "placements": {"obgyn":["acute","psychosocial"],"psychiatry":["acute","psychosocial"],"phelo":["acute","psychosocial"],"medicine":["psychosocial"],"surgery":["psychosocial"]} },
         { "enablingObjectiveId": "enabling-13", "cognitiveTask": "follow_up_monitoring", "placements": {"obgyn":["psychosocial"],"psychiatry":["psychosocial"],"phelo":["psychosocial"]} },
         { "enablingObjectiveId": "enabling-14", "cognitiveTask": "patient_safety", "placements": {"obgyn":["acute","psychosocial"],"psychiatry":["acute","psychosocial"],"phelo":["acute","psychosocial"]} }
       ],
@@ -3316,6 +3401,7 @@
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "physical_exam_interpretation", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "most_likely_diagnosis", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "laboratory_interpretation", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "diagnostic_investigation", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "imaging_interpretation", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
@@ -3342,7 +3428,6 @@
         { "enablingObjectiveId": "enabling-10", "cognitiveTask": "procedural_intervention", "placements": {"medicine":["acute"],"surgery":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-11", "cognitiveTask": "treatment_choice", "placements": {"medicine":["chronic"],"surgery":["chronic"],"pediatrics":["chronic"]} },
         { "enablingObjectiveId": "enabling-12", "cognitiveTask": "long_term_management", "placements": {"medicine":["chronic"],"surgery":["chronic"],"pediatrics":["chronic"]} },
-        { "enablingObjectiveId": "enabling-12", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["chronic"],"surgery":["chronic"],"pediatrics":["chronic"]} },
         { "enablingObjectiveId": "enabling-13", "cognitiveTask": "follow_up_monitoring", "placements": {"medicine":["chronic"],"surgery":["chronic"],"pediatrics":["chronic"]} }
       ],
       "omitted": {
@@ -3427,14 +3512,14 @@
     },
     "121-1": {
       "mappings": [
-        { "enablingObjectiveId": "enabling-1", "cognitiveTask": "capacity_consent", "placements": {"phelo":["acute","chronic","psychosocial"]} },
-        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "capacity_consent", "placements": {"phelo":["acute","chronic","psychosocial"]} },
-        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "informed_consent_discussion", "placements": {"phelo":["acute","chronic","psychosocial"]} },
+        { "enablingObjectiveId": "enabling-1", "cognitiveTask": "capacity_consent", "placements": {"phelo":["acute","chronic","psychosocial"],"surgery":["acute","chronic","prevention","psychosocial"],"obgyn":["acute","chronic","prevention","psychosocial"],"psychiatry":["psychosocial"],"medicine":["psychosocial"],"pediatrics":["psychosocial"]} },
+        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "capacity_consent", "placements": {"phelo":["acute","chronic","psychosocial"],"surgery":["acute","chronic","prevention"],"obgyn":["acute","chronic","prevention"],"medicine":["acute","chronic"],"pediatrics":["acute","chronic"],"psychiatry":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "informed_consent_discussion", "placements": {"phelo":["acute","chronic","psychosocial"],"surgery":["acute","chronic","prevention"],"obgyn":["acute","chronic","prevention"],"pediatrics":["prevention"],"medicine":["prevention"],"psychiatry":["prevention"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "capacity_consent", "placements": {"phelo":["acute","chronic","psychosocial"]} },
-        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "canadian_obligations", "placements": {"phelo":["acute","chronic","psychosocial"]} },
+        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "canadian_obligations", "placements": {"phelo":["acute","chronic","psychosocial"],"surgery":["acute","chronic","prevention"],"obgyn":["acute","chronic","prevention"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "canadian_obligations", "placements": {"phelo":["acute","chronic","psychosocial"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "confidentiality", "placements": {"phelo":["acute","chronic","psychosocial"]} },
-        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "capacity_consent", "placements": {"phelo":["acute","chronic","psychosocial"]} }
+        { "enablingObjectiveId": "enabling-7", "cognitiveTask": "capacity_consent", "placements": {"phelo":["acute","chronic","psychosocial"],"surgery":["acute","chronic","prevention"],"obgyn":["acute","chronic","prevention"],"medicine":["prevention"],"pediatrics":["prevention"],"psychiatry":["prevention"]} }
       ],
       "omitted": {
         "overlap": [],
@@ -3444,12 +3529,12 @@
     "121-2": {
       "mappings": [
         { "enablingObjectiveId": "enabling-1", "cognitiveTask": "ethics", "placements": {"phelo":["acute","chronic","psychosocial"]} },
-        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "patient_counselling", "placements": {"phelo":["psychosocial"]} },
-        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "health_literacy", "placements": {"phelo":["acute","chronic","psychosocial"]} },
+        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "patient_counselling", "placements": {"phelo":["psychosocial"],"surgery":["psychosocial"],"obgyn":["psychosocial"],"medicine":["psychosocial"],"pediatrics":["psychosocial"],"psychiatry":["psychosocial"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "health_literacy", "placements": {"phelo":["acute","chronic","psychosocial"],"surgery":["acute","chronic","psychosocial"],"obgyn":["acute","chronic","psychosocial"],"medicine":["acute","chronic","psychosocial"],"pediatrics":["acute","chronic","psychosocial"],"psychiatry":["acute","chronic","psychosocial"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "patient_counselling", "placements": {"phelo":["acute","chronic","psychosocial"]} },
-        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "difficult_news", "placements": {"phelo":["acute","chronic","psychosocial"]} },
-        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "error_disclosure", "placements": {"phelo":["acute","chronic","psychosocial"]} },
-        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "ethics", "placements": {"phelo":["chronic","psychosocial"]} },
+        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "difficult_news", "placements": {"phelo":["acute","chronic","psychosocial"],"surgery":["acute","chronic","psychosocial"],"obgyn":["acute","chronic","psychosocial"],"medicine":["acute","chronic","psychosocial"],"pediatrics":["acute","chronic","psychosocial"],"psychiatry":["acute","chronic","psychosocial"]} },
+        { "enablingObjectiveId": "enabling-4", "cognitiveTask": "error_disclosure", "placements": {"phelo":["acute","chronic","psychosocial"],"surgery":["acute","chronic"],"obgyn":["acute","chronic"],"medicine":["acute","chronic"],"pediatrics":["acute","chronic"],"psychiatry":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "ethics", "placements": {"phelo":["chronic","psychosocial"],"surgery":["psychosocial"],"obgyn":["psychosocial"],"medicine":["psychosocial"],"pediatrics":["psychosocial"],"psychiatry":["psychosocial"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "patient_counselling", "placements": {"phelo":["chronic","psychosocial"]} }
       ],
       "omitted": {
@@ -3461,7 +3546,7 @@
       "mappings": [
         { "enablingObjectiveId": "enabling-1", "cognitiveTask": "canadian_obligations", "placements": {"phelo":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "canadian_obligations", "placements": {"phelo":["acute","chronic"]} },
-        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "error_disclosure", "placements": {"phelo":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-3", "cognitiveTask": "error_disclosure", "placements": {"phelo":["acute","chronic"],"medicine":["acute","chronic"],"surgery":["acute","chronic"],"obgyn":["acute","chronic"],"pediatrics":["acute","chronic"],"psychiatry":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "canadian_obligations", "placements": {"phelo":["acute","chronic"]} }
       ],
       "omitted": {
@@ -3524,14 +3609,14 @@
         { "enablingObjectiveId": "enabling-9", "cognitiveTask": "pharmacology_contraindications", "placements": {"medicine":["acute","chronic","prevention"],"psychiatry":["acute","chronic","prevention"],"phelo":["acute","chronic","prevention"]} },
         { "enablingObjectiveId": "enabling-10", "cognitiveTask": "treatment_barriers", "placements": {"medicine":["chronic"],"psychiatry":["chronic"],"phelo":["chronic"]} },
         { "enablingObjectiveId": "enabling-12", "cognitiveTask": "canadian_obligations", "placements": {"medicine":["acute","chronic","prevention"],"psychiatry":["acute","chronic","prevention"],"phelo":["acute","chronic","prevention"]} },
-        { "enablingObjectiveId": "enabling-13", "cognitiveTask": "patient_safety", "placements": {"medicine":["acute","chronic","prevention"],"psychiatry":["acute","chronic","prevention"],"phelo":["acute","chronic","prevention"]} },
+        { "enablingObjectiveId": "enabling-13", "cognitiveTask": "patient_safety", "placements": {"medicine":["acute","chronic","prevention"],"psychiatry":["acute","chronic","prevention"],"phelo":["acute","chronic","prevention"],"surgery":["acute","chronic","prevention"],"pediatrics":["acute","chronic","prevention"],"obgyn":["acute","chronic","prevention"]} },
         { "enablingObjectiveId": "enabling-14", "cognitiveTask": "canadian_obligations", "placements": {"medicine":["acute","chronic","prevention"],"psychiatry":["acute","chronic","prevention"],"phelo":["acute","chronic","prevention"]} },
         { "enablingObjectiveId": "enabling-15", "cognitiveTask": "follow_up_monitoring", "placements": {"medicine":["acute","chronic"],"psychiatry":["acute","chronic"],"phelo":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-17", "cognitiveTask": "shared_decision_making", "placements": {"medicine":["chronic"],"psychiatry":["chronic"],"phelo":["chronic"]} },
         { "enablingObjectiveId": "enabling-18", "cognitiveTask": "patient_counselling", "placements": {"medicine":["acute","chronic"],"psychiatry":["acute","chronic"],"phelo":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-19", "cognitiveTask": "patient_counselling", "placements": {"medicine":["acute","chronic"],"psychiatry":["acute","chronic"],"phelo":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-20", "cognitiveTask": "shared_decision_making", "placements": {"medicine":["acute","chronic"],"psychiatry":["acute","chronic"],"phelo":["acute","chronic"]} },
-        { "enablingObjectiveId": "enabling-20", "cognitiveTask": "patient_safety", "placements": {"medicine":["acute","chronic"],"psychiatry":["acute","chronic"],"phelo":["acute","chronic"]} }
+        { "enablingObjectiveId": "enabling-20", "cognitiveTask": "patient_safety", "placements": {"medicine":["acute","chronic"],"psychiatry":["acute","chronic"],"phelo":["acute","chronic"],"surgery":["acute","chronic"],"pediatrics":["acute","chronic"],"obgyn":["acute","chronic"]} }
       ],
       "omitted": {
         "overlap": ["enabling-1","enabling-5","enabling-11","enabling-16"],
@@ -3582,15 +3667,14 @@
         { "enablingObjectiveId": "enabling-16", "cognitiveTask": "evidence_statistical_interpretation", "placements": {"phelo":["prevention","psychosocial"]} },
         { "enablingObjectiveId": "enabling-17", "cognitiveTask": "history_priorities", "placements": {"phelo":["psychosocial"]} },
         { "enablingObjectiveId": "enabling-17", "cognitiveTask": "patient_counselling", "placements": {"phelo":["psychosocial"]} },
-        { "enablingObjectiveId": "enabling-18", "cognitiveTask": "patient_safety", "placements": {"phelo":["psychosocial"]} },
+        { "enablingObjectiveId": "enabling-18", "cognitiveTask": "patient_safety", "placements": {"phelo":["psychosocial"],"medicine":["psychosocial"],"surgery":["psychosocial"],"obgyn":["psychosocial"],"psychiatry":["psychosocial"],"pediatrics":["psychosocial"]} },
         { "enablingObjectiveId": "enabling-19", "cognitiveTask": "diagnostic_investigation", "placements": {"phelo":["prevention"]} },
-        { "enablingObjectiveId": "enabling-21", "cognitiveTask": "health_literacy", "placements": {"phelo":["psychosocial"]} },
-        { "enablingObjectiveId": "enabling-22", "cognitiveTask": "health_literacy", "placements": {"phelo":["psychosocial"]} },
+        { "enablingObjectiveId": "enabling-21", "cognitiveTask": "health_literacy", "placements": {"phelo":["psychosocial"],"medicine":["psychosocial"],"surgery":["psychosocial"],"obgyn":["psychosocial"],"psychiatry":["psychosocial"],"pediatrics":["psychosocial"]} },
+        { "enablingObjectiveId": "enabling-22", "cognitiveTask": "health_literacy", "placements": {"phelo":["psychosocial"],"medicine":["psychosocial"],"surgery":["psychosocial"],"obgyn":["psychosocial"],"psychiatry":["psychosocial"],"pediatrics":["psychosocial"]} },
         { "enablingObjectiveId": "enabling-24", "cognitiveTask": "shared_decision_making", "placements": {"phelo":["psychosocial"]} },
         { "enablingObjectiveId": "enabling-25", "cognitiveTask": "shared_decision_making", "placements": {"phelo":["psychosocial"]} },
         { "enablingObjectiveId": "enabling-26", "cognitiveTask": "ethics", "placements": {"phelo":["psychosocial"]} },
-        { "enablingObjectiveId": "enabling-28", "cognitiveTask": "patient_safety", "placements": {"phelo":["psychosocial"]} },
-        { "enablingObjectiveId": "enabling-29", "cognitiveTask": "professional_boundaries", "placements": {"phelo":["psychosocial"]} },
+        { "enablingObjectiveId": "enabling-28", "cognitiveTask": "patient_safety", "placements": {"phelo":["psychosocial"],"medicine":["prevention"],"surgery":["prevention"],"obgyn":["prevention"],"psychiatry":["prevention"],"pediatrics":["prevention"]} },
         { "enablingObjectiveId": "enabling-29", "cognitiveTask": "patient_counselling", "placements": {"phelo":["psychosocial"]} }
       ],
       "omitted": {
@@ -3624,8 +3708,10 @@
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "physical_exam_interpretation", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-2", "cognitiveTask": "differential_diagnosis", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute","chronic"]} },
+        { "enablingObjectiveId": "enabling-2", "cognitiveTask": "most_likely_diagnosis", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "pharmacology_contraindications", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-5", "cognitiveTask": "initial_stabilization", "placements": {"medicine":["acute"],"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-5", "cognitiveTask": "treatment_choice", "placements": {"medicine":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-6", "cognitiveTask": "pharmacology_contraindications", "placements": {"medicine":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-7", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-8", "cognitiveTask": "disposition_escalation", "placements": {"medicine":["chronic"],"pediatrics":["chronic"]} },
@@ -3639,6 +3725,7 @@
     "130": {
       "mappings": [
         { "enablingObjectiveId": "enabling-1", "cognitiveTask": "differential_diagnosis", "placements": {"medicine":["acute"],"pediatrics":["acute"]} },
+        { "enablingObjectiveId": "enabling-1", "cognitiveTask": "most_likely_diagnosis", "placements": {"medicine":["acute"],"pediatrics":["acute"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "history_priorities", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-3", "cognitiveTask": "physical_exam_interpretation", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute","chronic"]} },
         { "enablingObjectiveId": "enabling-4", "cognitiveTask": "differential_diagnosis", "placements": {"medicine":["acute","chronic"],"pediatrics":["acute","chronic"]} },

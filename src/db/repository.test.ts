@@ -67,7 +67,6 @@ describe("LocalStudyRepository", () => {
     expect(await restored.getFreshCount(null)).toBe(0);
     const encounter = await restored.beginEncounter(question, "fresh");
     await restored.revealAnswer(encounter.id);
-    expect((await restored.getSamplingContext()).objectiveStats).toEqual({});
   });
 
   it("loads stored version-two questions containing the legacy duplicate rationale", async () => {
@@ -159,9 +158,11 @@ describe("LocalStudyRepository", () => {
     const correctAttempt = await repository.beginEncounter(correct, "fresh");
     await repository.recordSelection(correctAttempt.id, "A", true);
     vi.spyOn(Math, "random").mockReturnValue(0);
-    expect(await repository.getRandomMissedQuestion()).toEqual(missed);
+    const first = await repository.getRandomMissedQuestion();
+    expect([missed, revealed]).toContainEqual(first);
     expect(await repository.getRandomMissedQuestion(missed.id)).toEqual(revealed);
-    expect(await repository.getRandomMissedQuestion(correct.id)).toEqual(missed);
+    expect(await repository.getRandomMissedQuestion(revealed.id)).toEqual(missed);
+    expect(await repository.getRandomMissedQuestion(correct.id)).toEqual(first);
   });
 
   it("returns no manual review question when there are no saved misses", async () => {
@@ -172,27 +173,20 @@ describe("LocalStudyRepository", () => {
     expect(await repository.getRandomMissedQuestion()).toBeUndefined();
   });
 
-  it("preserves inactive queues and filters coverage before taking its rolling window", async () => {
+  it("preserves inactive queues and shares correct rates across focuses", async () => {
     const focus = { discipline: "medicine" as const, objectiveId: "14" };
     const otherFocus = { discipline: "medicine" as const };
     const mixed = makeQuestion({ generatedAt: "2026-01-01T00:00:00Z" });
-    const focused = Array.from({ length: 201 }, (_, index) => makeQuestion({
-      generationFocus: focus, generatedAt: new Date(Date.UTC(2026, 0, 2, 0, index)).toISOString()
-    }));
+    const focused = makeQuestion({ generationFocus: focus });
     const other = makeQuestion({ generationFocus: otherFocus });
     await repository.enqueue(mixed);
-    await repository.enqueue(focused[0]);
+    await repository.enqueue(focused);
     await repository.enqueue(other);
-    await database.questions.bulkPut(focused);
     expect((await repository.getFreshQuestions()).map((q) => q.id)).toEqual([mixed.id]);
-    expect((await repository.getFreshQuestions(focus)).map((q) => q.id)).toEqual([focused[0].id]);
+    expect((await repository.getFreshQuestions(focus)).map((q) => q.id)).toEqual([focused.id]);
     expect(await repository.getFreshCount(otherFocus)).toBe(1);
-    expect((await repository.getSamplingContext()).questions.map((q) => q.id)).toEqual([mixed.id]);
-    expect((await repository.getSamplingContext(focus)).questions.map((q) => q.id)).toEqual(focused.slice(1).map((q) => q.id));
-    const encounter = await repository.beginEncounter(focused[0], "fresh");
+    const encounter = await repository.beginEncounter(focused, "fresh");
     await repository.recordSelection(encounter.id, "B", false);
-    expect((await repository.getSamplingContext()).objectiveStats["14"]).toMatchObject({ attempts: 1, errors: 1 });
-    expect((await repository.getSamplingContext(focus)).objectiveStats["14"]).toMatchObject({ attempts: 1, errors: 1 });
     expect((await repository.getCorrectRates()).recent20).toEqual({ correct: 0, total: 1 });
   });
 
@@ -206,7 +200,7 @@ describe("LocalStudyRepository", () => {
     await database.encounters.update(review.id, { startedAt: "2099-01-01T00:00:00Z" });
     const before = {
       encounters: await database.encounters.toArray(), queue: await database.queueItems.toArray(),
-      rates: await repository.getCorrectRates(), sampling: await repository.getSamplingContext()
+      rates: await repository.getCorrectRates()
     };
     expect(await repository.getQuestionById(question.id)).toEqual(question);
     expect(await repository.getSavedEncounter(question.id, first.id)).toEqual(completed);
@@ -214,7 +208,7 @@ describe("LocalStudyRepository", () => {
     expect((await repository.getRecentQuestionTopics())[0].encounterId).toBe(first.id);
     expect({
       encounters: await database.encounters.toArray(), queue: await database.queueItems.toArray(),
-      rates: await repository.getCorrectRates(), sampling: await repository.getSamplingContext()
+      rates: await repository.getCorrectRates()
     }).toEqual(before);
   });
 
@@ -427,7 +421,7 @@ describe("LocalStudyRepository", () => {
     expect((await repository.getReviewQuestion())?.id).toBe(missedQuestion.id);
   });
 
-  it("counts queued and presented questions once across reloads, excluding reviews and failed generations", async () => {
+  it("preserves queue, encounter tags and recent questions across reloads", async () => {
     const first = makeQuestion({ generatedAt: "2026-10-16T10:00:00Z" });
     const second = makeQuestion({ generatedAt: "2026-10-16T10:00:01Z" });
     await repository.enqueue(first);
@@ -442,9 +436,6 @@ describe("LocalStudyRepository", () => {
     await repository.recordSelection(review.id, "A", true);
     await repository.logGeneration({ topicId: second.topicId, model: second.model, outcome: "error", code: "TIMEOUT" });
     const reloaded = new LocalStudyRepository(database);
-    const context = await reloaded.getSamplingContext();
-    expect(context.questions.map((q) => q.id)).toEqual([first.id, second.id]);
-    expect(context.objectiveStats["14"]).toMatchObject({ attempts: 2, errors: 1, recentCount: 2 });
     expect(await reloaded.getFreshCount()).toBe(1);
     expect((await database.encounters.get(encounter.id))?.blueprint).toEqual(first.blueprint);
     expect((await reloaded.getRecentGeneratedQuestions()).map((q) => q.id)).toEqual([second.id, first.id]);
@@ -466,15 +457,6 @@ describe("LocalStudyRepository", () => {
     });
   });
 
-  it("retains only the last 200 generated questions for coverage", async () => {
-    const questions = Array.from({ length: 205 }, (_, i) => makeQuestion({ generatedAt: new Date(Date.parse("2026-10-16T00:00:00Z") + i * 1000).toISOString() }));
-    await database.questions.bulkPut(questions);
-    const context = await repository.getSamplingContext();
-    expect(context.questions).toHaveLength(200);
-    expect(context.questions[0].id).toBe(questions[5].id);
-    expect(context.questions[199].id).toBe(questions[204].id);
-  });
-
   it("keeps an offline review available when it is the only completed question", async () => {
     const question = makeQuestion();
     await repository.enqueue(question);
@@ -482,7 +464,6 @@ describe("LocalStudyRepository", () => {
     await repository.revealAnswer(encounter.id);
     await repository.removeFromQueue(question.id);
     expect((await repository.getReviewQuestion(question.id))?.id).toBe(question.id);
-    expect((await repository.getSamplingContext()).objectiveStats["14"]).toMatchObject({ attempts: 1, errors: 1 });
   });
 
   it("leaves obsolete stored rows untouched and excludes them from active study", async () => {
@@ -491,7 +472,6 @@ describe("LocalStudyRepository", () => {
     await database.table("questions").put(obsolete);
     await database.queueItems.add({ id: crypto.randomUUID(), questionId: obsolete.id, topicId: obsolete.topicId, createdAt: new Date().toISOString() });
     expect(await repository.getFreshCount()).toBe(0);
-    expect((await repository.getSamplingContext()).questions).toHaveLength(0);
     expect(await database.table("questions").get(obsolete.id)).toMatchObject({ schemaVersion: 1 });
   });
 });

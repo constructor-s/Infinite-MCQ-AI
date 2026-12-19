@@ -27,6 +27,7 @@
     "@types/react-dom": "^19.2.2",
     "@vitejs/plugin-basic-ssl": "^2.3.0",
     "@vitejs/plugin-react": "^5.1.1",
+    "esbuild": "^0.28.2",
     "fake-indexeddb": "^6.2.4",
     "jsdom": "^27.2.0",
     "typescript": "~5.9.3",

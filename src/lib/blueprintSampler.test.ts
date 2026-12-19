@@ -1,76 +1,85 @@
 import { describe, expect, it } from "vitest";
 import { blueprint } from "./blueprint";
-import { selectBlueprint, type CoverageRecord, type SamplingContext } from "./blueprintSampler";
-import { eligibleCombinations, eligibility, objectives } from "../data/curriculum";
+import { selectBlueprint, samplingCells, taskWeight } from "./blueprintSampler";
+import { eligibleCombinations, objectives } from "../data/curriculum";
+import { focusCombinations } from "./studyFocus";
 
 function seeded(seed: number) {
   return () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
 }
 
+function checkBlueprint(shares: Record<string, number>) {
+  for (const axis of [blueprint.physicianActivities, blueprint.careDimensions, blueprint.disciplines]) {
+    for (const [key, target] of Object.entries(axis)) {
+      expect(Math.abs(shares[key] - target), key).toBeLessThanOrEqual(0.01);
+    }
+  }
+  for (const [activity, a] of Object.entries(blueprint.physicianActivities)) {
+    for (const [care, c] of Object.entries(blueprint.careDimensions)) {
+      const pair = activity + "/" + care;
+      expect(Math.abs(shares[pair] - a * c), pair).toBeLessThanOrEqual(0.01);
+    }
+  }
+}
+
 describe("blueprint sampling", () => {
-  it.each([false, true])("keeps every rolling 200-item window balanced over 10,000 selections (concentrated weakness=%s)", (weakness) => {
+  it("counts each eligible cell once per objective and uses the approved priorities", () => {
+    const { veryHigh, high, lower } = blueprint.objectiveTiers;
+    const cells = samplingCells(eligibleCombinations);
+    expect(cells).toHaveLength(96);
+    expect(cells.reduce((s, c) => s + c.mass, 0)).toBeCloseTo(1, 10);
+    for (const o of objectives) {
+      const priority = o.role !== "expert" ? 0.25 : veryHigh.includes(o.id) ? 3 :
+        high.includes(o.id) ? 2 : lower.includes(o.id) ? 0.5 : 1;
+      const eligible = cells.filter(c => c.objectives.some(x => x.entries[0].objectiveId === o.id));
+      expect(eligible.length).toBeGreaterThan(0);
+      for (const cell of eligible) {
+        const matches = cell.objectives.filter(x => x.entries[0].objectiveId === o.id);
+        expect(matches).toHaveLength(1);
+        expect(matches[0].weight).toBe(priority);
+      }
+    }
+    expect(taskWeight("most_likely_diagnosis")).toBe(4);
+    expect(taskWeight("disposition_escalation")).toBe(0.25);
+    expect(taskWeight("treatment_choice")).toBe(1);
+  });
+
+  it("samples all objectives and tasks within blueprint tolerances across 100,000 draws", () => {
     const random = seeded(1729);
-    const context: SamplingContext = { questions: [], objectiveStats: {} };
-    if (weakness) for (const objective of objectives) {
-      context.objectiveStats[objective.id] = { attempts: 20, errors: objective.id === "14" ? 20 : 0, recentCount: 0, lastExposedAt: "2026-10-16T00:00:00Z" };
+    const draws = 100_000;
+    const shares: Record<string, number> = {};
+    for (let i = 0; i < draws; i++) {
+      const { discipline, physicianActivity: a, careDimension: c, mccObjectiveIds: [id], cognitiveTask } =
+        selectBlueprint(eligibleCombinations, random).blueprint;
+      for (const k of [discipline, a, c, a + "/" + c, id, cognitiveTask]) shares[k] = (shares[k] ?? 0) + 1 / draws;
     }
-    const counts = { discipline: {} as Record<string, number>, physicianActivity: {} as Record<string, number>, careDimension: {} as Record<string, number> };
-    const targets = { discipline: blueprint.disciplines, physicianActivity: blueprint.physicianActivities, careDimension: blueprint.careDimensions };
-    let largestDeviation = 0;
-    const seen = new Set<string>();
-    for (let i = 0; i < 10_000; i += 1) {
-      const choice = selectBlueprint(context, random, Date.parse("2026-10-16T00:00:00Z"));
-      seen.add(choice.blueprint.mccObjectiveIds[0]);
-      const record: CoverageRecord = { id: `q-${i}`, generatedAt: new Date(1_790_000_000_000 + i).toISOString(), blueprint: choice.blueprint };
-      context.questions.push(record);
-      for (const axis of ["discipline", "physicianActivity", "careDimension"] as const) counts[axis][choice.blueprint[axis]] = (counts[axis][choice.blueprint[axis]] ?? 0) + 1;
-      if (context.questions.length > 200) {
-        const removed = context.questions.shift()!;
-        for (const axis of ["discipline", "physicianActivity", "careDimension"] as const) counts[axis][removed.blueprint[axis]] -= 1;
-      }
-      if (i >= 199) for (const axis of ["discipline", "physicianActivity", "careDimension"] as const) {
-        for (const [key, target] of Object.entries(targets[axis])) largestDeviation = Math.max(largestDeviation, Math.abs((counts[axis][key] ?? 0) / 200 - target));
-      }
-    }
-    expect(largestDeviation).toBeLessThanOrEqual(.05);
-    expect(seen.size).toBe(objectives.length);
-  }, 30_000);
+    checkBlueprint(shares);
+    for (const { id } of objectives) expect(shares[id], id).toBeGreaterThan(0);
+    for (const task of Object.keys(blueprint.cognitiveTasks)) expect(shares[task], task).toBeGreaterThan(0);
+  });
 
-  it("does not let objective abundance affect blueprint category selection", () => {
-    const uneven = new Map([...eligibleCombinations].map(([key, entries]) => [key, key.startsWith("medicine/") ? Array.from({ length: 15 }, () => entries).flat() : entries]));
+  it("ignores duplicate tasks and clauses when drawing an objective and placement", () => {
+    const uneven = new Map(eligibleCombinations);
+    for (const [key, entries] of uneven) uneven.set(key, [...entries, entries[0]]);
     const first = seeded(42), second = seeded(42);
-    const context = { questions: [], objectiveStats: {} };
-    for (let i = 0; i < 100; i += 1) {
-      const a = selectBlueprint(context, first), b = selectBlueprint(context, second, Date.now(), uneven);
-      expect([a.blueprint.discipline, a.blueprint.physicianActivity, a.blueprint.careDimension]).toEqual([b.blueprint.discipline, b.blueprint.physicianActivity, b.blueprint.careDimension]);
+    for (let i = 0; i < 20; i++) {
+      expect(selectBlueprint(uneven, first).blueprint).toEqual(selectBlueprint(eligibleCombinations, second).blueprint);
     }
   });
 
-  it("adapts objective selection to weakness within a fixed category", () => {
-    const entries = eligibility.filter((e) => e.discipline === "medicine" && e.physicianActivity === "assessment_diagnosis" && e.careDimension === "acute");
-    const ids = [...new Set(entries.map((e) => e.objectiveId))].slice(0, 2);
-    const combination = new Map([["fixed", entries.filter((e) => ids.includes(e.objectiveId))]]);
-    const counts = [0, 0];
-    const random = seeded(57);
-    for (let i = 0; i < 10_000; i += 1) {
-      const choice = selectBlueprint({ questions: [], objectiveStats: {
-        [ids[0]]: { attempts: 20, errors: 20, recentCount: 0 },
-        [ids[1]]: { attempts: 20, errors: 0, recentCount: 0 }
-      } }, random, 0, combination);
-      counts[ids.indexOf(choice.blueprint.mccObjectiveIds[0])] += 1;
-      expect(choice.blueprint.physicianActivity).toBe("assessment_diagnosis");
+  it("preserves study priorities in a discipline focus", () => {
+    const focus = focusCombinations({ discipline: "medicine" });
+    const cells = samplingCells(focus);
+    expect(cells.length).toBeGreaterThan(0);
+    for (const { objectives: choices } of cells) {
+      for (const { entries, weight } of choices) {
+        expect(entries[0].discipline).toBe("medicine");
+        expect(weight).toBe(entries[0].baselinePriority);
+      }
     }
-    expect(counts[0]).toBeGreaterThan(counts[1] * 1.1);
   });
 
-  it("deduplicates coverage and chooses a less recently used eligible task", () => {
-    const entry = eligibility.find((e) => e.cognitiveTasks.length > 1)!;
-    const context: SamplingContext = { questions: [], objectiveStats: {} };
-    const selected = selectBlueprint(context, () => 0, 0, new Map([["one", [entry]]]));
-    const record = { id: "already-queued", generatedAt: "2026-10-16T00:00:00Z", blueprint: selected.blueprint };
-    context.questions = [record, record];
-    const next = selectBlueprint(context, () => 0, 0, new Map([["one", [entry]]]));
-    expect(next.blueprint.cognitiveTask).not.toBe(selected.blueprint.cognitiveTask);
-    expect(() => selectBlueprint(context, () => 0, 0, new Map())).toThrow(/eligible/);
+  it("rejects empty focuses", () => {
+    expect(() => selectBlueprint(new Map())).toThrow("No eligible");
   });
 });

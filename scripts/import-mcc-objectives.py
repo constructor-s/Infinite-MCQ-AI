@@ -77,9 +77,13 @@ def enabling_clauses(html, content):
     if len(parts) < 2:
         return clauses(content)
     parser = EnablingLists()
+    # Preserve the existing last-section IDs and append earlier sections.
+    # TBI includes separate injury and neurologic death objectives.
     parser.feed(parts[-1])
+    for section in reversed(parts[1:-1]):
+        parser.feed(re.split(r"<h[1-6]\b", section, maxsplit=1, flags=re.I)[0])
     values = [re.sub(r"\s+", " ", "".join(item)).strip() for item in parser.items]
-    values = [value for value in values if len(value) > 25]
+    values = [value for value in values if len(value) > 25 or (len(parts) > 2 and value)]
     return [{"id": f"enabling-{i + 1}", "text": value} for i, value in enumerate(values)] or clauses(content)
 
 

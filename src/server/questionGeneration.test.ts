@@ -312,7 +312,10 @@ describe("question generation safeguards", () => {
 
   it("recognizes the task-specific style examples across all 31 tasks", () => {
     for (const task of Object.keys(exemplars.tasks) as (keyof typeof exemplars.tasks)[]) {
-      for (const example of exemplars.tasks[task]) {
+      const preferred = blueprint.cognitiveTasks[task].instruction.match(/“(Which of the following .+\?)”$/)?.[1];
+      expect(preferred, task).toBeDefined();
+      const first = exemplars.tasks[task][0];
+      for (const example of [...exemplars.tasks[task], { ...first, stem: preferred! }]) {
         const entry = eligibility.find((e) => e.cognitiveTasks.includes(task))!;
         expect(alignmentIssue({ vignette: example.vignette, stem: example.stem, correctAnswer: example.options[0], distractors: example.options.slice(1) }, {
           discipline: entry.discipline, physicianActivity: entry.physicianActivity, careDimension: entry.careDimension,

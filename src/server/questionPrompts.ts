@@ -76,7 +76,7 @@ const stemPatterns: Record<CognitiveTask, RegExp> = {
   imaging_interpretation: /imag|radiograph|scan|finding|diagnos|fracture|interpret|indicat|cause/i,
   ecg_interpretation: /rhythm|conduction|ECG|electrocardio|interpret|diagnos|finding|abnormal/i,
   diagnostic_criteria: /diagnos|criteri|disorder|condition|feature/i,
-  risk_stratification: /risk|probability|prognos|score|classif/i,
+  risk_stratification: /complication|risk|probability|prognos|score|classif/i,
   evidence_statistical_interpretation: /risk|rate|ratio|study|design|bias|confound|sensitiv|specific|probability|interpret|conclusion|evidence|number|predictive|p[- ]?value|confidence interval|incidence|prevalence|effect size/i,
   initial_stabilization: /immediate|initial|first|next step|urgent|priorit|intervention|treat|manag/i,
   treatment_choice: /treat|therap|manag|intervention|recommend|next step/i,

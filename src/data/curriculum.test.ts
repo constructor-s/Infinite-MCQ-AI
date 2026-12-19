@@ -71,23 +71,38 @@ describe("MCC curriculum integrity", () => {
     expect(clauseIds).toEqual(expect.arrayContaining(["enabling-9", "enabling-10", "enabling-16", "enabling-17"]));
     expect(clauseIds).not.toContain("enabling-7");
     expect(clauseIds).not.toContain("enabling-15");
+    const dimensions = (n: number) => entries.filter(e => e.enablingObjectiveId === "enabling-" + n)
+      .map(e => e.careDimension).sort();
+    expect(dimensions(9)).toEqual(["acute", "chronic", "prevention"]);
+    expect(dimensions(12)).toEqual(["chronic", "prevention"]);
+    expect(dimensions(16)).toEqual(["prevention"]);
     for (const entry of entries) {
       expect(entry).toMatchObject({
         discipline: "phelo",
         physicianActivity: "assessment_diagnosis",
-        careDimension: "prevention",
         cognitiveTasks: ["evidence_statistical_interpretation"],
-        baselinePriority: 1
+        baselinePriority: 2
       });
     }
+  });
+
+  it("keeps infant BRUE in pediatrics and distinguishes chronic evaluation from resuscitation", () => {
+    const brue = eligibility.filter(e => e.objectiveId === "104-1");
+    expect(new Set(brue.map(e => e.discipline))).toEqual(new Set(["pediatrics"]));
+    for (const id of ["45", "79-1", "22-3"]) {
+      const chronic = eligibility.filter(e => e.objectiveId === id && e.careDimension === "chronic");
+      expect(chronic.flatMap(e => e.cognitiveTasks)).toContain("diagnostic_investigation");
+      expect(chronic.flatMap(e => e.cognitiveTasks)).not.toContain("initial_stabilization");
+    }
+    const aki = eligibility.filter(e => e.objectiveId === "89-1");
+    expect(new Set(aki.map(e => e.discipline))).toEqual(new Set(["medicine", "pediatrics", "surgery"]));
   });
 
   it("uses the decision supported by the source clause when a keyword suggests a different task", () => {
     const qualityImprovement = eligibility.filter((entry) => entry.objectiveId === "78-12");
     const entries = qualityImprovement.filter((entry) => entry.enablingObjectiveId === "enabling-7");
-    expect(entries).toHaveLength(1);
-    expect(entries[0]).toMatchObject({
-      discipline: "phelo",
+    expect(new Set(entries.map(e => e.discipline))).toEqual(new Set(Object.keys(blueprint.disciplines)));
+    for (const entry of entries) expect(entry).toMatchObject({
       physicianActivity: "professional_behaviours",
       cognitiveTasks: ["patient_safety"]
     });
@@ -102,6 +117,28 @@ describe("MCC curriculum integrity", () => {
     expect(hasTask("enabling-9", "disposition_escalation")).toBe(true);
     expect(hasTask("enabling-20", "patient_safety")).toBe(true);
     expect(hasTask("enabling-23", "confidentiality")).toBe(true);
+  });
+
+  it("retains both injury and neurologic death clauses without renumbering the original IDs", () => {
+    const clauses = sourceObjectivesById.get("109-10")!.enablingObjectives;
+    expect(clauses.find(c => c.id === "enabling-2")?.text).toContain("brain perfusion scan");
+    expect(clauses.find(c => c.id === "enabling-16")?.text).toContain("management of concussion");
+    expect(eligibility.some(e => e.objectiveId === "109-10" && e.enablingObjectiveId === "enabling-14" &&
+      e.cognitiveTasks.includes("initial_stabilization"))).toBe(true);
+  });
+
+  it("keeps clinical diagnosis and treatment distinct from unsupported placements", () => {
+    const tasks = (id: string, clause?: number) => new Set(eligibility
+      .filter(e => e.objectiveId === id && (!clause || e.enablingObjectiveId === "enabling-" + clause))
+      .flatMap(e => e.cognitiveTasks));
+    for (const id of blueprint.objectiveTiers.veryHigh.filter(id => id !== "105"))
+      expect(tasks(id), id).toContain("most_likely_diagnosis");
+    expect(tasks("105")).toContain("risk_stratification");
+    expect(tasks("58-2", 8)).toEqual(new Set(["treatment_choice"]));
+    expect(tasks("112", 15)).toEqual(new Set(["patient_counselling"]));
+    expect(tasks("27-3", 9)).toContain("long_term_management");
+    expect(eligibility.some(e => e.objectiveId === "107-1" && e.discipline === "psychiatry" &&
+      e.enablingObjectiveId === "enabling-4")).toBe(false);
   });
 
   it("reserves valid offline cases spanning every blueprint axis and records all 55 reference structures", () => {

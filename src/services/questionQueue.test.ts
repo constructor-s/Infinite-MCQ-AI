@@ -38,7 +38,6 @@ function makeRepository(initial: ClinicalQuestion[] = []) {
       await logGeneration(event);
       return true;
     }),
-    getSamplingContext: vi.fn(async () => ({ questions, objectiveStats: {} })),
     enqueue,
     logGeneration
   };
@@ -156,7 +155,6 @@ describe("QuestionQueueService", () => {
     await service.fill();
     expect(repository.questions).toHaveLength(QUEUE_TARGET);
     expect(fetch).toHaveBeenCalledTimes(QUEUE_TARGET);
-    expect(repository.getSamplingContext).toHaveBeenCalledTimes(QUEUE_TARGET);
     expect(repository.logGeneration).toHaveBeenCalledWith(expect.objectContaining({
       model: "gemini-4-hydrogen", outcome: "success", blueprint: expect.any(Object),
       promptVersion: expect.any(String), curriculumVersion: expect.any(String)

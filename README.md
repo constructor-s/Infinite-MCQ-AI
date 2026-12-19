@@ -14,11 +14,11 @@ No study questions are shipped in the queue. A first launch requires a working G
 
 ## Blueprint and question generation
 
-`curriculum/blueprint.json` defines the MCCQE marginal targets: assessment/diagnosis 45%, management 35%, communication 10%, and professional behaviours 10%; acute 35%, chronic 30%, prevention 20%, and psychosocial 15%. The official tolerances are ±5 percentage points. Six equal discipline weights are approximate study-guide guidance, not official fixed quotas. There is no official joint distribution; independence products are used only as a fallback after eligibility filtering.
+`curriculum/blueprint.json` defines the MCCQE marginal targets: assessment/diagnosis 45%, management 35%, communication 10%, and professional behaviours 10%; acute 35%, chronic 30%, prevention 20%, and psychosocial 15%. The official tolerances are ±5 percentage points. Six equal discipline weights are approximate study-guide guidance, not official fixed quotas. In mixed practice, the sampler draws one of the 96 discipline × activity × care combinations with probability equal to the product of its three weights. Focused practice renormalizes over the eligible combinations.
 
-Before calling Gemini, the browser chooses an eligible discipline/activity/care combination that minimizes target-weighted squared deviation in the next rolling 200-question window. Successfully generated questions count once, including queued and currently displayed questions. Reviews and failed generations do not count. Objective abundance cannot change category weights.
+The study priorities in `objectiveTiers` are IWorld judgments. Very high, high, standard and lower tiers receive weights of 3, 2, 1 and 0.5 respectively. Each generic role receives 0.25. Within the drawn combination, each distinct eligible objective competes once at its study priority. A priority-2 objective is twice as likely as a priority-1 objective in that combination. Overall exposure also depends on where each objective is eligible and which other objectives compete there.
 
-Within the chosen combination, 70% of objective draws use baseline priorities and 30% use bounded weakness, spacing and coverage multipliers. Weakness uses the latest 20 first-attempt outcomes per objective, with Beta(1,1) smoothing; revealing an unanswered question counts as a miss. Spacing reaches its maximum at 30 days; unseen objectives receive neutral weakness and high coverage priority. The least recently used eligible cognitive task is selected next. Personalization stays within the selected blueprint combination.
+The browser draws among distinct tasks for that objective, weighting most likely diagnosis at 4×, disposition/escalation at 0.25× and others at 1×. It then picks a matching clause uniformly. Study history does not affect the draw. See the [sampling audit](docs/sampling-audit.md) for results and limitations.
 
 The server validates the assignment against `curriculum/crosswalk.json` and generates a paragraph question from the objective, enabling clause, task/care instructions and recent scenarios. Local schema, paragraph, answer-leak, duplicate and task-alignment checks run first. One blind clinical review first reports an independent answer, then checks the shuffled choices without seeing the intended key or teaching. Its internal result distinguishes a matching choice, no defensible choice and uncertainty; it also checks distractor plausibility and wording giveaways. It can use Python for material arithmetic and returns a structured formula, substitution and result for refinement. Reasonable disagreement and minor wording concerns remain advisory.
 
@@ -64,11 +64,14 @@ Refresh the snapshot with the importer:
 python3 scripts/import-mcc-objectives.py --retrieved-at YYYY-MM-DD
 ```
 
-Review the new or changed clauses in `curriculum/crosswalk-selection.json` against the snapshot and update its curriculum version. Then compile the selections using Python's standard library:
+Review the new or changed clauses in `curriculum/crosswalk-selection.json` against the snapshot and update its curriculum version. Review the objective tiers and rerun the compiler after changing selections, tiers or blueprint targets:
 
 ```sh
 python3 scripts/build-mcc-crosswalk.py
+node scripts/audit-sampling.mjs 17 2026 98765 > /tmp/iworld-audit.json
 ```
+
+Run `node scripts/audit-sampling.mjs --trace 104-1` to replay every BRUE route, substituting another objective ID as needed. The offline audit calculates exact probabilities and runs 100,000 production selections per seed. It checks blueprint tolerances and reports concentration flags, changes from the reviewed [task matrix](docs/task-coverage.csv), and counts by topic and task. A flag calls for review against the source clause. It does not change sampling.
 
 The selection file records app-authored judgments about which clauses support each task and where they fit within the discipline and care profiles. It also accounts for unused clauses that overlap a mapped concept or fall outside the current tasks or profiles. The compiler checks snapshot alignment, clause coverage and eligible placements, derives the physician activity from the task, and writes the versioned crosswalk. Question generation reads the compiled crosswalk, and its clinical review status remains pending.
 
@@ -119,7 +122,7 @@ node scripts/evaluate-review-fixture.mjs
 
 This opt-in script uses the configured support model with `LOW` thinking for a blind clinical/distractor check followed by the final edit. It defaults to the checked-in construction fixture and `/tmp/iworld-review-fixture-evaluation.json`. Optional positional arguments are the fixture path and output path. It records the expected `answer_giveaway` finding, before/after questions, and a summary.
 
-These commands make billable/quota-consuming Gemini calls, including search operations. Direct-mode reports contain complete draft/review content and should remain local. Review each saved item for blueprint/task alignment, factual accuracy, one best answer, original scenario, homogeneous distractors and concise prose. Deterministic sampling tests independently simulate 10,000 selections and check every 200-item window, including concentrated weaknesses and uneven objective counts.
+These commands make billable/quota-consuming Gemini calls, including search operations. Direct-mode reports contain complete draft/review content and should remain local. Review each saved item for blueprint/task alignment, factual accuracy, one best answer, original scenario, homogeneous distractors and concise prose. Seeded tests check marginal and joint sampling frequencies and objective abundance.
 
 Sources: [MCCQE](https://mcc.ca/examinations-assessments/mccqe/), [2025 MCCQE Part I Annual Technical Report](https://mcc.ca/wp-content/uploads/MCCQE-Part-I-Annual-Technical-Report-2025.pdf), [MCC Examination Objectives](https://mcc.ca/objectives/), [Study smarter (2026)](https://mcc.ca/wp-content/uploads/Study-smarter-A-study-guide-for-the-MCCQE.pdf), and [55 practice questions (2026)](https://mcc.ca/wp-content/uploads/MCCQE-practice-questions-and-answers-2026.pdf).
 

@@ -21,7 +21,7 @@ describe("study focus", () => {
       const focus = { discipline, objectiveId: objective.id };
       expect(studyFocusSchema.safeParse(focus).success).toBe(true);
       const combinations = focusCombinations(focus);
-      const selection = selectBlueprint({ questions: [], objectiveStats: {} }, () => 0, 0, combinations);
+      const selection = selectBlueprint(combinations, () => 0);
       expect(selection.blueprint.discipline).toBe(discipline);
       expect(selection.topicId).toBe(`mcc.${objective.id}`);
       expect(eligibility.some((entry) => entry.objectiveId === objective.id && entry.discipline === discipline &&

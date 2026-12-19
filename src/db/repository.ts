@@ -1,8 +1,7 @@
 import { db, type GenerationEvent, type IWorldDatabase, type QuestionFeedback } from "./database";
 import { clinicalQuestionSchema, pendingGenerationSchema, questionQualityWarningSchema, type ClinicalQuestion, type Encounter, type EncounterMode, type FollowUpMessage, type GenerateQuestionRequest, type GenerationCheckpoint, type OptionId, type PendingGeneration, type QuestionQualityWarning } from "../lib/contracts";
 import { createLocalId } from "../lib/createLocalId";
-import { blueprint, blueprintTagsSchema } from "../lib/blueprint";
-import type { SamplingContext, CoverageRecord, ObjectiveStats } from "../lib/blueprintSampler";
+import { blueprintTagsSchema } from "../lib/blueprint";
 import { focusKey, sameStudyFocus, studyFocusSchema, type StudyFocus } from "../lib/studyFocus";
 
 export type RecentQuestionTopic = ClinicalQuestion & { encounterId: string; outcome: "correct" | "incorrect" | "unknown" };
@@ -161,39 +160,6 @@ export class LocalStudyRepository {
 
   async getQueuedTopicIds(): Promise<string[]> {
     return (await this.database.queueItems.toArray()).map((item) => item.topicId);
-  }
-
-  async getSamplingContext(focus: StudyFocus = null): Promise<SamplingContext> {
-    return this.database.transaction("r", this.database.questions, this.database.encounters, async () => {
-      const tagged = await this.database.questions.orderBy("generatedAt").reverse()
-        .filter((q) => q.schemaVersion === 2 && sameStudyFocus(q.generationFocus, focus)).limit(blueprint.coverageWindow).toArray();
-      const questions: CoverageRecord[] = tagged.reverse().map((q) => ({ id: q.id, generatedAt: q.generatedAt, blueprint: q.blueprint }));
-      const objectiveStats: Record<string, ObjectiveStats> = {};
-      const statsFor = (id: string) => objectiveStats[id] ??= { attempts: 0, errors: 0, recentCount: 0 };
-      for (const question of questions) {
-        for (const id of question.blueprint.mccObjectiveIds) statsFor(id).recentCount += 1;
-      }
-      const encounters = await this.database.encounters.orderBy("startedAt").toArray();
-      // Use at most the latest 20 first-attempt outcomes per objective. Repeated
-      // guesses in one encounter never become extra evidence of weakness.
-      const outcomes = new Map<string, boolean[]>();
-      for (const encounter of encounters) {
-        const tags = encounter.blueprint;
-        if (!tags) continue;
-        for (const id of tags.mccObjectiveIds) {
-          statsFor(id).lastExposedAt = encounter.startedAt;
-          if (encounter.firstAttemptCorrect !== undefined || encounter.revealedAnswer) {
-            const values = outcomes.get(id) ?? [];
-            values.push(encounter.firstAttemptCorrect === true && !encounter.revealedAnswer);
-            outcomes.set(id, values.slice(-20));
-          }
-        }
-      }
-      for (const [id, values] of outcomes) {
-        Object.assign(statsFor(id), { attempts: values.length, errors: values.filter((correct) => !correct).length });
-      }
-      return { questions, objectiveStats };
-    });
   }
 
   async getRecentQuestionTopics(limit = 20): Promise<RecentQuestionTopic[]> {

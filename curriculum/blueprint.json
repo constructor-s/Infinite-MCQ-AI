@@ -1,6 +1,16 @@
 {
-  "version": "mccqe-2026-v1",
-  "coverageWindow": 200,
+  "version": "mccqe-2026-v4",
+  "objectiveTiers": {
+    "veryHigh": ["3-2", "9-2", "14", "27", "27-3", "41", "105", "107-1", "109", "112"],
+    "high": [
+      "3-1", "4", "6-1", "6-2", "9-1", "10-1", "13", "17", "18", "19", "21", "22-3",
+      "25", "32", "38", "39", "42-1", "45", "49", "50-4", "58-1", "58-2", "58-3", "59-1",
+      "59-2", "63", "68", "69", "73", "74", "74-2", "74-5", "77", "78-2", "78-5", "78-9",
+      "78-12", "79-1", "80-1", "80-2", "81", "86", "89-1", "89-2", "92", "103", "103-1",
+      "106", "107-4", "109-10", "110-1", "114-1", "116", "121-1", "129", "130"
+    ],
+    "lower": ["10-2", "42-2", "47-1", "53", "54-1", "83", "93-1", "108", "109-11", "109-14"]
+  },
   "physicianActivities": {
     "assessment_diagnosis": 0.45,
     "management": 0.35,
@@ -27,131 +37,130 @@
     "psychiatry": 0.16666666666666666,
     "phelo": 0.16666666666666666
   },
-  "adaptiveMix": 0.3,
   "cognitiveTasks": {
     "most_likely_diagnosis": {
       "physicianActivity": "assessment_diagnosis",
-      "instruction": "Identify the single most likely diagnosis or cause. Options must be diagnoses or causes, never treatments."
+      "instruction": "Identify the single most likely diagnosis or cause. Options must be diagnoses or causes, never treatments. Prefer “Which of the following is the most likely diagnosis?”"
     },
     "differential_diagnosis": {
       "physicianActivity": "assessment_diagnosis",
-      "instruction": "Distinguish a competing diagnosis using the discriminating findings. Options must be diagnoses."
+      "instruction": "Distinguish a competing diagnosis using the discriminating findings. Options must be diagnoses. Prefer “Which of the following is the most likely diagnosis?”"
     },
     "history_priorities": {
       "physicianActivity": "assessment_diagnosis",
-      "instruction": "Choose the history question or historical finding that most clarifies the diagnostic uncertainty. Do not reveal the requested historical detail or its chronology in the vignette."
+      "instruction": "Choose the history question or historical finding that most clarifies the diagnostic uncertainty. Do not reveal the requested historical detail or its chronology in the vignette. Prefer “Which of the following is the most important additional history to obtain?”"
     },
     "physical_exam_interpretation": {
       "physicianActivity": "assessment_diagnosis",
-      "instruction": "Interpret the diagnostic significance of an examination finding or predict the examination finding most consistent with the supplied case."
+      "instruction": "Interpret the diagnostic significance of an examination finding or predict the examination finding most consistent with the supplied case. Prefer “Which of the following is the most likely diagnosis given these findings?”"
     },
     "diagnostic_investigation": {
       "physicianActivity": "assessment_diagnosis",
-      "instruction": "Choose the investigation that best addresses the decision at this point in care, such as initial workup, confirmation, ruling out a diagnosis, assessing a complication, or screening. When the stem asks for a specific investigation, compare plausible investigations. In a general next-step question, the best action must be an investigation."
+      "instruction": "Choose the investigation that best addresses the decision at this point in care, such as initial workup, confirmation, ruling out a diagnosis, assessing a complication, or screening. When the stem asks for a specific investigation, compare plausible investigations. In a general next-step question, the best action must be an investigation. Prefer “Which of the following is the most appropriate next step in diagnosis?”"
     },
     "laboratory_interpretation": {
       "physicianActivity": "assessment_diagnosis",
-      "instruction": "Interpret the supplied laboratory values or identify the most likely cause of an abnormality. Include units and reference intervals when they affect the interpretation. Use diagnoses, causes or interpretations as choices."
+      "instruction": "Interpret the supplied laboratory values or identify the most likely cause of an abnormality. Include units and reference intervals when they affect the interpretation. Use diagnoses, causes or interpretations as choices. Prefer “Which of the following is the most likely explanation for these findings?”"
     },
     "imaging_interpretation": {
       "physicianActivity": "assessment_diagnosis",
-      "instruction": "Interpret the supplied imaging findings described in words; do not refer to an unavailable image. Do not reveal the diagnosis in the findings."
+      "instruction": "Interpret the supplied imaging findings described in words; do not refer to an unavailable image. Do not reveal the diagnosis in the findings. Prefer “Which of the following is the most likely diagnosis?”"
     },
     "ecg_interpretation": {
       "physicianActivity": "assessment_diagnosis",
-      "instruction": "Interpret a supplied textual ECG description (rate, rhythm, intervals or lead findings). Do not refer to an unavailable tracing or name the answer in the description."
+      "instruction": "Interpret a supplied textual ECG description (rate, rhythm, intervals or lead findings). Do not refer to an unavailable tracing or name the answer in the description. Prefer “Which of the following is the most likely diagnosis?”"
     },
     "diagnostic_criteria": {
       "physicianActivity": "assessment_diagnosis",
-      "instruction": "Apply diagnostic criteria to the supplied case; test whether criteria are met, not treatment selection."
+      "instruction": "Apply diagnostic criteria to the supplied case; test whether criteria are met, not treatment selection. Prefer “Which of the following is the most likely diagnosis?”"
     },
     "risk_stratification": {
       "physicianActivity": "assessment_diagnosis",
-      "instruction": "Use findings, risk factors or a validated score to assess risk or prognosis, or choose the finding or investigation that would best inform that assessment. Supply the required score components and time horizon when relevant."
+      "instruction": "Use findings, risk factors or a validated score to assess risk or prognosis, or choose the finding or investigation that would best inform that assessment. Supply the required score components and time horizon when relevant. Prefer “Which of the following is the most likely complication?”"
     },
     "evidence_statistical_interpretation": {
       "physicianActivity": "assessment_diagnosis",
-      "instruction": "Apply one concept supported by the assigned enabling objective. Choose among study design or bias, population measures or associations, interpretation of study results or uncertainty, and diagnostic-test performance. Interpret a p-value under the stated null model and its assumptions as the probability of a test statistic at least as extreme as the observed one. Supply the relevant denominators, values, time frame and rounding instructions when needed. Vary the tested concept when recent scenarios identify a concept and the objective supports another. For prevention assignments, link the evidence to a health-promotion or prevention decision, such as using surveillance data to guide a population response."
+      "instruction": "Apply one concept supported by the assigned enabling objective. Choose among study design or bias, population measures or associations, interpretation of study results or uncertainty, and diagnostic-test performance. Interpret a p-value under the stated null model and its assumptions as the probability of a test statistic at least as extreme as the observed one. Supply the relevant denominators, values, time frame and rounding instructions when needed. Vary the tested concept when recent scenarios identify a concept and the objective supports another. For prevention assignments, link the evidence to a health-promotion or prevention decision, such as using surveillance data to guide a population response. Prefer “Which of the following is the most appropriate interpretation of these results?”"
     },
     "initial_stabilization": {
       "physicianActivity": "management",
-      "instruction": "Choose the first urgent action for an immediate threat or the next stabilization priority after initial care. State what has already been done and which threat remains."
+      "instruction": "Choose the first urgent action for an immediate threat or the next stabilization priority after initial care. State what has already been done and which threat remains. Prefer “Which of the following is the most appropriate immediate next step?”"
     },
     "treatment_choice": {
       "physicianActivity": "management",
-      "instruction": "Choose the best treatment for an established or well-supported working diagnosis, considering severity and patient context. If several interventions are indicated together, specify the immediate goal or stage of care so only one choice answers the question."
+      "instruction": "Choose the best treatment for an established or well-supported working diagnosis, considering severity and patient context. If several interventions are indicated together, specify the immediate goal or stage of care so only one choice answers the question. Prefer “Which of the following is the most appropriate next step in management?”"
     },
     "pharmacology_contraindications": {
       "physicianActivity": "management",
-      "instruction": "Apply treatment safety to select, switch or defer a medication or vaccine, or identify the adverse effect, contraindication or interaction that determines the decision."
+      "instruction": "Apply treatment safety to select, switch or defer a medication or vaccine, or identify the adverse effect, contraindication or interaction that determines the decision. Prefer “Which of the following is the most appropriate medication for this patient?”"
     },
     "procedural_intervention": {
       "physicianActivity": "management",
-      "instruction": "Choose an indicated therapeutic procedure or determine when intervention is indicated. The procedure must actually be indicated for the scenario, not simply the least bad procedural option. If initial medical treatment is needed first, state that it has already been provided or choose a different scenario. A diagnostic procedure alone is assessment, not therapeutic management. If comparing operative approaches or observation with surgery, include the distinguishing indications and a consistent duration of any conservative trial."
+      "instruction": "Choose an indicated therapeutic procedure or determine when intervention is indicated. The procedure must actually be indicated for the scenario, not simply the least bad procedural option. If initial medical treatment is needed first, state that it has already been provided or choose a different scenario. A diagnostic procedure alone is assessment, not therapeutic management. If comparing operative approaches or observation with surgery, include the distinguishing indications and a consistent duration of any conservative trial. Prefer “Which of the following is the most appropriate intervention?”"
     },
     "long_term_management": {
       "physicianActivity": "management",
-      "instruction": "Choose an ongoing care strategy for an established condition, including maintenance treatment, lifestyle measures, rehabilitation or relapse prevention when appropriate."
+      "instruction": "Choose an ongoing care strategy for an established condition, including maintenance treatment, lifestyle measures, rehabilitation or relapse prevention when appropriate. Prefer “Which of the following is the most appropriate long-term management strategy?”"
     },
     "follow_up_monitoring": {
       "physicianActivity": "management",
-      "instruction": "Choose what or when to monitor after a diagnosis or treatment, or decide how to reassess an abnormal finding before establishing a diagnosis."
+      "instruction": "Choose what or when to monitor after a diagnosis or treatment, or decide how to reassess an abnormal finding before establishing a diagnosis. Prefer “Which of the following is the most appropriate next step in follow-up?”"
     },
     "disposition_escalation": {
       "physicianActivity": "management",
-      "instruction": "Choose observation, discharge, referral, admission or escalation using the clinical findings that determine safety, urgency and the level of care needed. Include resource constraints when they affect the decision."
+      "instruction": "Choose observation, discharge, referral, admission or escalation using the clinical findings that determine safety, urgency and the level of care needed. Include resource constraints when they affect the decision. Prefer “Which of the following is the most appropriate next step in management?”"
     },
     "patient_counselling": {
       "physicianActivity": "communication",
-      "instruction": "Choose what to ask, explain or discuss to address a patient's concerns, assess willingness, give practical advice, or discuss benefits and harms. Use accurate, respectful, patient-centred language."
+      "instruction": "Choose what to ask, explain or discuss to address a patient's concerns, assess willingness, give practical advice, or discuss benefits and harms. Use accurate, respectful, patient-centred language. Prefer “Which of the following is the most appropriate advice for this patient?”"
     },
     "informed_consent_discussion": {
       "physicianActivity": "communication",
-      "instruction": "Choose the explanation or discussion needed for informed consent. Test communication, not legal authorization."
+      "instruction": "Choose the explanation or discussion needed for informed consent. Test communication, not legal authorization. Prefer “Which of the following is the most appropriate explanation to provide?”"
     },
     "shared_decision_making": {
       "physicianActivity": "communication",
-      "instruction": "Elicit the patient's values and preferences and support a shared choice when reasonable options exist. When the objective calls for collaboration, test how to agree on a care plan with the patient, family or care team."
+      "instruction": "Elicit the patient's values and preferences and support a shared choice when reasonable options exist. When the objective calls for collaboration, test how to agree on a care plan with the patient, family or care team. Prefer “Which of the following is the most appropriate next step?”"
     },
     "difficult_news": {
       "physicianActivity": "communication",
-      "instruction": "Choose an empathic response when delivering serious news or a supportive response after distress or loss. Use words or a supportive action as appropriate. Distinguish the best response by its timing, fit with the person's needs and preferences, or other supplied context."
+      "instruction": "Choose an empathic response when delivering serious news or a supportive response after distress or loss. Use words or a supportive action as appropriate. Distinguish the best response by its timing, fit with the person's needs and preferences, or other supplied context. Prefer “Which of the following is the most appropriate response?”"
     },
     "health_literacy": {
       "physicianActivity": "communication",
-      "instruction": "Assess a person's understanding, identify a barrier to effective education, or choose a plain-language explanation, interpreter strategy or teach-back response. Base the decision on relevant findings or communication needs."
+      "instruction": "Assess a person's understanding, identify a barrier to effective education, or choose a plain-language explanation, interpreter strategy or teach-back response. Base the decision on relevant findings or communication needs. Prefer “Which of the following is the most appropriate communication strategy?”"
     },
     "treatment_barriers": {
       "physicianActivity": "communication",
-      "instruction": "Explore a concrete access, financial, cultural or practical barrier without assumptions or blame. When the barrier is already known, choose how to discuss or adapt the care plan with the person."
+      "instruction": "Explore a concrete access, financial, cultural or practical barrier without assumptions or blame. When the barrier is already known, choose how to discuss or adapt the care plan with the person. Prefer “Which of the following is the most appropriate next step?”"
     },
     "ethics": {
       "physicianActivity": "professional_behaviours",
-      "instruction": "Resolve an ethical conflict, identify the principle that justifies an action, or apply stewardship to the use of tests and resources. Ground the decision in the supplied circumstances and relevant professional duties."
+      "instruction": "Resolve an ethical conflict, identify the principle that justifies an action, or apply stewardship to the use of tests and resources. Ground the decision in the supplied circumstances and relevant professional duties. Prefer “Which of the following is the most appropriate course of action?”"
     },
     "confidentiality": {
       "physicianActivity": "professional_behaviours",
-      "instruction": "Determine whether and how information may be shared under the stated circumstances."
+      "instruction": "Determine whether and how information may be shared under the stated circumstances. Prefer “Which of the following is the most appropriate action regarding disclosure?”"
     },
     "capacity_consent": {
       "physicianActivity": "professional_behaviours",
-      "instruction": "Determine decision-making capacity or who can authorize a decision; distinguish this from how to explain consent. Prefer core decision-specific capacity and consent principles. Do not test a detailed province-specific statutory hierarchy unless the applicable legal rule is explicitly provided in the source context."
+      "instruction": "Determine decision-making capacity or who can authorize a decision; distinguish this from how to explain consent. Prefer core decision-specific capacity and consent principles. Do not test a detailed province-specific statutory hierarchy unless the applicable legal rule is explicitly provided in the source context. Prefer “Which of the following is the most appropriate next step in obtaining consent?”"
     },
     "professional_boundaries": {
       "physicianActivity": "professional_behaviours",
-      "instruction": "Choose a professional response to a boundary conflict or dual relationship."
+      "instruction": "Choose a professional response to a boundary conflict or dual relationship. Prefer “Which of the following is the most appropriate response?”"
     },
     "patient_safety": {
       "physicianActivity": "professional_behaviours",
-      "instruction": "Choose a systems-oriented action that prevents harm or responds to a safety hazard."
+      "instruction": "Choose a systems-oriented action that prevents harm or responds to a safety hazard. Prefer “Which of the following is the most appropriate action to prevent recurrence?”"
     },
     "error_disclosure": {
       "physicianActivity": "professional_behaviours",
-      "instruction": "Determine the professional duty after a patient safety incident or what should be disclosed. Distinguish established facts from uncertainty and address the harm truthfully. Focus the decision on the duty or information to disclose."
+      "instruction": "Determine the professional duty after a patient safety incident or what should be disclosed. Distinguish established facts from uncertainty and address the harm truthfully. Focus the decision on the duty or information to disclose. Prefer “Which of the following is the most appropriate next step?”"
     },
     "canadian_obligations": {
       "physicianActivity": "professional_behaviours",
-      "instruction": "Apply a Canadian legal, regulatory, reporting or documentation duty. When documenting, distinguish factual findings from unsupported conclusions. Specify the jurisdiction when it changes the answer. Ground any tested deadline, exception, hierarchy or other legal detail in the supplied source."
+      "instruction": "Apply a Canadian legal, regulatory, reporting or documentation duty. When documenting, distinguish factual findings from unsupported conclusions. Specify the jurisdiction when it changes the answer. Ground any tested deadline, exception, hierarchy or other legal detail in the supplied source. Prefer “Which of the following is the physician's most appropriate course of action?”"
     }
   },
   "careInstructions": {
